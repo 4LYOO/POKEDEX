@@ -12,7 +12,8 @@ import { useSettings } from '../state/settings'
 import { Ball } from '../components/balls/Ball'
 import { BallLoader } from '../components/BallLoader'
 import { FilterSheet } from '../components/pokedex/FilterSheet'
-import { PokemonImage } from '../components/pokedex/PokemonImage'
+import { PokemonVisual } from '../components/pokedex/PokemonImage'
+import { useListSprite, type GameSprite } from '../data/media'
 import { SortSheet } from '../components/pokedex/SortSheet'
 import { TypeChip } from '../components/ui/TypeChip'
 import { IconFilter, IconGrid, IconList } from '../components/icons'
@@ -65,6 +66,7 @@ function PokedexList({ core }: { core: Core }) {
   const [sheet, setSheet] = useState<null | 'filters' | 'sort'>(null)
   const moveLearners = useMoveLearners(ctx.game ? filters.move : null, ctx)
   const moves = useMovesIndex(filters.move !== null)
+  const spriteOf = useListSprite()
 
   // La saisie reste fluide : le filtrage suit avec un léger différé si besoin
   const query = useDeferredValue(filters.query)
@@ -175,6 +177,11 @@ function PokedexList({ core }: { core: Core }) {
             Réinitialiser les filtres
           </button>
         )}
+        {ctx.game && count === 0 && (
+          <button className={px.resetLink} onClick={() => update('gameId', 'all')}>
+            Tous les jeux
+          </button>
+        )}
       </div>
 
       {rows.length === 0 ? (
@@ -222,9 +229,9 @@ function PokedexList({ core }: { core: Core }) {
               >
                 {slice.map((r) =>
                   isGrid ? (
-                    <Card key={r.e.p.id} row={r} regional={showRegional} english={settings.showEnglish} onOpen={open} />
+                    <Card key={r.e.p.id} row={r} regional={showRegional} english={settings.showEnglish} onOpen={open} sprite={spriteOf(r.e.p.id)} />
                   ) : (
-                    <ListRow key={r.e.p.id} row={r} regional={showRegional} english={settings.showEnglish} onOpen={open} />
+                    <ListRow key={r.e.p.id} row={r} regional={showRegional} english={settings.showEnglish} onOpen={open} sprite={spriteOf(r.e.p.id)} />
                   ),
                 )}
               </div>
@@ -249,13 +256,13 @@ function PokedexList({ core }: { core: Core }) {
   )
 }
 
-type ItemProps = { row: Row; regional: boolean; english: boolean; onOpen: (id: number) => void }
+type ItemProps = { row: Row; regional: boolean; english: boolean; onOpen: (id: number) => void; sprite: GameSprite | null }
 
 function numberLabel(row: Row, regional: boolean) {
   return regional && row.regional !== null ? `N° ${pad(row.regional, 3)}` : `N° ${pad(row.e.s.id)}`
 }
 
-function Card({ row, regional, english, onOpen }: ItemProps) {
+function Card({ row, regional, english, onOpen, sprite }: ItemProps) {
   const { e, types } = row
   return (
     <button
@@ -264,7 +271,7 @@ function Card({ row, regional, english, onOpen }: ItemProps) {
       onClick={() => onOpen(e.p.id)}
     >
       <div className={`display ${styles.art}`}>
-        <PokemonImage id={e.p.id} kind="art" className={styles.artImg} />
+        <PokemonVisual id={e.p.id} kind="art" sprite={sprite} className={styles.artImg} spriteClassName={px.gridSprite} />
       </div>
       <span className={`readout ${styles.cardNum}`}>{numberLabel(row, regional)}</span>
       <span className={`${styles.cardName} ${px.name}`}>
@@ -280,7 +287,7 @@ function Card({ row, regional, english, onOpen }: ItemProps) {
   )
 }
 
-function ListRow({ row, regional, english, onOpen }: ItemProps) {
+function ListRow({ row, regional, english, onOpen, sprite }: ItemProps) {
   const { e, types, total } = row
   return (
     <button
@@ -289,7 +296,7 @@ function ListRow({ row, regional, english, onOpen }: ItemProps) {
       onClick={() => onOpen(e.p.id)}
     >
       <span className={`display ${styles.listSprite}`}>
-        <PokemonImage id={e.p.id} kind="thumb" className={styles.listImg} />
+        <PokemonVisual id={e.p.id} kind="thumb" sprite={sprite} className={styles.listImg} />
       </span>
       <span className={styles.listMain}>
         <span className={`${styles.listName} ${px.ellipsis}`}>

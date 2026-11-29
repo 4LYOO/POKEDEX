@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useSettings } from '../state/settings'
 import { loadData } from './store'
 
 const BASE = import.meta.env.BASE_URL
@@ -23,11 +24,16 @@ export type Media = {
 }
 
 /** Manifeste des médias (sprites par jeu, animations, formes, cris), chargé à la demande. */
+let mediaCache: Media | null = null
 export function useMedia(): Media | null {
-  const [media, setMedia] = useState<Media | null>(null)
+  const [media, setMedia] = useState<Media | null>(mediaCache)
   useEffect(() => {
+    if (mediaCache) return
     loadData<Media>('media.json')
-      .then(setMedia)
+      .then((m) => {
+        mediaCache = m
+        setMedia(m)
+      })
       .catch(() => setMedia({ sets: [], forms: [], formsShiny: [], cries: { latest: [], legacy: [] } }))
   }, [])
   return media
@@ -44,14 +50,38 @@ export type GameSprite = { set: SpriteSet; url: string; animated: boolean; pixel
  * Sprite à afficher pour un jeu : animé si possible, sinon fixe.
  * Jeux récents sans animation propre : modèle 3D animé si disponible.
  */
-export function spriteForGame(media: Media, vgKey: string | null, id: number, shiny: boolean): GameSprite | null {
+export function spriteForGame(
+  media: Media,
+  vgKey: string | null,
+  id: number,
+  shiny: boolean,
+  versionKey = '',
+  animated = true,
+): GameSprite | null {
   if (!vgKey) return null
-  const set = media.sets.find((s) => s.vgs.includes(vgKey))
+  // Sprites propres à une version (ex. Or / Argent), sinon ceux du jeu
+  const set = media.sets.find((s) => versionKey && s.key === versionKey) ?? media.sets.find((s) => s.vgs.includes(vgKey))
   if (!set) return null
   const has = (list: number[]) => list.includes(id)
-  if (has(shiny ? set.animShiny : set.anim)) return { set, url: spriteUrl(set.key, id, shiny, true, set.animExt), animated: true, pixel: set.pixel }
+  if (animated && has(shiny ? set.animShiny : set.anim))
+    return { set, url: spriteUrl(set.key, id, shiny, true, set.animExt), animated: true, pixel: set.pixel }
   if (has(shiny ? set.shiny : set.front)) return { set, url: spriteUrl(set.key, id, shiny, false), animated: false, pixel: set.pixel }
   return null
+}
+
+/** Sprite fixe du jeu sélectionné, pour les listes (null si le jeu n'en a pas pour ce Pokémon). */
+export function useListSprite(): (id: number) => GameSprite | null {
+  const media = useMedia()
+  const { settings } = useSettings()
+  const vg = settings.gameId === 'all' ? null : settings.gameId
+  return useMemo(() => {
+    if (!media || !vg) return () => null
+    // Index rapide : un Set par liste
+    const set = media.sets.find((s) => settings.version && s.key === settings.version) ?? media.sets.find((s) => s.vgs.includes(vg))
+    if (!set) return () => null
+    const front = new Set(set.front)
+    return (id: number) => (front.has(id) ? { set, url: spriteUrl(set.key, id, false, false), animated: false, pixel: set.pixel } : null)
+  }, [media, vg, settings.version])
 }
 
 /** Modèle 3D animé (tous jeux). */

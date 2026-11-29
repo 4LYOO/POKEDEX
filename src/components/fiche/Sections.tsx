@@ -8,6 +8,7 @@ import type { Core, Names, Pokemon, Species } from '../../data/schema'
 import { typeKey } from '../../data/types'
 import { TypeChip } from '../ui/TypeChip'
 import { BallLoader } from '../BallLoader'
+import { useSettings } from '../../state/settings'
 import styles from '../../pages/fiche.module.css'
 
 type Props = { core: Core; p: Pokemon; s: Species; ctx: GameContext }
@@ -20,6 +21,7 @@ export const Missing = ({ children }: { children: string }) => <p className={sty
 type FlavorChunk = Record<number, [number, 'fr' | 'en', string][]>
 
 export function InfoSection({ core, p, s, ctx }: Props) {
+  const { settings } = useSettings()
   const chunk = useDataFile<FlavorChunk>(`flavor/${Math.floor((s.id - 1) / 100)}.json`)
   const [all, setAll] = useState(false)
   const label = (group: string, id: number | undefined) =>
@@ -30,7 +32,8 @@ export function InfoSection({ core, p, s, ctx }: Props) {
   const entries = (chunk?.[s.id] ?? []).slice().sort((a, b) => (versionName.get(a[0])?.order ?? 0) - (versionName.get(b[0])?.order ?? 0))
   const gameVersions = new Set(ctx.games.flatMap((g) => g.versions.map((v) => v.id)))
   // Jeu choisi : ses descriptions ; sinon la plus récente
-  const shown = ctx.game ? entries.filter(([v]) => gameVersions.has(v)) : entries.slice(-1)
+  const chosen = ctx.game?.versions.find((v) => v.key === settings.version)?.id
+  const shown = (ctx.game ? entries.filter(([v]) => gameVersions.has(v)) : entries.slice(-1)).sort((a, b) => (b[0] === chosen ? 1 : 0) - (a[0] === chosen ? 1 : 0))
   // Deux versions au même texte : on n'en affiche qu'un
   const unique = (list: typeof entries) => {
     const seen = new Map<string, string[]>()

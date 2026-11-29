@@ -9,7 +9,8 @@ import { TYPE_ABBR, TYPE_NAMES, typeIdOf, typeKey, type TypeId } from '../data/t
 import { useListState } from '../state/listState'
 import { useBallTransition } from '../components/BallTransition'
 import { BallLoader } from '../components/BallLoader'
-import { PokemonImage } from '../components/pokedex/PokemonImage'
+import { PokemonVisual } from '../components/pokedex/PokemonImage'
+import { useListSprite } from '../data/media'
 import { TypeChip } from '../components/ui/TypeChip'
 import { IconBack } from '../components/icons'
 import styles from './pages.module.css'
@@ -31,6 +32,7 @@ export function TypeDetailPage() {
   const moves = useDataFile<MoveData[]>('moves.json')
   const [tab, setTab] = useState<'pokemon' | 'moves'>('pokemon')
   const [moveSort, setMoveSort] = useState<'name' | 'power'>('name')
+  const spriteOf = useListSprite()
 
   const typeId = key && key in TYPE_NAMES ? typeIdOf(key as TypeId) : null
   const rows = useMemo(
@@ -153,7 +155,7 @@ export function TypeDetailPage() {
                   }}
                 >
                   <span className={`display ${ty.rowImg}`}>
-                    <PokemonImage id={r.e.p.id} kind="thumb" />
+                    <PokemonVisual id={r.e.p.id} kind="thumb" sprite={spriteOf(r.e.p.id)} />
                   </span>
                   <span className={ty.rowMain}>
                     <span className={ty.rowName}>

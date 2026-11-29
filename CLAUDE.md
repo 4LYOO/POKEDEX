@@ -59,7 +59,8 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - Une entrée = une variété (`pokemon`) ; formes par défaut affichées sous le nom de l'espèce.
 - État conservé entre la liste et les fiches : `src/state/listState.tsx` (filtres, tri, défilement, ordre affiché).
 - Données à la demande : `src/data/hooks.ts` (`useGameContext`, `useEntries`, `useLearnsets`, `useMoveLearners`).
-- Panneaux : composant générique `src/components/ui/Sheet.tsx` (sélecteur de jeu, filtres, tri).
+- Panneaux : composant générique `src/components/ui/Sheet.tsx` (sélecteur de jeu, filtres, tri). Les blocs du panneau
+  ont `flex-shrink: 0` (sinon un bloc à débordement masqué s'écrase à zéro sur iPhone).
 - Virtualisation : `@tanstack/react-virtual` (`useWindowVirtualizer`), lignes de hauteur fixe.
 - Filtres « capturé » et « favoris » : à ajouter à l'étape 8 (suivi de capture, favoris).
 
@@ -75,6 +76,8 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - Navigation : glisser gauche/droite = Pokémon voisin (ordre de la liste), glisser depuis le bord gauche = retour,
   flèches du clavier. Zones défilantes horizontales marquées `data-noswipe`.
 - Jeu « Tous les jeux » : attaques et lieux proposent un sélecteur de jeu local (plus récent par défaut).
+- Jeu sélectionné : réglage `version` (ex. « silver ») choisi dans le sélecteur ; les listes (Pokédex, types,
+  évolutions) affichent le sprite du jeu/de la version via `useListSprite()` + `PokemonVisual`, sinon l'artwork.
 
 ## Types (étape 5)
 - `src/pages/TypesPage.tsx` : table complète (`TypeMatrix`), calculateurs défense (1-2 types) et attaque,

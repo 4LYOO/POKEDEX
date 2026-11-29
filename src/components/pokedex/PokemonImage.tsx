@@ -33,3 +33,38 @@ export function PokemonImage({ id, kind, className, alt = '', eager }: Props) {
     />
   )
 }
+
+/**
+ * Visuel d'un Pokémon dans une liste : sprite du jeu sélectionné s'il existe,
+ * sinon artwork (ou miniature). Repli automatique si le sprite ne se charge pas.
+ */
+export function PokemonVisual({
+  id,
+  kind,
+  sprite,
+  className,
+  spriteClassName,
+}: {
+  id: number
+  kind: 'art' | 'thumb'
+  sprite: { url: string; pixel: boolean } | null
+  className?: string
+  spriteClassName?: string
+}) {
+  const [failed, setFailed] = useState(false)
+  if (sprite && !failed)
+    return (
+      <img
+        key={sprite.url}
+        className={spriteClassName ?? className}
+        src={sprite.url}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        data-pixel={sprite.pixel || undefined}
+        data-sprite
+        onError={() => setFailed(true)}
+      />
+    )
+  return <PokemonImage id={id} kind={kind} className={className} />
+}

@@ -4,6 +4,8 @@ import { db } from '../db/db'
 export type Settings = {
   /** 'all' ou identifiant d'un jeu (voir data/games.ts) */
   gameId: string
+  /** Version précise du jeu (clé PokéAPI, ex. « silver ») ; vide = la première */
+  version: string
   includeDlc: boolean
   ballAnimations: boolean
   clickSound: boolean
@@ -14,6 +16,7 @@ export type Settings = {
 
 export const DEFAULT_SETTINGS: Settings = {
   gameId: 'all',
+  version: '',
   includeDlc: true,
   ballAnimations: true,
   clickSound: true,

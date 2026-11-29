@@ -28,7 +28,7 @@ export function Header() {
         </div>
         <button className={styles.gameButton} onClick={() => setOpen(true)} aria-haspopup="dialog">
           <span className={styles.gameLabel}>
-            {game ? game.n.fr : "Tous les jeux"}
+            {game ? (game.versions.find((v) => v.key === settings.version)?.n.fr ?? game.n.fr) : "Tous les jeux"}
             {hasDlc && settings.includeDlc && <span className={styles.dlcBadge}>DLC</span>}
           </span>
           <IconChevronDown />

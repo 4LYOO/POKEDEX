@@ -932,3 +932,11 @@
   font-weight: 400;
   letter-spacing: 0;
 }
+.evoSprite {
+  width: 80%;
+  height: 80%;
+  object-fit: contain;
+}
+.evoSprite[data-pixel] {
+  image-rendering: pixelated;
+}

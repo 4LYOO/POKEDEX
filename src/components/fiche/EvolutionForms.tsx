@@ -3,11 +3,11 @@ import { describeEvolution, evolutionTree, type EvoDetail, type EvoNode } from '
 import type { GameContext } from '../../data/games'
 import { useDataFile } from '../../data/hooks'
 import { statsInGen, typesInGen } from '../../data/logic'
-import { formImageUrl, useMedia } from '../../data/media'
+import { formImageUrl, useListSprite, useMedia } from '../../data/media'
 import type { Core, Names, Pokemon, Species } from '../../data/schema'
 import { typeKey } from '../../data/types'
 import { STAT_SHORT } from '../../data/labels'
-import { PokemonImage } from '../pokedex/PokemonImage'
+import { PokemonImage, PokemonVisual } from '../pokedex/PokemonImage'
 import { TypeChip } from '../ui/TypeChip'
 import { Missing } from './Sections'
 import styles from '../../pages/fiche.module.css'
@@ -23,6 +23,7 @@ export function EvolutionSection({ core, s, ctx }: Props) {
   const items = useDataFile<Named[]>('items.json')
   const moves = useDataFile<Named[]>('moves.json')
   const locations = useDataFile<Locations>('locations.json')
+  const spriteOf = useListSprite()
   const tree = evolutionTree(core, s.id)
   if (!tree) return <Missing>Pas de données d’évolution.</Missing>
   if (!tree.children.length) return <Missing>Ce Pokémon n’évolue pas.</Missing>
@@ -55,7 +56,7 @@ export function EvolutionSection({ core, s, ctx }: Props) {
     <div key={node.s.id} className={styles.evoBranch}>
       <button className={styles.evoNode} data-current={node.s.id === s.id || undefined} onClick={() => goTo(node.s)}>
         <span className={`display ${styles.evoImg}`}>
-          <PokemonImage id={node.s.v[0]} kind="art" className={styles.evoArt} />
+          <PokemonVisual id={node.s.v[0]} kind="art" sprite={spriteOf(node.s.v[0])} className={styles.evoArt} spriteClassName={styles.evoSprite} />
         </span>
         <span className={styles.evoName}>{node.s.n.fr}</span>
       </button>

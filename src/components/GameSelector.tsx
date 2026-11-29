@@ -23,6 +23,7 @@ export function GameSelector({ onClose }: { onClose: () => void }) {
   if (!core) return null
 
   const choose = (key: string) => {
+    if (key !== settings.gameId) update('version', '')
     update('gameId', key)
     setCloseKey((k) => k + 1)
   }
@@ -52,16 +53,36 @@ export function GameSelector({ onClose }: { onClose: () => void }) {
       title="Jeu"
       onClose={onClose}
       header={
-        dlc.length > 0 && (
+        selected && (selected.versions.length > 1 || dlc.length > 0) ? (
           <div className={s.group}>
-            <Toggle
-              label="Inclure les DLC"
-              description={dlc.map((d) => d.n.fr).join(', ')}
-              checked={settings.includeDlc}
-              onChange={(v) => update('includeDlc', v)}
-            />
+            {selected.versions.length > 1 && (
+              <div className={`${s.row} ${s.versionRow}`}>
+                <span className={s.rowMain}>
+                  <span>Version</span>
+                  <span className={s.rowMeta}>Sprites et descriptions de cette version</span>
+                </span>
+                <span className={s.versionSwitch} role="radiogroup" aria-label="Version">
+                  {selected.versions.map((v, i) => {
+                    const active = settings.version ? settings.version === v.key : i === 0
+                    return (
+                      <button key={v.key} role="radio" aria-checked={active} onClick={() => update('version', v.key)}>
+                        {v.n.fr}
+                      </button>
+                    )
+                  })}
+                </span>
+              </div>
+            )}
+            {dlc.length > 0 && (
+              <Toggle
+                label="Inclure les DLC"
+                description={dlc.map((d) => d.n.fr).join(', ')}
+                checked={settings.includeDlc}
+                onChange={(v) => update('includeDlc', v)}
+              />
+            )}
           </div>
-        )
+        ) : null
       }
     >
       <div className={s.group}>

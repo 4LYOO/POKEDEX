@@ -3,6 +3,7 @@ import { animatedModel, cryUrl, spriteForGame, useMedia } from '../../data/media
 import { pad } from '../../data/labels'
 import type { Pokemon, Species } from '../../data/schema'
 import type { GameContext } from '../../data/games'
+import { useSettings } from '../../state/settings'
 import { PokemonImage } from '../pokedex/PokemonImage'
 import styles from '../../pages/fiche.module.css'
 
@@ -11,7 +12,8 @@ type View = 'art' | 'sprite' | 'anim'
 /** Écran du Pokédex : artwork, sprite du jeu ou modèle animé ; bouton rouge = cri. */
 export function Hero({ p, s, ctx, shiny, name }: { p: Pokemon; s: Species; ctx: GameContext; shiny: boolean; name: string }) {
   const media = useMedia()
-  const sprite = media ? spriteForGame(media, ctx.game?.key ?? null, p.id, shiny) : null
+  const { settings } = useSettings()
+  const sprite = media ? spriteForGame(media, ctx.game?.key ?? null, p.id, shiny, settings.version) : null
   const model = media ? animatedModel(media, p.id, shiny) : null
   // Par défaut : le sprite du jeu sélectionné s'il existe, sinon l'artwork
   const [view, setView] = useState<View | null>(null)
