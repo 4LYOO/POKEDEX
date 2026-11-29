@@ -34,6 +34,9 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
   `.readout` (libellé d'affichage en chasse fixe), `.led` (voyant, `data-color` blue/green), `.display` (écran intégré),
   grille et faisceau de balayage en fond, titres d'écran `PageTitle` (« Module 02 »…), jauges segmentées.
 - Fusionner dans `main` à la fin de chaque étape validée (demande de l'utilisateur).
+- Mises à jour PWA : `src/state/update.tsx` (mode « prompt » : vérification au retour au premier plan et toutes les
+  30 min ; installation silencieuse si trouvée pendant l'ouverture, sinon bandeau `UpdateToast` ; bouton dans Réglages).
+  Monter `version` dans package.json à chaque étape (affichée dans Réglages).
 - Routage par hash (`HashRouter`) pour GitHub Pages ; base `/pokedex/` (variable `BASE_PATH`).
 
 ## Données (étape 2)

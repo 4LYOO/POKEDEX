@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { readBootSetting, SettingsProvider, useSettings } from './state/settings'
 import { DataProvider, useData } from './data/store'
+import { UpdateProvider } from './state/update'
+import { UpdateToast } from './components/UpdateToast'
 import { BallTransitionProvider } from './components/BallTransition'
 import { PokedexSplash } from './components/PokedexSplash'
 import { Header } from './components/Header'
@@ -30,8 +32,14 @@ function DevBall() {
 function Shell() {
   const { ready: settingsReady } = useSettings()
   const { core, error } = useData()
-  // L'ouverture du Pokédex attend les réglages et les données (ou une erreur, affichée ensuite)
-  const ready = settingsReady && (!!core || !!error)
+  // L'ouverture du Pokédex attend les réglages et les données (ou une erreur, affichée ensuite).
+  // Sécurité : elle ne reste jamais bloquée plus de 6 s (la page affiche alors son propre chargement).
+  const [timedOut, setTimedOut] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setTimedOut(true), 6000)
+    return () => clearTimeout(t)
+  }, [])
+  const ready = timedOut || (settingsReady && (!!core || !!error))
   // Lancement à froid uniquement : l'état React survit au passage en arrière-plan.
   const [splash, setSplash] = useState(() => readBootSetting('ballAnimations') && !prefersReducedMotion())
   const [splashKey, setSplashKey] = useState(0)
@@ -73,6 +81,7 @@ function Shell() {
         </Routes>
       </main>
       <TabBar />
+      <UpdateToast />
       {splash && (
         <PokedexSplash
           key={splashKey}
@@ -87,6 +96,7 @@ function Shell() {
 
 export function App() {
   return (
+    <UpdateProvider>
     <SettingsProvider>
       <DataProvider>
       <HashRouter>
@@ -98,5 +108,6 @@ export function App() {
       </HashRouter>
       </DataProvider>
     </SettingsProvider>
+    </UpdateProvider>
   )
 }

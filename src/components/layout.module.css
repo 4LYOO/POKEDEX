@@ -245,3 +245,50 @@
   max-width: 1200px;
   margin: 0 auto;
 }
+
+/* ---------- Bandeau de mise à jour ---------- */
+.toast {
+  position: fixed;
+  z-index: 150;
+  left: calc(12px + var(--safe-left));
+  right: calc(12px + var(--safe-right));
+  bottom: calc(var(--safe-bottom) + var(--tabbar-h) + 16px);
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 8px 8px 8px 18px;
+  border-radius: var(--r-pill);
+  background: var(--glass-bg-solid);
+  animation: toastIn 360ms var(--ease-out) both;
+}
+.toast::after {
+  display: none;
+}
+.toastText {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.toastLater,
+.toastAction {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  font-size: 14px;
+  font-weight: 600;
+}
+.toastLater {
+  color: var(--text-2);
+}
+.toastAction {
+  color: #fff;
+  background: linear-gradient(180deg, var(--accent-bright), var(--accent));
+}
+@keyframes toastIn {
+  from { transform: translateY(20px); opacity: 0; }
+}

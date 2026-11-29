@@ -9,6 +9,7 @@ import { playClick, unlockAudio } from '../audio/click'
 import { useBallTransition } from '../components/BallTransition'
 import { DataReport } from '../components/DataReport'
 import { useData } from '../data/store'
+import { useUpdate, type UpdateStatus } from '../state/update'
 import { PageTitle } from '../components/ui/PageTitle'
 import styles from './pages.module.css'
 
@@ -18,6 +19,7 @@ export function SettingsPage({ onReplaySplash }: { onReplaySplash: () => void })
   const navigate = useNavigate()
   const ballTransition = useBallTransition()
   const { core } = useData()
+  const update_ = useUpdate()
   const [shaking, setShaking] = useState<BallKind | null>(null)
 
   return (
@@ -101,6 +103,28 @@ export function SettingsPage({ onReplaySplash }: { onReplaySplash: () => void })
         </button>
       </div>
 
+      <h2 className={styles.sectionTitle}>Mise à jour</h2>
+      <div className={`glass hud ${styles.group}`}>
+        <div className={styles.about}>
+          <strong>Version installée</strong> {__APP_VERSION__} du {new Date(__BUILD_DATE__).toLocaleString('fr-FR')}
+          <br />
+          {UPDATE_TEXT[update_.status]}
+        </div>
+        {update_.status === 'ready' ? (
+          <button className={styles.menuRow} onClick={update_.apply}>
+            <span>Installer la nouvelle version</span>
+          </button>
+        ) : (
+          <button
+            className={styles.menuRow}
+            onClick={update_.check}
+            disabled={update_.status === 'checking' || update_.status === 'downloading' || update_.status === 'unavailable'}
+          >
+            <span>Rechercher une mise à jour</span>
+          </button>
+        )}
+      </div>
+
       <h2 className={styles.sectionTitle}>Données incomplètes</h2>
       <DataReport />
 
@@ -123,4 +147,14 @@ export function SettingsPage({ onReplaySplash }: { onReplaySplash: () => void })
       </div>
     </>
   )
+}
+
+const UPDATE_TEXT: Record<UpdateStatus, string> = {
+  idle: "L'appli vérifie les mises à jour à chaque retour au premier plan.",
+  checking: 'Recherche en cours…',
+  downloading: 'Nouvelle version en cours de téléchargement…',
+  ready: 'Une nouvelle version est prête.',
+  uptodate: "L'appli est à jour.",
+  offline: 'Hors ligne : impossible de vérifier pour le moment.',
+  unavailable: "Mises à jour gérées par le navigateur (mode développement ou navigateur non compatible).",
 }

@@ -15,7 +15,8 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // Mise à jour proposée à l'utilisateur (voir src/state/update.tsx)
+      registerType: 'prompt',
       injectRegister: false,
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
@@ -40,6 +41,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'data/*.json', 'img/thumb/*.webp'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: 'index.html',
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
         // Le reste (attaques par jeu, lieux, descriptions, artworks) est mis en cache à la consultation
         runtimeCaching: [
           {
