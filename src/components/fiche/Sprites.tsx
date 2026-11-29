@@ -14,8 +14,8 @@ export function SpritesSection({ p }: { p: Pokemon }) {
     <div className={styles.spriteSets}>
       {sets.map((set) => {
         const tiles: { label: string; url: string }[] = []
-        if (set.anim.includes(p.id)) tiles.push({ label: 'Animé', url: spriteUrl(set.key, p.id, false, true) })
-        if (set.animShiny.includes(p.id)) tiles.push({ label: 'Animé shiny', url: spriteUrl(set.key, p.id, true, true) })
+        if (set.anim.includes(p.id)) tiles.push({ label: 'Animé', url: spriteUrl(set.key, p.id, false, true, set.animExt) })
+        if (set.animShiny.includes(p.id)) tiles.push({ label: 'Animé shiny', url: spriteUrl(set.key, p.id, true, true, set.animExt) })
         if (set.front.includes(p.id)) tiles.push({ label: 'Normal', url: spriteUrl(set.key, p.id, false, false) })
         if (set.shiny.includes(p.id)) tiles.push({ label: 'Shiny', url: spriteUrl(set.key, p.id, true, false) })
         return (

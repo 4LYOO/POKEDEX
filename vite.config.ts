@@ -38,7 +38,7 @@ export default defineConfig({
       },
       workbox: {
         // Installé d'office : l'appli, les données principales et les miniatures de liste
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'data/*.json', 'img/thumb/*.webp'],
+        globPatterns: ['*.{html,svg,png,ico,webmanifest}', 'assets/**/*.{js,css,woff2}', 'data/*.json', 'img/thumb/*.webp'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: 'index.html',
         clientsClaim: true,

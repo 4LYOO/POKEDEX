@@ -2,7 +2,7 @@
  * Médias complémentaires de la fiche (étape 4), servis par l'appli elle-même :
  *
  *   public/img/v/<jeu>/<id>.webp     sprite propre à chaque jeu (et /s/ pour le shiny)
- *   public/img/a/<jeu>/<id>.webp     sprite animé (WebP animé) quand il existe (et /s/)
+ *   public/img/a/<jeu>/<id>.gif|png  sprite animé d'origine (GIF ou PNG animé, déjà compact) (et /s/)
  *   public/img/form/<idForme>.webp   formes cosmétiques (Zarbi, Prismillon…) (et /s/)
  *   public/audio/latest/<id>.m4a     cri actuel (AAC, lisible par Safari)
  *   public/audio/legacy/<id>.m4a     cri d'origine (8 bits) quand il existe
@@ -115,7 +115,7 @@ async function download(url: string): Promise<Buffer | null> {
   return null
 }
 
-type Job = { url: string; out: string; kind: 'pixel' | 'render' | 'anim-pixel' | 'anim' | 'audio' }
+type Job = { url: string; out: string; kind: 'pixel' | 'render' | 'copy' | 'audio' }
 
 async function convert(job: Job): Promise<boolean> {
   if (existsSync(job.out) && statSync(job.out).size > 0) return true
@@ -125,18 +125,18 @@ async function convert(job: Job): Promise<boolean> {
   if (job.kind === 'audio') {
     const tmp = join(tmpdir(), `cry-${process.pid}-${Math.random().toString(36).slice(2)}.ogg`)
     writeFileSync(tmp, data)
-    await run('ffmpeg', ['-v', 'error', '-y', '-i', tmp, '-ac', '1', '-c:a', 'aac', '-b:a', '64k', '-movflags', '+faststart', job.out])
+    await run('ffmpeg', ['-v', 'error', '-y', '-i', tmp, '-vn', '-ac', '1', '-c:a', 'aac', '-b:a', '64k', '-movflags', '+faststart', job.out])
     return true
   }
-  const animated = job.kind.startsWith('anim')
-  let img = sharp(data, { animated })
-  if (!animated) img = img.trim({ threshold: 1 })
+  if (job.kind === 'copy') {
+    // Animations : GIF / PNG animé d'origine, plus légers qu'une reconversion
+    writeFileSync(job.out, data)
+    return true
+  }
+  let img = sharp(data).trim({ threshold: 1 })
   if (job.kind === 'render') img = img.resize(192, 192, { fit: 'inside', withoutEnlargement: true })
-  const options =
-    job.kind === 'pixel' || job.kind === 'anim-pixel'
-      ? { lossless: true, effort: 5 }
-      : { quality: job.kind === 'anim' ? 72 : 82, effort: 5, alphaQuality: 90 }
-  await img.webp({ ...options, loop: 0 }).toFile(job.out)
+  const options = job.kind === 'pixel' ? { lossless: true, effort: 5 } : { quality: 82, effort: 5, alphaQuality: 90 }
+  await img.webp(options).toFile(job.out)
   return true
 }
 
@@ -183,7 +183,7 @@ async function main() {
   const extOf = (dir: string, id: number, ext: string[]) => ext.find((e) => sprites.has(`sprites/pokemon/${dir}/${id}.${e}`))!
 
   const manifest: {
-    sets: { key: string; label: string; vgs: string[]; pixel: boolean; front: number[]; shiny: number[]; anim: number[]; animShiny: number[] }[]
+    sets: { key: string; label: string; vgs: string[]; pixel: boolean; animExt?: string; front: number[]; shiny: number[]; anim: number[]; animShiny: number[] }[]
     forms: number[]
     formsShiny: number[]
     cries: { latest: number[]; legacy: number[] }
@@ -192,20 +192,23 @@ async function main() {
   const jobs: Job[] = []
   const STATIC = ['png', 'webp']
   for (const set of SETS) {
-    const entry = { key: set.key, label: set.label, vgs: set.vgs, pixel: set.pixel, front: [] as number[], shiny: [] as number[], anim: [] as number[], animShiny: [] as number[] }
+    const entry = { key: set.key, label: set.label, vgs: set.vgs, pixel: set.pixel, animExt: undefined as string | undefined, front: [] as number[], shiny: [] as number[], anim: [] as number[], animShiny: [] as number[] }
     const add = (dir: string | undefined, out: string, kind: Job['kind'], list: number[], ext: string[]) => {
       if (dir === undefined) return
       for (const id of idsIn(dir, ext)) {
+        const srcExt = extOf(dir, id, ext)
+        const outExt = kind === 'copy' ? srcExt : 'webp'
+        if (kind === 'copy') entry.animExt = srcExt
         list.push(id)
-        jobs.push({ url: `${spriteBase}/${dir}/${id}.${extOf(dir, id, ext)}`, out: join(IMG, out, `${id}.webp`), kind })
+        jobs.push({ url: `${spriteBase}/${dir}/${id}.${srcExt}`, out: join(IMG, out, `${id}.${outExt}`), kind })
       }
     }
     if (set.dir) {
       add(set.dir, `v/${set.key}`, set.pixel ? 'pixel' : 'render', entry.front, STATIC)
       add(set.shiny, `v/${set.key}/s`, set.pixel ? 'pixel' : 'render', entry.shiny, STATIC)
     }
-    add(set.anim, `a/${set.key}`, set.pixel ? 'anim-pixel' : 'anim', entry.anim, ['gif'])
-    add(set.animShiny, `a/${set.key}/s`, set.pixel ? 'anim-pixel' : 'anim', entry.animShiny, ['gif'])
+    add(set.anim, `a/${set.key}`, 'copy', entry.anim, ['gif', 'png'])
+    add(set.animShiny, `a/${set.key}/s`, 'copy', entry.animShiny, ['gif', 'png'])
     manifest.sets.push(entry)
   }
 
@@ -241,8 +244,8 @@ async function main() {
   for (const set of manifest.sets) {
     set.front = set.front.filter((id) => exists(join(IMG, `v/${set.key}`, `${id}.webp`)))
     set.shiny = set.shiny.filter((id) => exists(join(IMG, `v/${set.key}/s`, `${id}.webp`)))
-    set.anim = set.anim.filter((id) => exists(join(IMG, `a/${set.key}`, `${id}.webp`)))
-    set.animShiny = set.animShiny.filter((id) => exists(join(IMG, `a/${set.key}/s`, `${id}.webp`)))
+    set.anim = set.anim.filter((id) => exists(join(IMG, `a/${set.key}`, `${id}.${set.animExt}`)))
+    set.animShiny = set.animShiny.filter((id) => exists(join(IMG, `a/${set.key}/s`, `${id}.${set.animExt}`)))
   }
   manifest.forms = manifest.forms.filter((id) => exists(join(IMG, 'form', `${id}.webp`)))
   manifest.formsShiny = manifest.formsShiny.filter((id) => exists(join(IMG, 'form/s', `${id}.webp`)))

@@ -8,6 +8,8 @@ export type SpriteSet = {
   label: string
   vgs: string[]
   pixel: boolean
+  /** Extension des animations d'origine (gif ou png animé) */
+  animExt?: string
   front: number[]
   shiny: number[]
   anim: number[]
@@ -31,8 +33,8 @@ export function useMedia(): Media | null {
   return media
 }
 
-export const spriteUrl = (set: string, id: number, shiny: boolean, animated: boolean) =>
-  `${BASE}img/${animated ? 'a' : 'v'}/${set}/${shiny ? 's/' : ''}${id}.webp`
+export const spriteUrl = (set: string, id: number, shiny: boolean, animated: boolean, animExt = 'gif') =>
+  `${BASE}img/${animated ? 'a' : 'v'}/${set}/${shiny ? 's/' : ''}${id}.${animated ? animExt : 'webp'}`
 export const formImageUrl = (formId: number, shiny: boolean) => `${BASE}img/form/${shiny ? 's/' : ''}${formId}.webp`
 export const cryUrl = (id: number, legacy: boolean) => `${BASE}audio/${legacy ? 'legacy' : 'latest'}/${id}.m4a`
 
@@ -47,7 +49,7 @@ export function spriteForGame(media: Media, vgKey: string | null, id: number, sh
   const set = media.sets.find((s) => s.vgs.includes(vgKey))
   if (!set) return null
   const has = (list: number[]) => list.includes(id)
-  if (has(shiny ? set.animShiny : set.anim)) return { set, url: spriteUrl(set.key, id, shiny, true), animated: true, pixel: set.pixel }
+  if (has(shiny ? set.animShiny : set.anim)) return { set, url: spriteUrl(set.key, id, shiny, true, set.animExt), animated: true, pixel: set.pixel }
   if (has(shiny ? set.shiny : set.front)) return { set, url: spriteUrl(set.key, id, shiny, false), animated: false, pixel: set.pixel }
   return null
 }
@@ -56,5 +58,5 @@ export function spriteForGame(media: Media, vgKey: string | null, id: number, sh
 export function animatedModel(media: Media, id: number, shiny: boolean): string | null {
   const set = media.sets.find((s) => s.key === 'showdown')
   if (!set) return null
-  return (shiny ? set.animShiny : set.anim).includes(id) ? spriteUrl('showdown', id, shiny, true) : null
+  return (shiny ? set.animShiny : set.anim).includes(id) ? spriteUrl('showdown', id, shiny, true, set.animExt) : null
 }
