@@ -23,10 +23,10 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - Cibles tactiles ≥ 44 px, zones sûres via `--safe-*`, respect de `prefers-reduced-motion`.
 - Fond noir ; rappels du design des Pokédex (jeux et anime) : en-tête en verre rouge à découpe en escalier,
   objectif bleu + 3 voyants, écran à coin coupé avec bouton rouge (cri) sur la fiche.
-- Animations : `PokedexSplash` (lancement à froid : le Pokédex s'allume puis son capot s'ouvre comme un livre),
+- Animations : `PokedexSplash` (lancement à froid : un Pokédex en 3D entre, s'allume, son capot s'ouvre et la caméra plonge dans l'écran),
   `useBallTransition()` (Ball plein écran qui se ferme puis se rouvre : changement d'onglet, ouverture d'équipe),
   `BallLoader` (chargement). Choix de Ball via `pickBall()` (aléatoire, jamais deux fois la même).
-- Balls : catalogue dans `src/components/balls/catalog.tsx` (15 Balls). Un seul dessin par Ball, en coordonnées
+- Balls : catalogue dans `src/components/balls/catalog.tsx` (39 Balls : série principale, Hisui, GS Ball). Un seul dessin par Ball, en coordonnées
   200x200 ; les marquages peuvent déborder du cercle pour remplir l'écran en mode plein écran.
   Contrôle visuel en dev : `#/dev/ball/<kind>`.
 - Barre d'onglets : lentille de verre déplaçable du doigt pour changer d'onglet.

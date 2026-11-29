@@ -61,3 +61,23 @@ export function playClick() {
   osc.start(t)
   osc.stop(t + 0.07)
 }
+
+/** Petit bip électronique (voyants du Pokédex). */
+export function playBeep(freq = 1200) {
+  const c = getContext()
+  if (!c || c.state !== 'running') return
+  const t = c.currentTime
+  const osc = c.createOscillator()
+  osc.type = 'square'
+  osc.frequency.setValueAtTime(freq, t)
+  const g = c.createGain()
+  g.gain.setValueAtTime(0.0001, t)
+  g.gain.exponentialRampToValueAtTime(0.05, t + 0.005)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07)
+  const lp = c.createBiquadFilter()
+  lp.type = 'lowpass'
+  lp.frequency.value = 3500
+  osc.connect(lp).connect(g).connect(c.destination)
+  osc.start(t)
+  osc.stop(t + 0.08)
+}

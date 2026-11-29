@@ -25,6 +25,36 @@ export type BallDef = {
 const WHITE: Shades = ['#ffffff', '#e6e8ef', '#8d93a6']
 const BLACK: Shades = ['#4a4a52', '#1c1c21', '#050506']
 
+
+const WOOD: Shades = ['#d9a56a', '#9a6230', '#4a2a10']
+const BRASS = '#b8913e'
+
+/** Balls de Hisui : moitié basse en bois, bande et rivets en laiton. */
+function hisui(name: string, top: Shades, marks?: () => ReactNode): BallDef {
+  return {
+    name,
+    top,
+    bottom: WOOD,
+    band: BRASS,
+    buttonRing: '#5a3a14',
+    marks: () => (
+      <g>
+        {marks?.()}
+        {[20, 48, 152, 180].map((x) => (
+          <circle key={x} cx={x} cy="88" r="3.5" fill="#e0c070" stroke="#6a4a14" strokeWidth="1" />
+        ))}
+      </g>
+    ),
+    bottomMarks: () => (
+      <g fill="none" stroke="#5a3414" strokeWidth="1.6" opacity="0.45">
+        {[118, 134, 152, 172, 196, 226, 262].map((y, i) => (
+          <path key={y} d={`M-400 ${y} Q${40 + i * 18} ${y + 6} 100 ${y} T600 ${y}`} />
+        ))}
+      </g>
+    ),
+  }
+}
+
 export const BALLS = {
   poke: {
     name: 'Poké Ball',
@@ -187,6 +217,216 @@ export const BALLS = {
         <circle cx="146" cy="44" r="7" fill="#8ea2c9" />
         <circle cx="56" cy="40" r="5" fill="#8ea2c9" />
         <circle cx="160" cy="74" r="4" fill="#8ea2c9" />
+      </g>
+    ),
+  },
+  level: {
+    name: 'Niveau Ball',
+    top: ['#ff6a5a', '#d8231f', '#7c0c0c'],
+    bottom: BLACK,
+    marks: () => (
+      <g>
+        <path d="M-400 70 Q100 52 600 70 L600 84 Q100 66 -400 84 Z" fill="#ffcf2e" />
+        <path d="M-400 40 Q100 22 600 40 L600 48 Q100 30 -400 48 Z" fill="#ffcf2e" />
+      </g>
+    ),
+  },
+  lure: {
+    name: 'Appât Ball',
+    top: ['#7fb8ff', '#2f6fd6', '#123a80'],
+    marks: () => (
+      <g>
+        <path d="M-400 56 Q100 36 600 56 L600 76 Q100 56 -400 76 Z" fill="#e3283c" />
+        <path d="M-400 52 Q100 32 600 52" stroke="#ffd34a" strokeWidth="4" fill="none" />
+        <path d="M-400 80 Q100 60 600 80" stroke="#ffd34a" strokeWidth="4" fill="none" />
+      </g>
+    ),
+  },
+  heavy: {
+    name: 'Masse Ball',
+    top: ['#c3ccd6', '#7d8894', '#3a424c'],
+    marks: () => (
+      <g>
+        <path d="M-400 64 Q100 46 600 64 L600 80 Q100 62 -400 80 Z" fill="#2f6fd6" />
+        {[30, 70, 130, 170].map((x) => (
+          <circle key={x} cx={x} cy="46" r="5" fill="#4b545e" stroke="#e1e6ec" strokeWidth="1.5" />
+        ))}
+      </g>
+    ),
+  },
+  friend: {
+    name: 'Copain Ball',
+    top: ['#8be08a', '#2f9e44', '#145224'],
+    marks: () => (
+      <g fill="#e8283c">
+        <ellipse cx="100" cy="40" rx="16" ry="26" />
+        <ellipse cx="46" cy="66" rx="22" ry="12" transform="rotate(-25 46 66)" />
+        <ellipse cx="154" cy="66" rx="22" ry="12" transform="rotate(25 154 66)" />
+      </g>
+    ),
+  },
+  fast: {
+    name: 'Speed Ball',
+    top: WHITE,
+    marks: () => (
+      <g>
+        <path d="M-400 -600 H600 V36 Q100 16 -400 36 Z" fill="#e3132b" />
+        <path d="M60 50 L140 50 L128 62 L72 62 Z" fill="#ffcf2e" />
+        <path d="M72 70 L128 70 L118 80 L82 80 Z" fill="#ffcf2e" />
+      </g>
+    ),
+  },
+  sport: {
+    name: "Compét'Ball",
+    top: ['#ffb45a', '#f07a1a', '#8a3a06'],
+    defs: (id) => (
+      <pattern id={`${id}-sport`} width="30" height="26" patternUnits="userSpaceOnUse">
+        <circle cx="8" cy="8" r="4.5" fill="#7a3006" />
+        <circle cx="23" cy="20" r="4.5" fill="#7a3006" />
+      </pattern>
+    ),
+    marks: (id) => <rect x="-600" y="-900" width="1400" height="1000" fill={`url(#${id}-sport)`} />,
+  },
+  park: {
+    name: 'Parc Ball',
+    top: ['#ffd88a', '#f5a623', '#9a5a06'],
+    bottom: ['#d6ecff', '#7fb8e8', '#2f5f8a'],
+    marks: () => (
+      <g fill="none" stroke="#2f9e44" strokeWidth="7" strokeLinecap="round">
+        <path d="M-400 72 Q100 50 600 72" />
+        <path d="M100 100 L100 -600" />
+      </g>
+    ),
+  },
+  dream: {
+    name: 'Rêve Ball',
+    top: ['#ffc7e6', '#f27cbf', '#9c3577'],
+    marks: () => (
+      <g fill="#c86fe0">
+        <circle cx="62" cy="58" r="13" />
+        <circle cx="100" cy="36" r="16" />
+        <circle cx="138" cy="58" r="13" />
+        <circle cx="30" cy="30" r="8" />
+        <circle cx="170" cy="30" r="8" />
+      </g>
+    ),
+  },
+  beast: {
+    name: 'Ultra Ball',
+    top: ['#4a7bd8', '#1b3a8f', '#0a1638'],
+    marks: () => (
+      <g fill="none" strokeLinecap="round">
+        <path d="M100 100 L100 -600" stroke="#5ff2ff" strokeWidth="6" />
+        <path d="M40 100 Q40 50 80 20 L80 -600" stroke="#5ff2ff" strokeWidth="4" />
+        <path d="M160 100 Q160 50 120 20 L120 -600" stroke="#5ff2ff" strokeWidth="4" />
+        <circle cx="60" cy="58" r="6" fill="#ffd21f" stroke="none" />
+        <circle cx="140" cy="58" r="6" fill="#ffd21f" stroke="none" />
+      </g>
+    ),
+  },
+  nest: {
+    name: 'Faiblo Ball',
+    top: ['#a6e07a', '#4f9a2c', '#1f4a10'],
+    marks: () => (
+      <g fill="none" stroke="#e6d24a" strokeWidth="6" strokeLinecap="round">
+        <path d="M100 100 Q60 60 30 -20" />
+        <path d="M100 100 Q140 60 170 -20" />
+        <path d="M100 100 L100 -600" />
+      </g>
+    ),
+  },
+  repeat: {
+    name: 'Bis Ball',
+    top: ['#ff9a5a', '#e2511f', '#7c1f06'],
+    marks: () => (
+      <g fill="none" stroke="#ffd34a" strokeWidth="6">
+        <circle cx="66" cy="52" r="22" />
+        <circle cx="134" cy="52" r="22" />
+      </g>
+    ),
+  },
+  cherish: {
+    name: 'Mémoire Ball',
+    top: ['#ff6a7a', '#d0122e', '#6a0614'],
+    bottom: ['#e8505f', '#a80d25', '#4a0410'],
+    marks: () => (
+      <g fill="none" stroke="#7a0618" strokeWidth="5" strokeLinecap="round">
+        <path d="M-400 30 Q100 10 600 30" />
+        <path d="M-400 76 Q100 56 600 76" />
+        <path d="M100 36 L112 52 L100 68 L88 52 Z" fill="#7a0618" />
+        <path d="M58 44 L66 54 L58 64 L50 54 Z" fill="#7a0618" />
+        <path d="M142 44 L150 54 L142 64 L134 54 Z" fill="#7a0618" />
+      </g>
+    ),
+  },
+  gs: {
+    name: 'GS Ball',
+    top: ['#ffe58a', '#d9a520', '#7a5606'],
+    bottom: ['#ffffff', '#c9ced8', '#6c7280'],
+    marks: () => (
+      <text x="100" y="72" textAnchor="middle" fontSize="40" fontWeight="800" fontFamily="Arial, sans-serif" fill="#7a5606">
+        GS
+      </text>
+    ),
+  },
+
+  /* ----- Balls de Hisui (Légendes Pokémon : Arceus) : bois, laiton et rivets ----- */
+  hisuiPoke: hisui('Poké Ball (Hisui)', ['#ff6a5a', '#c8281e', '#6a0c08']),
+  hisuiGreat: hisui('Super Ball (Hisui)', ['#7fb2ff', '#2f63c8', '#122e6a'], () => (
+    <path d="M-400 46 Q100 26 600 46 L600 58 Q100 38 -400 58 Z" fill="#d8323a" />
+  )),
+  hisuiUltra: hisui('Hyper Ball (Hisui)', ['#d6dbe2', '#8c949e', '#3e444c'], () => (
+    <path d="M-400 46 Q100 26 600 46 L600 58 Q100 38 -400 58 Z" fill="#ffcf2e" />
+  )),
+  hisuiHeavy: hisui('Masse Ball (Hisui)', ['#a9a49c', '#6b665e', '#2f2c28']),
+  leaden: hisui('Mégamasse Ball', ['#8f99a6', '#4f5966', '#1f252c'], () => (
+    <path d="M-400 46 Q100 26 600 46 L600 58 Q100 38 -400 58 Z" fill="#4f8fe0" />
+  )),
+  gigaton: hisui('Gigamasse Ball', ['#7a7f88', '#3a3e45', '#121417'], () => (
+    <g fill="#ffcf2e">
+      <path d="M-400 40 Q100 20 600 40 L600 50 Q100 30 -400 50 Z" />
+      <path d="M-400 58 Q100 38 600 58 L600 66 Q100 46 -400 66 Z" />
+    </g>
+  )),
+  feather: hisui('Plume Ball', ['#c9f0ff', '#6cc0e8', '#2a6a8f'], () => (
+    <path d="M70 70 Q100 20 140 30 Q110 40 96 66 Z" fill="#ffffff" opacity="0.9" />
+  )),
+  wing: hisui('Aile Ball', ['#8fc6ff', '#3a7fd6', '#163c7a'], () => (
+    <g fill="#ffffff" opacity="0.9">
+      <path d="M100 66 Q60 30 24 44 Q56 50 72 70 Z" />
+      <path d="M100 66 Q140 30 176 44 Q144 50 128 70 Z" />
+    </g>
+  )),
+  jet: hisui('Jet Ball', ['#dfe6ee', '#9aa8b8', '#4a5666'], () => (
+    <g>
+      <path d="M100 66 Q56 22 14 34 Q54 46 70 72 Z" fill="#e3283c" />
+      <path d="M100 66 Q144 22 186 34 Q146 46 130 72 Z" fill="#e3283c" />
+      <path d="M90 100 L110 100 L104 -600 L96 -600 Z" fill="#ffcf2e" />
+    </g>
+  )),
+  origin: {
+    name: 'Origine Ball',
+    top: ['#f1e6ff', '#b79be0', '#5a3f8a'],
+    bottom: ['#fff8e0', '#e8d29a', '#8a7238'],
+    band: '#c9a23f',
+    buttonRing: '#c9a23f',
+    marks: () => (
+      <g fill="none" stroke="#e2bd55" strokeWidth="4">
+        <circle cx="100" cy="52" r="24" />
+        <path d="M100 28 L100 -600 M76 52 L-400 52 M124 52 L600 52" />
+      </g>
+    ),
+  },
+  strange: {
+    name: 'Étrange Ball',
+    top: ['#9fe8d0', '#3aa88a', '#124a3c'],
+    bottom: ['#d6c8f0', '#8a6fc4', '#3a2a66'],
+    band: '#2a1a46',
+    marks: () => (
+      <g fill="#c79bff" opacity="0.85">
+        <path d="M100 20 L112 54 L100 88 L88 54 Z" />
+        <circle cx="54" cy="56" r="7" />
+        <circle cx="146" cy="56" r="7" />
       </g>
     ),
   },
