@@ -100,13 +100,13 @@
   height: 2px;
   background: color-mix(in srgb, var(--t) 70%, white 30%);
   box-shadow: 0 0 12px 2px color-mix(in srgb, var(--t) 60%, transparent);
-  animation: screenScan 3.2s ease-in-out infinite;
-  opacity: 0.8;
+  animation: screenScan 5s ease-in-out infinite;
+  opacity: 0.5;
 }
 @keyframes screenScan {
   0% { top: 0; opacity: 0; }
-  10% { opacity: 0.8; }
-  90% { opacity: 0.8; }
+  10% { opacity: 0.5; }
+  90% { opacity: 0.5; }
   100% { top: 100%; opacity: 0; }
 }
 .screenTag {
@@ -166,8 +166,8 @@
 }
 .identity h1 {
   margin: 0;
-  font-size: 34px;
-  font-weight: 800;
+  font-size: 32px;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 .category {
@@ -221,9 +221,9 @@
 }
 .statLabel {
   font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-2);
 }
@@ -246,8 +246,7 @@
   height: 100%;
   border-radius: inherit;
   /* Couleur de la barre selon la valeur : rouge (faible) → vert → bleu (élevée) */
-  background: hsl(calc(var(--h) * 1.5) 75% 55%);
-  box-shadow: 0 0 8px hsl(calc(var(--h) * 1.5) 75% 55% / 0.4);
+  background: hsl(calc(var(--h) * 1.5) 62% 52%);
   animation: grow 600ms var(--ease-out) both;
   transform-origin: left;
 }

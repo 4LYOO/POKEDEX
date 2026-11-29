@@ -42,7 +42,6 @@ function Shell() {
     <>
       <div className="app-backdrop" aria-hidden />
       <div className="app-grid" aria-hidden />
-      <div className="app-scan" aria-hidden />
       <Header />
       <main className={layout.main} aria-busy={!ready}>
         <Routes>
