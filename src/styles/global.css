@@ -63,37 +63,35 @@ a {
   outline-offset: 2px;
 }
 
-/* Fond à plusieurs plans : halos colorés que le verre vient flouter */
+/* Fond noir à plusieurs plans : halo rouge Pokédex en haut, reflet neutre en bas */
 .app-backdrop {
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
-  background:
-    radial-gradient(120% 80% at 50% -10%, #111a38 0%, transparent 60%),
-    linear-gradient(180deg, var(--bg-1) 0%, var(--bg-0) 70%);
+  background: #000;
 }
 .app-backdrop::before,
 .app-backdrop::after {
   content: '';
   position: absolute;
   border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.55;
+  filter: blur(70px);
 }
 .app-backdrop::before {
-  width: 70vmax;
-  height: 70vmax;
-  left: -25vmax;
-  top: -20vmax;
-  background: radial-gradient(circle, rgba(40, 70, 190, 0.45), transparent 65%);
+  width: 90vmax;
+  height: 50vmax;
+  left: 50%;
+  top: -32vmax;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(220, 10, 45, 0.32), transparent);
 }
 .app-backdrop::after {
   width: 60vmax;
   height: 60vmax;
-  right: -25vmax;
-  bottom: -10vmax;
-  background: radial-gradient(circle, rgba(120, 30, 90, 0.32), transparent 65%);
+  right: -30vmax;
+  bottom: -25vmax;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.06), transparent);
 }
 
 /* Surface de verre réutilisable */

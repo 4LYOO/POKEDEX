@@ -1,4 +1,4 @@
-import { BALL_KINDS, type BallKind } from './Ball'
+import { BALL_KINDS, type BallKind } from './catalog'
 
 let last: BallKind | null = null
 

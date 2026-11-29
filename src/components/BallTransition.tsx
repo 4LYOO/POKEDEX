@@ -52,7 +52,7 @@ export function BallTransitionProvider({ children }: { children: ReactNode }) {
   return (
     <TransitionContext.Provider value={{ ballTransition }}>
       {children}
-      {state && <BallCurtain kind={state.kind} phase={state.phase} size={104} openDuration={T_OPEN} />}
+      {state && <BallCurtain kind={state.kind} phase={state.phase} openDuration={T_OPEN} />}
     </TransitionContext.Provider>
   )
 }

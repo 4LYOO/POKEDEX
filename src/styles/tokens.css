@@ -1,14 +1,14 @@
 /* Design system centralisé : toutes les couleurs, rayons, flous et durées. */
 :root {
-  /* Fond : bleu nuit profond */
-  --bg-0: #03050c;
-  --bg-1: #070b18;
-  --bg-2: #0c1326;
+  /* Fond : noir profond */
+  --bg-0: #000000;
+  --bg-1: #060607;
+  --bg-2: #0d0d0f;
 
   /* Texte */
   --text-1: rgba(255, 255, 255, 0.96);
-  --text-2: rgba(235, 240, 255, 0.64);
-  --text-3: rgba(235, 240, 255, 0.4);
+  --text-2: rgba(255, 255, 255, 0.64);
+  --text-3: rgba(255, 255, 255, 0.4);
 
   /* Rouge Pokédex : accent, à utiliser avec parcimonie */
   --accent: #dc0a2d;
@@ -17,9 +17,9 @@
   --accent-soft: rgba(220, 10, 45, 0.16);
 
   /* Verre */
-  --glass-bg: rgba(160, 180, 255, 0.07);
-  --glass-bg-strong: rgba(28, 36, 64, 0.62);
-  --glass-bg-solid: rgba(12, 18, 36, 0.86);
+  --glass-bg: rgba(255, 255, 255, 0.06);
+  --glass-bg-strong: rgba(40, 40, 46, 0.6);
+  --glass-bg-solid: rgba(16, 16, 19, 0.88);
   --glass-border: rgba(255, 255, 255, 0.12);
   --glass-border-strong: rgba(255, 255, 255, 0.2);
   --glass-highlight: rgba(255, 255, 255, 0.22);

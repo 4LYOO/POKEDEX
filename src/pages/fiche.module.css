@@ -35,42 +35,84 @@
   color: var(--text-3);
 }
 .hero {
-  position: relative;
   display: grid;
   place-items: center;
+  margin-bottom: var(--s-4);
   animation: zoomIn 380ms var(--ease-out) both;
 }
 @keyframes zoomIn {
-  from { transform: scale(0.85); opacity: 0; }
+  from { transform: scale(0.88); opacity: 0; }
 }
-.artwork {
-  width: min(64vw, 280px);
-  aspect-ratio: 1;
+/* Cadre de l'écran, coin inférieur gauche coupé comme sur le Pokédex de Kanto */
+.bezel {
+  --cut: 28px;
+  width: min(86vw, 360px);
+  padding: 14px 18px 12px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+  border-radius: 14px 14px 14px 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.bezelDots {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+.bezelDots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff9aa8, var(--accent-bright) 45%, #8a0619);
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.5), 0 0 8px var(--accent-glow);
+}
+.screen {
+  aspect-ratio: 1.15;
   display: grid;
   place-items: center;
+  border-radius: 10px;
+  background:
+    radial-gradient(80% 80% at 50% 40%, color-mix(in srgb, var(--t) 40%, transparent), transparent 75%),
+    #050506;
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.6), inset 0 6px 20px rgba(0, 0, 0, 0.7);
 }
 .ghost {
-  width: 70%;
-  opacity: 0.12;
+  width: 55%;
+  opacity: 0.14;
   filter: grayscale(1);
 }
-.cry {
-  position: absolute;
-  right: 4%;
-  bottom: 8%;
+.bezelBottom {
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: var(--tap);
-  padding: 0 14px;
-  border-radius: var(--r-pill);
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-left: 10px;
 }
-.cryLed {
-  width: 10px;
-  height: 10px;
+/* Gros bouton rouge : lecture du cri */
+.cryButton {
+  width: var(--tap);
+  height: var(--tap);
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ff9aa8, var(--accent-bright) 40%, #8a0619);
-  box-shadow: 0 0 8px var(--accent-glow);
+  background: radial-gradient(circle at 35% 30%, #ff9aa8, var(--accent-bright) 40%, #8a0619 100%);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.55), 0 0 16px var(--accent-glow), inset 0 -3px 5px rgba(0, 0, 0, 0.35);
+}
+.cryButton:disabled {
+  cursor: default;
+}
+.speaker {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.speaker i {
+  width: 52px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.55);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 .identity {
   display: flex;

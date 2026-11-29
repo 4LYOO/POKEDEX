@@ -5,7 +5,7 @@ import { typeColor } from '../data/types'
 import { useSettings } from '../state/settings'
 import { Ball } from '../components/balls/Ball'
 import { TypeChip } from '../components/ui/TypeChip'
-import { IconBack, IconHeart, IconSparkle, IconSpeaker } from '../components/icons'
+import { IconBack, IconHeart, IconSparkle } from '../components/icons'
 import styles from './fiche.module.css'
 
 const SECTIONS = ['Infos', 'Stats', 'Défense', 'Talents', 'Évolutions', 'Attaques', 'Lieux', 'Formes']
@@ -45,14 +45,26 @@ export function MockFichePage() {
         </div>
       </div>
 
+      {/* Écran façon Pokédex : cadre, deux voyants, bouton rouge (cri), grille de haut-parleur */}
       <div className={styles.hero}>
-        <div className={styles.artwork}>
-          <Ball kind="poke" size="100%" className={styles.ghost} />
+        <div className={styles.bezel}>
+          <span className={styles.bezelDots} aria-hidden>
+            <i />
+            <i />
+          </span>
+          <div className={styles.screen}>
+            <Ball kind="poke" size="100%" className={styles.ghost} />
+          </div>
+          <div className={styles.bezelBottom}>
+            <button className={styles.cryButton} aria-label="Écouter le cri" disabled />
+            <span className={styles.speaker} aria-hidden>
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
+          </div>
         </div>
-        <button className={`glass ${styles.cry}`} aria-label="Écouter le cri" disabled>
-          <span className={styles.cryLed} aria-hidden />
-          <IconSpeaker />
-        </button>
       </div>
 
       <div className={styles.identity}>

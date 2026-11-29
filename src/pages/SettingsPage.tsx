@@ -6,12 +6,14 @@ import { Ball, BALL_KINDS, BALL_NAMES, type BallKind } from '../components/balls
 import { Toggle } from '../components/ui/Toggle'
 import { IconBack } from '../components/icons'
 import { playClick, unlockAudio } from '../audio/click'
+import { useBallTransition } from '../components/BallTransition'
 import styles from './pages.module.css'
 
 export function SettingsPage({ onReplaySplash }: { onReplaySplash: () => void }) {
   const { settings, update } = useSettings()
   const reduced = useReducedMotion()
   const navigate = useNavigate()
+  const ballTransition = useBallTransition()
   const [shaking, setShaking] = useState<BallKind | null>(null)
 
   return (
@@ -40,9 +42,11 @@ export function SettingsPage({ onReplaySplash }: { onReplaySplash: () => void })
       <h2 className={styles.sectionTitle}>Animations</h2>
       <div className={`glass ${styles.group}`}>
         <Toggle
-          label="Animations Ball"
+          label="Animations"
           description={
-            reduced ? "Désactivées : « Réduire les animations » est actif sur l'appareil" : 'Ouverture et transitions'
+            reduced
+              ? "Désactivées : « Réduire les animations » est actif sur l'appareil"
+              : 'Ouverture du Pokédex et transitions Ball'
           }
           checked={settings.ballAnimations && !reduced}
           disabled={reduced}
@@ -62,7 +66,7 @@ export function SettingsPage({ onReplaySplash }: { onReplaySplash: () => void })
         />
       </div>
 
-      <h2 className={styles.sectionTitle}>Les Balls</h2>
+      <h2 className={styles.sectionTitle}>Les Balls ({BALL_KINDS.length})</h2>
       <div className={`glass ${styles.group}`}>
         <div className={styles.balls}>
           {BALL_KINDS.map((k) => (
@@ -82,7 +86,14 @@ export function SettingsPage({ onReplaySplash }: { onReplaySplash: () => void })
           ))}
         </div>
         <button className={styles.menuRow} onClick={onReplaySplash} disabled={reduced || !settings.ballAnimations}>
-          <span>Rejouer l'animation d'ouverture</span>
+          <span>Rejouer l'ouverture du Pokédex</span>
+        </button>
+        <button
+          className={styles.menuRow}
+          onClick={() => ballTransition(() => {})}
+          disabled={reduced || !settings.ballAnimations}
+        >
+          <span>Tester une transition Ball</span>
         </button>
       </div>
 

@@ -295,8 +295,8 @@
 /* ---------- Galerie des Balls ---------- */
 .balls {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--s-2);
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: var(--s-4) var(--s-2);
   padding: var(--s-4);
 }
 .ballCell {

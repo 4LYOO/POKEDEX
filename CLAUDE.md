@@ -21,8 +21,16 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
   Rouge Pokédex (`--accent`) avec parcimonie, jamais en aplat. Couleurs de type : `--type-<id>`.
 - Styles des composants en CSS modules (`*.module.css`). `global.css` est importé en premier dans `main.tsx`.
 - Cibles tactiles ≥ 44 px, zones sûres via `--safe-*`, respect de `prefers-reduced-motion`.
-- Animations Ball : `SplashScreen` (lancement à froid), `useBallTransition()` (changement d'onglet, ouverture d'équipe),
-  `BallLoader` (chargement). Choix de Ball via `pickBall()` (jamais deux fois la même).
+- Fond noir ; rappels du design des Pokédex (jeux et anime) : en-tête en verre rouge à découpe en escalier,
+  objectif bleu + 3 voyants, écran à coin coupé avec bouton rouge (cri) sur la fiche.
+- Animations : `PokedexSplash` (lancement à froid : le Pokédex s'allume puis son capot s'ouvre comme un livre),
+  `useBallTransition()` (Ball plein écran qui se ferme puis se rouvre : changement d'onglet, ouverture d'équipe),
+  `BallLoader` (chargement). Choix de Ball via `pickBall()` (aléatoire, jamais deux fois la même).
+- Balls : catalogue dans `src/components/balls/catalog.tsx` (15 Balls). Un seul dessin par Ball, en coordonnées
+  200x200 ; les marquages peuvent déborder du cercle pour remplir l'écran en mode plein écran.
+  Contrôle visuel en dev : `#/dev/ball/<kind>`.
+- Barre d'onglets : lentille de verre déplaçable du doigt pour changer d'onglet.
+- Fusionner dans `main` à la fin de chaque étape validée (demande de l'utilisateur).
 - Routage par hash (`HashRouter`) pour GitHub Pages ; base `/pokedex/` (variable `BASE_PATH`).
 
 ## Commandes

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { readBootSetting, SettingsProvider, useSettings } from './state/settings'
 import { BallTransitionProvider } from './components/BallTransition'
-import { SplashScreen } from './components/SplashScreen'
+import { PokedexSplash } from './components/PokedexSplash'
 import { Header } from './components/Header'
 import { TabBar } from './components/TabBar'
 import { prefersReducedMotion } from './hooks/useReducedMotion'
@@ -15,6 +15,15 @@ import { TypesPage } from './pages/TypesPage'
 import { MorePage } from './pages/MorePage'
 import { SettingsPage } from './pages/SettingsPage'
 import layout from './components/layout.module.css'
+import { BallCurtain } from './components/balls/BallCurtain'
+import type { BallKind } from './components/balls/Ball'
+import { useParams } from 'react-router-dom'
+
+/** Page de contrôle visuel, uniquement en développement */
+function DevBall() {
+  const { kind } = useParams()
+  return <BallCurtain kind={kind as BallKind} phase="closed" />
+}
 
 function Shell() {
   const { ready } = useSettings()
@@ -53,12 +62,13 @@ function Shell() {
               />
             }
           />
+          {import.meta.env.DEV && <Route path="/dev/ball/:kind" element={<DevBall />} />}
           <Route path="*" element={<Navigate to="/pokedex" replace />} />
         </Routes>
       </main>
       <TabBar />
       {splash && (
-        <SplashScreen
+        <PokedexSplash
           key={splashKey}
           ready={ready}
           sound={readBootSetting('clickSound')}

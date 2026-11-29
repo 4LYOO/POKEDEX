@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { pickBall, resetBallPicker } from './pick'
+import { BALL_KINDS } from './catalog'
 
 describe('pickBall', () => {
   it('ne renvoie jamais deux fois de suite la même Ball', () => {
@@ -12,9 +13,9 @@ describe('pickBall', () => {
     }
   })
 
-  it('utilise les quatre Balls', () => {
+  it('utilise toutes les Balls', () => {
     resetBallPicker()
-    const seen = new Set(Array.from({ length: 200 }, () => pickBall()))
-    expect(seen.size).toBe(4)
+    const seen = new Set(Array.from({ length: 2000 }, () => pickBall()))
+    expect(seen.size).toBe(BALL_KINDS.length)
   })
 })

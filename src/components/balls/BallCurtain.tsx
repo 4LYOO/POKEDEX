@@ -1,47 +1,46 @@
-import type { CSSProperties } from 'react'
+import { useEffect, useState } from 'react'
 import { Ball, type BallKind } from './Ball'
 import styles from './BallCurtain.module.css'
 
-export type CurtainPhase =
-  | 'appear' | 'shake' | 'hold' | 'click' | 'open'
-  | 'closing' | 'closed' | 'opening' | 'fade'
+export type CurtainPhase = 'closing' | 'closed' | 'opening'
 
-type Props = {
-  kind: BallKind
-  phase: CurtainPhase
-  size?: number
-  openDuration?: number
-  passive?: boolean
-  onClick?: () => void
-  onAnimationEnd?: () => void
+function useViewport() {
+  const read = () => ({ w: window.innerWidth, h: window.innerHeight })
+  const [vp, setVp] = useState(read)
+  useEffect(() => {
+    const on = () => setVp(read())
+    window.addEventListener('resize', on)
+    return () => window.removeEventListener('resize', on)
+  }, [])
+  return vp
 }
 
 /**
- * Deux panneaux plein écran ; chacun contient une copie de la Ball
- * centrée sur la jointure, de sorte que la Ball se coupe en deux à l'ouverture.
+ * Transition Ball plein écran : la moitié haute de la Ball descend, la moitié basse monte,
+ * elles se ferment au centre (le bouton s'allume), puis se rouvrent sur le nouvel écran.
+ * La Ball est mise à l'échelle pour remplir tout l'écran.
  */
-export function BallCurtain({ kind, phase, size = 150, openDuration, passive, onClick, onAnimationEnd }: Props) {
-  const style = { '--size': `${size}px`, '--open-dur': openDuration ? `${openDuration}ms` : undefined } as CSSProperties
-  const ball = (
-    <div className={styles.ballWrap}>
-      <div className={styles.ball}>
-        <Ball kind={kind} size="100%" buttonClassName={styles.btn} />
-      </div>
-    </div>
-  )
+export function BallCurtain({ kind, phase, openDuration }: { kind: BallKind; phase: CurtainPhase; openDuration?: number }) {
+  const { w, h } = useViewport()
+  // Échelle : la Ball déborde de l'écran pour le remplir entièrement (plafonnée sur grand écran)
+  const u = Math.min(Math.max(w / 200, h / 260), h / 150)
+  const ex = w / (2 * u)
+  const ey = h / (2 * u)
+  const extent = Math.max(ex, ey)
+
   return (
     <div
       className={styles.overlay}
       data-phase={phase}
-      data-passive={passive ? 'true' : undefined}
-      style={style}
-      onClick={onClick}
+      style={openDuration ? ({ '--open-dur': `${openDuration}ms` } as React.CSSProperties) : undefined}
       aria-hidden
     >
-      <div className={`${styles.half} ${styles.top}`} onAnimationEnd={(e) => e.target === e.currentTarget && onAnimationEnd?.()}>
-        {ball}
+      <div className={`${styles.half} ${styles.top}`}>
+        <Ball kind={kind} mode="top" size="100%" extent={extent} viewBox={`${100 - ex} ${100 - ey} ${2 * ex} ${ey}`} buttonClassName={styles.btn} />
       </div>
-      <div className={`${styles.half} ${styles.bottom}`}>{ball}</div>
+      <div className={`${styles.half} ${styles.bottom}`}>
+        <Ball kind={kind} mode="bottom" size="100%" extent={extent} viewBox={`${100 - ex} 100 ${2 * ex} ${ey}`} buttonClassName={styles.btn} />
+      </div>
     </div>
   )
 }

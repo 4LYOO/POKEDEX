@@ -1,5 +1,6 @@
-/* ---------- En-tête ---------- */
+/* ---------- En-tête : verre rouge, découpe en escalier du Pokédex ---------- */
 .header {
+  --step: 12px;
   position: fixed;
   top: 0;
   left: 0;
@@ -9,52 +10,97 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s-3);
-  height: calc(var(--header-h) + var(--safe-top));
-  padding: var(--safe-top) calc(var(--s-4) + var(--safe-right)) 0 calc(var(--s-4) + var(--safe-left));
-  border: 0;
-  border-radius: 0;
-  background: rgba(6, 9, 20, 0.55);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  height: calc(var(--header-h) + var(--safe-top) + var(--step));
+  padding: var(--safe-top) calc(var(--s-4) + var(--safe-right)) var(--step) calc(var(--s-4) + var(--safe-left));
+  background:
+    radial-gradient(80% 140% at 15% 0%, rgba(255, 90, 105, 0.35), transparent 60%),
+    linear-gradient(180deg, rgba(214, 14, 44, 0.62), rgba(150, 6, 28, 0.5));
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--step)), 44% calc(100% - var(--step)), 40% 100%, 0 100%);
 }
-/* Liseré rouge Pokédex */
-.header::after {
+/* Reflet supérieur du plastique */
+.header::before {
   content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), transparent);
+  pointer-events: none;
+}
+.step {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--accent) 20%, var(--accent-bright) 50%, var(--accent) 80%, transparent);
-  opacity: 0.8;
+  width: 100%;
+  height: calc(var(--step) + 2px);
+  pointer-events: none;
+  overflow: visible;
+}
+.step path {
+  fill: none;
+  stroke: #ff6b7a;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 4px rgba(255, 40, 70, 0.9));
 }
 .brand {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
 }
-/* Petit voyant lumineux façon Pokédex de l'anime */
-.led {
-  position: relative;
-  width: 14px;
-  height: 14px;
+.brandName {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-shadow: 0 1px 2px rgba(80, 0, 15, 0.6);
+}
+/* Grand objectif bleu, en miniature */
+.lens {
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ff9aa8 0%, var(--accent-bright) 35%, #8a0619 100%);
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18), 0 0 10px var(--accent-glow);
+  border: 3px solid #f2f3f7;
+  background: radial-gradient(circle at 36% 30%, #c8eeff 0%, #37a8f2 32%, #0b5fb8 68%, #062a5e 100%);
+  box-shadow: 0 0 0 1.5px #3a020b, 0 2px 6px rgba(40, 0, 8, 0.6), 0 0 12px rgba(80, 180, 255, 0.35);
+}
+.lights {
+  display: flex;
+  gap: 4px;
+  align-self: flex-start;
+  margin: 6px 4px 0 -2px;
+}
+.lights i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #3a020b;
+}
+.lights i:nth-child(1) {
+  background: radial-gradient(circle at 35% 30%, #ffb0b8, #ff2a40 50%, #8a0619);
+}
+.lights i:nth-child(2) {
+  background: radial-gradient(circle at 35% 30%, #fff6b0, #ffd21f 50%, #9a7400);
+}
+.lights i:nth-child(3) {
+  background: radial-gradient(circle at 35% 30%, #c4ffc0, #39d353 50%, #126b20);
 }
 .gameButton {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
   min-height: 36px;
-  max-width: 62%;
+  max-width: 58%;
   padding: 0 12px 0 14px;
   border-radius: var(--r-pill);
   font-size: 14px;
   font-weight: 600;
-  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-1);
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 8px rgba(60, 0, 10, 0.35);
 }
 .gameButton::after {
   /* zone tactile étendue à 44px */
@@ -75,11 +121,11 @@
   border-radius: 5px;
   font-size: 10px;
   font-weight: 700;
-  color: var(--accent-bright);
-  background: var(--accent-soft);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.18);
 }
 
-/* ---------- Barre d'onglets flottante ---------- */
+/* ---------- Barre d'onglets flottante, verre profond ---------- */
 .tabbar {
   position: fixed;
   z-index: 100;
@@ -93,11 +139,61 @@
   grid-template-columns: repeat(5, 1fr);
   padding: 4px;
   border-radius: var(--r-pill);
-  background: rgba(20, 28, 54, 0.55);
-  box-shadow: inset 0 1px 0 var(--glass-highlight), inset 0 -1px 0 rgba(0, 0, 0, 0.3), var(--shadow-3);
+  touch-action: none;
+  /* Verre très transparent : on voit nettement le contenu passer dessous */
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 55%, rgba(255, 255, 255, 0.05));
+  -webkit-backdrop-filter: blur(12px) saturate(210%) brightness(1.08);
+  backdrop-filter: blur(12px) saturate(210%) brightness(1.08);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.45),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.12),
+    inset 0 0 24px rgba(255, 255, 255, 0.05),
+    inset 0 -10px 20px rgba(0, 0, 0, 0.18),
+    0 2px 6px rgba(0, 0, 0, 0.5),
+    0 18px 50px rgba(0, 0, 0, 0.7);
+}
+/* Bord réfractif : plus lumineux en haut à gauche et en bas à droite */
+.tabbar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.05) 35%, rgba(255, 255, 255, 0.02) 65%, rgba(255, 255, 255, 0.35));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+/* Lentille de verre sous l'onglet actif, déplaçable */
+.lensTab {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  border-radius: var(--r-pill);
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.2), transparent 70%),
+    rgba(255, 255, 255, 0.07);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.5),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.1),
+    inset 0 0 12px rgba(255, 60, 90, 0.18),
+    0 4px 14px rgba(0, 0, 0, 0.35),
+    0 0 18px rgba(255, 30, 60, 0.18);
+  transition: transform 420ms var(--ease-spring);
+  pointer-events: none;
+}
+.lensTab[data-dragging] {
+  transition: transform 60ms linear;
+  -webkit-backdrop-filter: blur(2px) saturate(160%);
+  backdrop-filter: blur(2px) saturate(160%);
+  background: rgba(255, 255, 255, 0.1);
 }
 .tab {
   position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -106,23 +202,22 @@
   border-radius: var(--r-pill);
   font-size: 10.5px;
   font-weight: 600;
-  color: var(--text-2);
-  transition: color var(--dur-fast), background var(--dur-med) var(--ease-out), transform var(--dur-fast);
+  color: rgba(255, 255, 255, 0.72);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  transition: color var(--dur-fast), transform var(--dur-fast);
 }
 .tab:active {
   transform: scale(0.94);
 }
 .tab[data-active] {
   color: var(--accent-bright);
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 /* ---------- Contenu ---------- */
 .main {
   min-height: 100%;
   padding:
-    calc(var(--header-h) + var(--safe-top) + var(--s-4))
+    calc(var(--header-h) + var(--safe-top) + 12px + var(--s-4))
     calc(var(--s-4) + var(--safe-right))
     calc(var(--tabbar-h) + var(--safe-bottom) + var(--s-8))
     calc(var(--s-4) + var(--safe-left));
