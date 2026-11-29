@@ -36,8 +36,23 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webp,json,woff2}'],
+        // Installé d'office : l'appli, les données principales et les miniatures de liste
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'data/*.json', 'img/thumb/*.webp'],
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: 'index.html',
+        // Le reste (attaques par jeu, lieux, descriptions, artworks) est mis en cache à la consultation
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.includes('/data/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'pokedex-data', expiration: { maxEntries: 400 } },
+          },
+          {
+            urlPattern: ({ url }) => /\/img\/(art|shiny)\//.test(url.pathname),
+            handler: 'CacheFirst',
+            options: { cacheName: 'pokedex-images', expiration: { maxEntries: 3000 } },
+          },
+        ],
       },
     }),
   ],

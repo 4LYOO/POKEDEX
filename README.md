@@ -8,6 +8,7 @@ Voir [`CAHIER_DES_CHARGES.md`](./CAHIER_DES_CHARGES.md).
 
 ```sh
 npm install
+npm run data     # données PokéAPI + images (≈ 1 min la première fois)
 npm run dev      # http://localhost:5173/pokedex/
 npm test
 npm run build

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { readBootSetting, SettingsProvider, useSettings } from './state/settings'
+import { DataProvider, useData } from './data/store'
 import { BallTransitionProvider } from './components/BallTransition'
 import { PokedexSplash } from './components/PokedexSplash'
 import { Header } from './components/Header'
@@ -26,7 +27,10 @@ function DevBall() {
 }
 
 function Shell() {
-  const { ready } = useSettings()
+  const { ready: settingsReady } = useSettings()
+  const { core, error } = useData()
+  // L'ouverture du Pokédex attend les réglages et les données (ou une erreur, affichée ensuite)
+  const ready = settingsReady && (!!core || !!error)
   // Lancement à froid uniquement : l'état React survit au passage en arrière-plan.
   const [splash, setSplash] = useState(() => readBootSetting('ballAnimations') && !prefersReducedMotion())
   const [splashKey, setSplashKey] = useState(0)
@@ -83,11 +87,13 @@ function Shell() {
 export function App() {
   return (
     <SettingsProvider>
+      <DataProvider>
       <HashRouter>
         <BallTransitionProvider>
           <Shell />
         </BallTransitionProvider>
       </HashRouter>
+      </DataProvider>
     </SettingsProvider>
   )
 }

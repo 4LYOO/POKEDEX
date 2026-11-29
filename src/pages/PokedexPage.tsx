@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { MOCK_POKEMON, pad } from '../data/mock'
 import { typeColor } from '../data/types'
 import { normalize } from '../lib/text'
+import { imageUrl } from '../data/store'
 import { useSettings } from '../state/settings'
 import { Ball } from '../components/balls/Ball'
 import { TypeChip } from '../components/ui/TypeChip'
@@ -35,7 +36,7 @@ export function PokedexPage() {
           <span className="led" data-color="blue" aria-hidden />
           Base de données
         </span>
-        <span className={styles.statusText}>Maquette : 8 Pokémon d'exemple. Données complètes à l'étape 2.</span>
+        <span className={styles.statusText}>Maquette : 8 Pokémon d'exemple. La liste complète arrive à l'étape 3.</span>
       </div>
 
       <div className={styles.toolbar}>
@@ -99,7 +100,7 @@ export function PokedexPage() {
               onClick={() => open(p.id)}
             >
               <div className={`display ${styles.art}`}>
-                <Ball kind="poke" size="100%" className={styles.artGhost} />
+                <img className={styles.artImg} src={imageUrl('art', p.id)} alt="" loading="lazy" decoding="async" />
               </div>
               <span className={`readout ${styles.cardNum}`}>N° {pad(p.id)}</span>
               <span className={styles.cardName}>
@@ -124,7 +125,7 @@ export function PokedexPage() {
               onClick={() => open(p.id)}
             >
               <span className={`display ${styles.listSprite}`}>
-                <Ball kind="poke" size={28} className={styles.artGhost} />
+                <img className={styles.listImg} src={imageUrl('thumb', p.id)} alt="" loading="lazy" decoding="async" />
               </span>
               <span className={styles.listMain}>
                 <span className={styles.listName}>

@@ -7,6 +7,8 @@ import { Toggle } from '../components/ui/Toggle'
 import { IconBack } from '../components/icons'
 import { playClick, unlockAudio } from '../audio/click'
 import { useBallTransition } from '../components/BallTransition'
+import { DataReport } from '../components/DataReport'
+import { useData } from '../data/store'
 import { PageTitle } from '../components/ui/PageTitle'
 import styles from './pages.module.css'
 
@@ -15,6 +17,7 @@ export function SettingsPage({ onReplaySplash }: { onReplaySplash: () => void })
   const reduced = useReducedMotion()
   const navigate = useNavigate()
   const ballTransition = useBallTransition()
+  const { core } = useData()
   const [shaking, setShaking] = useState<BallKind | null>(null)
 
   return (
@@ -98,6 +101,9 @@ export function SettingsPage({ onReplaySplash }: { onReplaySplash: () => void })
         </button>
       </div>
 
+      <h2 className={styles.sectionTitle}>Données incomplètes</h2>
+      <DataReport />
+
       <h2 className={styles.sectionTitle}>À propos</h2>
       <div className={`glass hud ${styles.group}`}>
         <div className={styles.about}>
@@ -105,7 +111,12 @@ export function SettingsPage({ onReplaySplash }: { onReplaySplash: () => void })
           <br />
           <strong>Build</strong> {new Date(__BUILD_DATE__).toLocaleString('fr-FR')}
           <br />
-          <strong>Données Pokémon</strong> non encore importées (étape 2)
+          <strong>Données Pokémon</strong>{' '}
+          {core
+            ? `${core.meta.version} · ${core.meta.counts.species} espèces, ${core.meta.counts.pokemon} Pokémon, ${core.meta.counts.moves} attaques`
+            : 'non chargées'}
+          <br />
+          <strong>Source</strong> PokéAPI ({core?.meta.source.pokeapi.slice(0, 7) ?? '—'})
           <br />
           Usage personnel. Toutes vos données restent sur cet appareil.
         </div>

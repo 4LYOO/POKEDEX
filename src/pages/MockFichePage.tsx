@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { MOCK_POKEMON, pad, STAT_LABELS } from '../data/mock'
 import { typeColor } from '../data/types'
 import { useSettings } from '../state/settings'
-import { Ball } from '../components/balls/Ball'
+import { imageUrl } from '../data/store'
 import { TypeChip } from '../components/ui/TypeChip'
 import { IconBack, IconHeart, IconSparkle } from '../components/icons'
 import styles from './fiche.module.css'
@@ -60,7 +60,7 @@ export function MockFichePage() {
               Analyse
             </span>
             <span className={`readout ${styles.screenNum}`}>N° {pad(p.id)}</span>
-            <Ball kind="poke" size="100%" className={styles.ghost} />
+            <img className={styles.artwork} src={imageUrl('art', p.id)} alt={p.fr} decoding="async" />
           </div>
           <div className={styles.bezelBottom}>
             <button className={styles.cryButton} aria-label="Écouter le cri" disabled />

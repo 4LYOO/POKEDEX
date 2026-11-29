@@ -24,6 +24,16 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+
+      # Sources PokéAPI et images converties : réutilisées tant que les versions figées ne changent pas
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .cache
+            public/img
+          key: pokedex-data-${{ hashFiles('data/source.json', 'scripts/build-images.ts') }}
+
+      - run: npm run data
       - run: npm test
       - run: npm run build
         env:

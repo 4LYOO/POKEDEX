@@ -5,7 +5,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 
 ## État d'avancement
 - [x] Étape 1 — Fondations (Vite/React/TS, PWA, design Liquid Glass, 4 Balls SVG + animations, onglets, déploiement)
-- [ ] Étape 2 — Pipeline de données
+- [x] Étape 2 — Pipeline de données (PokéAPI → JSON compacts, images WebP, rapport des manques)
 - [ ] Étape 3 — Pokédex (liste virtualisée, recherche, filtres, tris)
 - [ ] Étape 4 — Fiche Pokémon
 - [ ] Étape 5 — Types
@@ -36,7 +36,22 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - Fusionner dans `main` à la fin de chaque étape validée (demande de l'utilisateur).
 - Routage par hash (`HashRouter`) pour GitHub Pages ; base `/pokedex/` (variable `BASE_PATH`).
 
+## Données (étape 2)
+- Sources figées dans `data/source.json` (commits PokeAPI/pokeapi et PokeAPI/sprites).
+- `scripts/build-data.ts` → `public/data/` : `core.json` (chargé au démarrage : jeux, Pokédex, types et tables
+  d'efficacité par génération, natures, espèces, Pokémon, formes, évolutions), `moves.json`, `abilities.json`,
+  `items.json`, `locations.json`, et à la demande `learnsets/<jeu>.json`, `encounters/<version>.json`, `flavor/<n>.json`.
+- `scripts/build-images.ts` → `public/img/{thumb,art,shiny}/<idPokémon>.webp` + `public/data/images.json`.
+- `public/data` et `public/img` sont générés (non versionnés) ; la CI les reconstruit (avec cache).
+- Rapport des manques : `data/REPORT.md` (versionné) et `public/data/report.json` (affiché dans Réglages).
+- Corrections manuelles : `data/overrides/*.json` (voir le README du dossier). Ne jamais inventer de donnée.
+- Les DLC n'ont pas leurs propres attaques/descriptions dans PokéAPI : utiliser celles du jeu parent (`parent`).
+- Côté appli : `src/data/schema.ts` (types), `src/data/store.tsx` (`useData`, `loadData`, `imageUrl`),
+  `src/data/logic.ts` (types par génération, efficacité).
+- Pas encore traités (étape 4) : sprites propres à chaque jeu, sprites animés, cris, formes cosmétiques (Zarbi…).
+
 ## Commandes
+- `npm run data` — génère données + images (à lancer avant `dev`/`build` sur une copie neuve)
 - `npm run dev` — serveur de dev
 - `npm test` — tests (Vitest)
 - `npm run build` — vérification TypeScript + build de production

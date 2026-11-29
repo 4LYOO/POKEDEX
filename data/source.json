@@ -1,0 +1,11 @@
+{
+  "comment": "Versions figées des sources PokéAPI. Pour mettre à jour les données : changer ces commits puis relancer « npm run data ».",
+  "pokeapi": {
+    "repo": "https://github.com/PokeAPI/pokeapi.git",
+    "commit": "de6760be38b60a3024f1d9054330ff265f0dc619"
+  },
+  "sprites": {
+    "repo": "https://github.com/PokeAPI/sprites.git",
+    "commit": "c0542f7c51215d9672439012838c99f520596cbd"
+  }
+}
