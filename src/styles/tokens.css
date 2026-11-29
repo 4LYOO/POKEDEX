@@ -93,3 +93,12 @@
   --type-fairy: #ef70ef;
   --type-stellar: #40b5a5;
 }
+
+/* Interface Pokédex : éléments « technologiques » */
+:root {
+  --hud: rgba(255, 56, 86, 0.7);
+  --hud-soft: rgba(255, 56, 86, 0.25);
+  --lens: #37a8f2;
+  --lens-glow: rgba(80, 180, 255, 0.45);
+  --grid-line: rgba(255, 255, 255, 0.028);
+}

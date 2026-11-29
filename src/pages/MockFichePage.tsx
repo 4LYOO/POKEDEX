@@ -53,6 +53,13 @@ export function MockFichePage() {
             <i />
           </span>
           <div className={styles.screen}>
+            <span className={styles.screenGrid} aria-hidden />
+            <span className={styles.screenScan} aria-hidden />
+            <span className={`readout ${styles.screenTag}`}>
+              <span className="led" data-color="green" aria-hidden />
+              Analyse
+            </span>
+            <span className={`readout ${styles.screenNum}`}>N° {pad(p.id)}</span>
             <Ball kind="poke" size="100%" className={styles.ghost} />
           </div>
           <div className={styles.bezelBottom}>
@@ -68,7 +75,6 @@ export function MockFichePage() {
       </div>
 
       <div className={styles.identity}>
-        <span className="num">n° {pad(p.id)}</span>
         <h1>
           {p.fr}
           {settings.showEnglish && p.en !== p.fr && <span className="en"> {p.en}</span>}
@@ -89,7 +95,7 @@ export function MockFichePage() {
         ))}
       </div>
 
-      <section className={`glass ${styles.panel}`}>
+      <section className={`glass hud ${styles.panel}`}>
         {section === 'Stats' ? (
           <>
             {p.stats.map((v, i) => (
@@ -97,7 +103,7 @@ export function MockFichePage() {
                 <span className={styles.statLabel}>{STAT_LABELS[i]}</span>
                 <span className={styles.statValue}>{v}</span>
                 <span className={styles.bar}>
-                  <span style={{ width: `${Math.min(100, (v / 180) * 100)}%`, ['--h' as string]: Math.min(120, v) }} />
+                  <span style={{ width: `${Math.min(100, (v / 200) * 100)}%`, ['--h' as string]: Math.min(120, v) }} />
                 </span>
               </div>
             ))}

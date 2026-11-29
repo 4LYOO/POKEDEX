@@ -23,7 +23,7 @@ function useGeometry() {
     const vw = window.innerWidth
     const vh = window.innerHeight
     // Appareil de proportions 100 x 155 (unités « em » : 1 em = 1 % de la largeur)
-    const w = Math.min(vw * 0.66, (vh * 0.56) / 1.55, 340)
+    const w = Math.min(vw * 0.84, (vh * 0.7) / 1.55, 520)
     const em = w / 100
     // Écran intérieur : 76 x 100 em, centré en (52, 60) ; centre de l'appareil en (50, 77.5)
     const zoom = Math.max(vw / (76 * em), vh / (100 * em)) * 1.32

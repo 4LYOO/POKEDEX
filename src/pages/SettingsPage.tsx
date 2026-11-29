@@ -7,6 +7,7 @@ import { Toggle } from '../components/ui/Toggle'
 import { IconBack } from '../components/icons'
 import { playClick, unlockAudio } from '../audio/click'
 import { useBallTransition } from '../components/BallTransition'
+import { PageTitle } from '../components/ui/PageTitle'
 import styles from './pages.module.css'
 
 export function SettingsPage({ onReplaySplash }: { onReplaySplash: () => void }) {
@@ -21,10 +22,10 @@ export function SettingsPage({ onReplaySplash }: { onReplaySplash: () => void })
       <button className={`glass ${styles.iconButton}`} onClick={() => navigate(-1)} aria-label="Retour">
         <IconBack />
       </button>
-      <h1 className={styles.title}>Réglages</h1>
+      <PageTitle code="05.1">Réglages</PageTitle>
 
       <h2 className={styles.sectionTitle}>Affichage</h2>
-      <div className={`glass ${styles.group}`}>
+      <div className={`glass hud ${styles.group}`}>
         <Toggle
           label="Afficher les noms anglais"
           description="En secondaire, plus petit et grisé"
@@ -40,7 +41,7 @@ export function SettingsPage({ onReplaySplash }: { onReplaySplash: () => void })
       </div>
 
       <h2 className={styles.sectionTitle}>Animations</h2>
-      <div className={`glass ${styles.group}`}>
+      <div className={`glass hud ${styles.group}`}>
         <Toggle
           label="Animations"
           description={
@@ -67,7 +68,7 @@ export function SettingsPage({ onReplaySplash }: { onReplaySplash: () => void })
       </div>
 
       <h2 className={styles.sectionTitle}>Les Balls ({BALL_KINDS.length})</h2>
-      <div className={`glass ${styles.group}`}>
+      <div className={`glass hud ${styles.group}`}>
         <div className={styles.balls}>
           {BALL_KINDS.map((k) => (
             <button
@@ -98,7 +99,7 @@ export function SettingsPage({ onReplaySplash }: { onReplaySplash: () => void })
       </div>
 
       <h2 className={styles.sectionTitle}>À propos</h2>
-      <div className={`glass ${styles.group}`}>
+      <div className={`glass hud ${styles.group}`}>
         <div className={styles.about}>
           <strong>Version de l'appli</strong> {__APP_VERSION__}
           <br />

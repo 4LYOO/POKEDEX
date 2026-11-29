@@ -1,12 +1,13 @@
 import { Ball } from '../components/balls/Ball'
+import { PageTitle } from '../components/ui/PageTitle'
 import styles from './pages.module.css'
 
 export function TrackerPage() {
   return (
     <>
-      <h1 className={styles.title}>Suivi</h1>
+      <PageTitle code="03">Suivi</PageTitle>
       <p className={styles.subtitle}>Vus, capturés et shiny, jeu par jeu.</p>
-      <div className={`glass ${styles.empty}`}>
+      <div className={`glass hud ${styles.empty}`}>
         <Ball kind="ultra" size={64} />
         <h2>Bientôt disponible</h2>
         <p>Le suivi de capture par Pokédex régional arrive à l'étape 8.</p>

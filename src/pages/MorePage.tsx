@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { IconChevronRight } from '../components/icons'
+import { PageTitle } from '../components/ui/PageTitle'
 import styles from './pages.module.css'
 
 type Item = { label: string; to?: string; step?: number }
@@ -21,11 +22,11 @@ export function MorePage() {
   const navigate = useNavigate()
   return (
     <>
-      <h1 className={styles.title}>Plus</h1>
+      <PageTitle code="05">Plus</PageTitle>
       {GROUPS.map((g) => (
         <section key={g.title}>
           <h2 className={styles.sectionTitle}>{g.title}</h2>
-          <div className={`glass ${styles.group}`}>
+          <div className={`glass hud ${styles.group}`}>
             {g.items.map((item) => (
               <button
                 key={item.label}

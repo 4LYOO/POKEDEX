@@ -26,10 +26,13 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - Animations : `PokedexSplash` (lancement à froid : un Pokédex en 3D entre, s'allume, son capot s'ouvre et la caméra plonge dans l'écran),
   `useBallTransition()` (Ball plein écran qui se ferme puis se rouvre : changement d'onglet, ouverture d'équipe),
   `BallLoader` (chargement). Choix de Ball via `pickBall()` (aléatoire, jamais deux fois la même).
-- Balls : catalogue dans `src/components/balls/catalog.tsx` (39 Balls : série principale, Hisui, GS Ball). Un seul dessin par Ball, en coordonnées
+- Balls : catalogue dans `src/components/balls/catalog.tsx` (28 Balls : série principale et GS Ball ; pas de Balls de Hisui, à la demande de l'utilisateur). Un seul dessin par Ball, en coordonnées
   200x200 ; les marquages peuvent déborder du cercle pour remplir l'écran en mode plein écran.
   Contrôle visuel en dev : `#/dev/ball/<kind>`.
-- Barre d'onglets : lentille de verre déplaçable du doigt pour changer d'onglet.
+- Barre d'onglets : lentille de verre déplaçable du doigt pour changer d'onglet, voyant sous l'onglet actif.
+- Ambiance « appareil Pokédex » (classes globales) : `.hud` (repères d'angle sur un panneau `.glass`),
+  `.readout` (libellé d'affichage en chasse fixe), `.led` (voyant, `data-color` blue/green), `.display` (écran intégré),
+  grille et faisceau de balayage en fond, titres d'écran `PageTitle` (« Module 02 »…), jauges segmentées.
 - Fusionner dans `main` à la fin de chaque étape validée (demande de l'utilisateur).
 - Routage par hash (`HashRouter`) pour GitHub Pages ; base `/pokedex/` (variable `BASE_PATH`).
 

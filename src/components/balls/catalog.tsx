@@ -26,34 +26,6 @@ const WHITE: Shades = ['#ffffff', '#e6e8ef', '#8d93a6']
 const BLACK: Shades = ['#4a4a52', '#1c1c21', '#050506']
 
 
-const WOOD: Shades = ['#d9a56a', '#9a6230', '#4a2a10']
-const BRASS = '#b8913e'
-
-/** Balls de Hisui : moitié basse en bois, bande et rivets en laiton. */
-function hisui(name: string, top: Shades, marks?: () => ReactNode): BallDef {
-  return {
-    name,
-    top,
-    bottom: WOOD,
-    band: BRASS,
-    buttonRing: '#5a3a14',
-    marks: () => (
-      <g>
-        {marks?.()}
-        {[20, 48, 152, 180].map((x) => (
-          <circle key={x} cx={x} cy="88" r="3.5" fill="#e0c070" stroke="#6a4a14" strokeWidth="1" />
-        ))}
-      </g>
-    ),
-    bottomMarks: () => (
-      <g fill="none" stroke="#5a3414" strokeWidth="1.6" opacity="0.45">
-        {[118, 134, 152, 172, 196, 226, 262].map((y, i) => (
-          <path key={y} d={`M-400 ${y} Q${40 + i * 18} ${y + 6} 100 ${y} T600 ${y}`} />
-        ))}
-      </g>
-    ),
-  }
-}
 
 export const BALLS = {
   poke: {
@@ -370,66 +342,6 @@ export const BALLS = {
     ),
   },
 
-  /* ----- Balls de Hisui (Légendes Pokémon : Arceus) : bois, laiton et rivets ----- */
-  hisuiPoke: hisui('Poké Ball (Hisui)', ['#ff6a5a', '#c8281e', '#6a0c08']),
-  hisuiGreat: hisui('Super Ball (Hisui)', ['#7fb2ff', '#2f63c8', '#122e6a'], () => (
-    <path d="M-400 46 Q100 26 600 46 L600 58 Q100 38 -400 58 Z" fill="#d8323a" />
-  )),
-  hisuiUltra: hisui('Hyper Ball (Hisui)', ['#d6dbe2', '#8c949e', '#3e444c'], () => (
-    <path d="M-400 46 Q100 26 600 46 L600 58 Q100 38 -400 58 Z" fill="#ffcf2e" />
-  )),
-  hisuiHeavy: hisui('Masse Ball (Hisui)', ['#a9a49c', '#6b665e', '#2f2c28']),
-  leaden: hisui('Mégamasse Ball', ['#8f99a6', '#4f5966', '#1f252c'], () => (
-    <path d="M-400 46 Q100 26 600 46 L600 58 Q100 38 -400 58 Z" fill="#4f8fe0" />
-  )),
-  gigaton: hisui('Gigamasse Ball', ['#7a7f88', '#3a3e45', '#121417'], () => (
-    <g fill="#ffcf2e">
-      <path d="M-400 40 Q100 20 600 40 L600 50 Q100 30 -400 50 Z" />
-      <path d="M-400 58 Q100 38 600 58 L600 66 Q100 46 -400 66 Z" />
-    </g>
-  )),
-  feather: hisui('Plume Ball', ['#c9f0ff', '#6cc0e8', '#2a6a8f'], () => (
-    <path d="M70 70 Q100 20 140 30 Q110 40 96 66 Z" fill="#ffffff" opacity="0.9" />
-  )),
-  wing: hisui('Aile Ball', ['#8fc6ff', '#3a7fd6', '#163c7a'], () => (
-    <g fill="#ffffff" opacity="0.9">
-      <path d="M100 66 Q60 30 24 44 Q56 50 72 70 Z" />
-      <path d="M100 66 Q140 30 176 44 Q144 50 128 70 Z" />
-    </g>
-  )),
-  jet: hisui('Jet Ball', ['#dfe6ee', '#9aa8b8', '#4a5666'], () => (
-    <g>
-      <path d="M100 66 Q56 22 14 34 Q54 46 70 72 Z" fill="#e3283c" />
-      <path d="M100 66 Q144 22 186 34 Q146 46 130 72 Z" fill="#e3283c" />
-      <path d="M90 100 L110 100 L104 -600 L96 -600 Z" fill="#ffcf2e" />
-    </g>
-  )),
-  origin: {
-    name: 'Origine Ball',
-    top: ['#f1e6ff', '#b79be0', '#5a3f8a'],
-    bottom: ['#fff8e0', '#e8d29a', '#8a7238'],
-    band: '#c9a23f',
-    buttonRing: '#c9a23f',
-    marks: () => (
-      <g fill="none" stroke="#e2bd55" strokeWidth="4">
-        <circle cx="100" cy="52" r="24" />
-        <path d="M100 28 L100 -600 M76 52 L-400 52 M124 52 L600 52" />
-      </g>
-    ),
-  },
-  strange: {
-    name: 'Étrange Ball',
-    top: ['#9fe8d0', '#3aa88a', '#124a3c'],
-    bottom: ['#d6c8f0', '#8a6fc4', '#3a2a66'],
-    band: '#2a1a46',
-    marks: () => (
-      <g fill="#c79bff" opacity="0.85">
-        <path d="M100 20 L112 54 L100 88 L88 54 Z" />
-        <circle cx="54" cy="56" r="7" />
-        <circle cx="146" cy="56" r="7" />
-      </g>
-    ),
-  },
 } satisfies Record<string, BallDef>
 
 export type BallKind = keyof typeof BALLS

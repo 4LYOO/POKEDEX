@@ -6,7 +6,7 @@ import { normalize } from '../lib/text'
 import { useSettings } from '../state/settings'
 import { Ball } from '../components/balls/Ball'
 import { TypeChip } from '../components/ui/TypeChip'
-import { IconFilter, IconGrid, IconList, IconSearch } from '../components/icons'
+import { IconFilter, IconGrid, IconList } from '../components/icons'
 import styles from './pages.module.css'
 
 const CHIPS = ['Région', 'Type', 'Génération', 'Talent', 'Attaque', 'Stats', 'Statut']
@@ -29,14 +29,18 @@ export function PokedexPage() {
 
   return (
     <>
-      <div className={`glass ${styles.notice}`}>
-        <span className={styles.noticeDot} aria-hidden />
-        Maquette de l'étape 1 : 8 Pokémon d'exemple. Les vraies données arrivent à l'étape 2.
+      {/* Barre d'état de l'appareil */}
+      <div className={`glass hud ${styles.status}`}>
+        <span className="readout">
+          <span className="led" data-color="blue" aria-hidden />
+          Base de données
+        </span>
+        <span className={styles.statusText}>Maquette : 8 Pokémon d'exemple. Données complètes à l'étape 2.</span>
       </div>
 
       <div className={styles.toolbar}>
         <label className={`glass ${styles.search}`}>
-          <IconSearch />
+          <span className={styles.searchLens} aria-hidden />
           <input
             type="search"
             placeholder="Nom, numéro…"
@@ -69,11 +73,15 @@ export function PokedexPage() {
       </div>
 
       <p className={styles.count}>
-        {results.length} Pokémon
+        <span className="readout">
+          <span className="led" aria-hidden />
+          Scan · {results.length} {results.length > 1 ? 'entrées' : 'entrée'}
+        </span>
+        <span className={styles.countLine} aria-hidden />
       </p>
 
       {results.length === 0 ? (
-        <div className={`glass ${styles.empty}`}>
+        <div className={`glass hud ${styles.empty}`}>
           <Ball kind="poke" size={56} />
           <h2>Aucun résultat</h2>
           <p>Aucun Pokémon ne correspond à « {query} ».</p>
@@ -86,14 +94,14 @@ export function PokedexPage() {
           {results.map((p) => (
             <button
               key={p.id}
-              className={`glass ${styles.card}`}
+              className={`glass hud ${styles.card}`}
               style={{ ['--t' as string]: typeColor(p.types[0]) }}
               onClick={() => open(p.id)}
             >
-              <div className={styles.art}>
+              <div className={`display ${styles.art}`}>
                 <Ball kind="poke" size="100%" className={styles.artGhost} />
               </div>
-              <span className={`num ${styles.cardNum}`}>n° {pad(p.id)}</span>
+              <span className={`readout ${styles.cardNum}`}>N° {pad(p.id)}</span>
               <span className={styles.cardName}>
                 {p.fr}
                 {settings.showEnglish && p.en !== p.fr && <span className="en">{p.en}</span>}
@@ -107,7 +115,7 @@ export function PokedexPage() {
           ))}
         </div>
       ) : (
-        <div className={`glass ${styles.list}`}>
+        <div className={`glass hud ${styles.list}`}>
           {results.map((p) => (
             <button
               key={p.id}
@@ -115,7 +123,7 @@ export function PokedexPage() {
               style={{ ['--t' as string]: typeColor(p.types[0]) }}
               onClick={() => open(p.id)}
             >
-              <span className={styles.listSprite}>
+              <span className={`display ${styles.listSprite}`}>
                 <Ball kind="poke" size={28} className={styles.artGhost} />
               </span>
               <span className={styles.listMain}>

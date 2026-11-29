@@ -1,3 +1,9 @@
+.pageHead {
+  margin: var(--s-2) 0 var(--s-4);
+}
+.pageHead .title {
+  margin: 4px 0 0;
+}
 .title {
   margin: var(--s-2) 0 var(--s-4);
   font-size: 32px;
@@ -10,12 +16,31 @@
   font-size: 15px;
 }
 .sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: var(--s-6) var(--s-2) var(--s-2);
-  font-size: 13px;
+  font-family: var(--font-mono);
+  font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.16em;
   color: var(--text-3);
+}
+/* Repère rouge et trait qui prolonge le titre, façon affichage */
+.sectionTitle::before {
+  content: '';
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--accent-bright);
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+.sectionTitle::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.14), transparent);
 }
 .group {
   border-radius: var(--r-lg);
@@ -52,9 +77,46 @@
   align-items: center;
   gap: var(--s-2);
   height: var(--tap);
-  padding: 0 var(--s-4);
+  padding: 0 var(--s-4) 0 6px;
   border-radius: var(--r-pill);
   color: var(--text-3);
+  overflow: hidden;
+  transition: box-shadow var(--dur-med);
+}
+/* Petit objectif bleu en tête du champ */
+.searchLens {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2.5px solid #e9ebf2;
+  background: radial-gradient(circle at 36% 30%, #c8eeff 0%, var(--lens) 32%, #0b5fb8 68%, #062a5e 100%);
+  box-shadow: 0 0 0 1px #000, 0 0 10px var(--lens-glow);
+}
+/* Faisceau de lecture quand on saisit */
+.search:focus-within {
+  box-shadow: inset 0 0 0 1px rgba(255, 56, 86, 0.6), 0 0 18px rgba(255, 30, 60, 0.25), var(--shadow-2);
+}
+.search:focus-within .searchLens {
+  box-shadow: 0 0 0 1px #000, 0 0 16px rgba(120, 210, 255, 0.9);
+}
+.search::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, var(--accent-bright), transparent);
+  opacity: 0;
+}
+.search:focus-within::after {
+  opacity: 1;
+  animation: scanBar 1.6s ease-in-out infinite;
+}
+@keyframes scanBar {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(340%); }
 }
 .search input {
   flex: 1;
@@ -106,9 +168,27 @@
   box-shadow: inset 0 0 0 1px rgba(255, 42, 74, 0.6), 0 0 12px rgba(255, 30, 60, 0.18);
 }
 .count {
-  margin: 0 var(--s-1) var(--s-3);
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin: var(--s-1) var(--s-1) var(--s-3);
+}
+.countLine {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--hud-soft), transparent);
+}
+.status {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: var(--s-4);
+  padding: var(--s-3) var(--s-5);
+  border-radius: var(--r-md);
+}
+.statusText {
   font-size: 13px;
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 /* ---------- Grille de cartes ---------- */
@@ -144,7 +224,29 @@
   display: grid;
   place-items: center;
   aspect-ratio: 1;
-  margin: -2px -2px 2px;
+  margin: -2px -2px 4px;
+  border-radius: 14px;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 60% at 50% 45%, color-mix(in srgb, var(--t) 30%, transparent), transparent 75%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px),
+    #050506;
+}
+/* Balayage de l'écran au toucher */
+.art::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 30%;
+  top: -30%;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--t) 35%, transparent), transparent);
+}
+.card:active .art::after {
+  animation: cardScan 500ms ease-out;
+}
+@keyframes cardScan {
+  to { top: 100%; }
 }
 .artGhost {
   width: 62%;
@@ -152,7 +254,7 @@
   filter: grayscale(1);
 }
 .cardNum {
-  font-size: 12px;
+  font-size: 10px;
 }
 .cardName {
   display: flex;
