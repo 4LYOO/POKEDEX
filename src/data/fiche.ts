@@ -207,3 +207,18 @@ export function attackGroups(core: Pick<Core, 'typeCharts'>, attack: number, gen
   }
   return g
 }
+
+/** Talents d'une variété dans une génération : [id, caché]. Pas de talent caché avant la Gén. 5. */
+export function abilitiesInGen(p: { a: ([number] | [number, 1])[]; ap?: { until: number; a: [number, number, number][] }[] }, gen: number): [number, boolean][] {
+  const past = p.ap?.filter((x) => x.until >= gen).sort((a, b) => a.until - b.until)[0]
+  let list: [number, boolean][] = p.a.map(([id, hidden]) => [id, !!hidden])
+  if (past) {
+    const bySlot = new Map(p.a.map(([id, hidden], i) => [hidden ? 3 : i + 1, [id, !!hidden] as [number, boolean]]))
+    for (const [id, hidden, slot] of past.a) {
+      if (id) bySlot.set(slot, [id, !!hidden])
+      else bySlot.delete(slot)
+    }
+    list = [...bySlot.entries()].sort((a, b) => a[0] - b[0]).map(([, v]) => v)
+  }
+  return gen < 5 ? list.filter(([, hidden]) => !hidden) : list
+}

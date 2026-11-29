@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { defenseGroups, displayedStats, statRange } from '../../data/fiche'
+import { abilitiesInGen, defenseGroups, displayedStats, statRange } from '../../data/fiche'
 import type { GameContext } from '../../data/games'
 import { useDataFile } from '../../data/hooks'
 import { STAT_SHORT } from '../../data/labels'
@@ -232,18 +232,7 @@ export function AbilitiesSection({ p, ctx }: Props) {
   if (ctx.game && (ctx.gen <= 2 || NO_ABILITIES.has(ctx.game.key))) return <Missing>{`Les talents n'existent pas dans ${ctx.game.n.fr}.`}</Missing>
   if (abilities === null) return <BallLoader size={32} />
 
-  // Talents de la génération : historique éventuel, pas de talent caché avant la 5e génération
-  const past = p.ap?.filter((x) => x.until >= ctx.gen).sort((a, b) => a.until - b.until)[0]
-  let list: [number, boolean][] = p.a.map(([id, hidden]) => [id, !!hidden])
-  if (past) {
-    const bySlot = new Map(p.a.map(([id, hidden], i) => [hidden ? 3 : i + 1, [id, !!hidden] as [number, boolean]]))
-    for (const [id, hidden, slot] of past.a) {
-      if (id) bySlot.set(slot, [id, !!hidden])
-      else bySlot.delete(slot)
-    }
-    list = [...bySlot.entries()].sort((a, b) => a[0] - b[0]).map(([, v]) => v)
-  }
-  if (ctx.game && ctx.gen < 5) list = list.filter(([, hidden]) => !hidden)
+  const list = ctx.game ? abilitiesInGen(p, ctx.gen) : abilitiesInGen(p, 9)
   const byId = new Map((abilities ?? []).map((a) => [a.id, a]))
 
   return (

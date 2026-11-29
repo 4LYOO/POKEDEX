@@ -1,7 +1,8 @@
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useWindowVirtualizer } from '@tanstack/react-virtual'
-import { activeFilterCount, applyFilters, DEFAULT_FILTERS, effectiveSortKey, type Filters, type Row } from '../data/filter'
+import { activeFilterCount, applyFilters, DEFAULT_FILTERS, effectiveSortKey, type Entry, type Filters, type Row } from '../data/filter'
+import type { GameContext } from '../data/games'
 import { useEntries, useGameContext, useMoveLearners, useMovesIndex } from '../data/hooks'
 import { FORM_LABELS, pad, ROMAN, SORT_LABELS, STAGE_LABELS, STAT_LABELS, STATUS_LABELS } from '../data/labels'
 import type { Core } from '../data/schema'
@@ -57,10 +58,18 @@ export function PokedexPage() {
   return <PokedexList core={core} />
 }
 
-function PokedexList({ core }: { core: Core }) {
+/** Mode « choix » : la liste sert à choisir un Pokémon (membre d'équipe). */
+export type PickMode = {
+  ctx: GameContext
+  allowed?: (e: Entry) => boolean
+  onPick: (pokemonId: number) => void
+}
+
+export function PokedexList({ core, pick }: { core: Core; pick?: PickMode }) {
   const navigate = useNavigate()
   const entries = useEntries()
-  const ctx = useGameContext()!
+  const globalCtx = useGameContext()!
+  const ctx = pick?.ctx ?? globalCtx
   const { settings, update } = useSettings()
   const { filters, sort, setFilters, setSort, resetFilters, scroll, order } = useListState()
   const [sheet, setSheet] = useState<null | 'filters' | 'sort'>(null)
@@ -71,8 +80,8 @@ function PokedexList({ core }: { core: Core }) {
   // La saisie reste fluide : le filtrage suit avec un léger différé si besoin
   const query = useDeferredValue(filters.query)
   const rows = useMemo(
-    () => applyFilters({ entries, filters: { ...filters, query }, sort, ctx, moveLearners }),
-    [entries, filters, query, sort, ctx, moveLearners],
+    () => applyFilters({ entries, filters: { ...filters, query }, sort, ctx, moveLearners, allowed: pick?.allowed }),
+    [entries, filters, query, sort, ctx, moveLearners, pick?.allowed],
   )
   const hasRegional = !!ctx.game || filters.dex !== null
   const sortKey = effectiveSortKey(sort, hasRegional)
@@ -113,6 +122,7 @@ function PokedexList({ core }: { core: Core }) {
   }, [filters, sort, settings.gameId, settings.includeDlc])
 
   const open = (id: number) => {
+    if (pick) return pick.onPick(id)
     scroll.current = window.scrollY
     order.current = rows.map((r) => r.e.p.id)
     navigate(`/pokemon/${id}`)
@@ -177,7 +187,7 @@ function PokedexList({ core }: { core: Core }) {
             Réinitialiser les filtres
           </button>
         )}
-        {ctx.game && count === 0 && (
+        {!pick && ctx.game && count === 0 && (
           <button className={px.resetLink} onClick={() => update('gameId', 'all')}>
             Tous les jeux
           </button>

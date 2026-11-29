@@ -123,6 +123,8 @@ export type FilterInput = {
   ctx: GameContext
   /** Pokémon capables d'apprendre l'attaque filtrée dans le jeu (null si non chargé) */
   moveLearners: Set<number> | null
+  /** Restriction supplémentaire (contraintes d'une équipe) */
+  allowed?: (e: Entry) => boolean
 }
 
 const STATUS_TEST: Record<Exclude<Status, 'regular'>, (s: Species) => boolean | undefined> = {
@@ -160,15 +162,15 @@ export function activeFilterCount(f: Filters): number {
   )
 }
 
-export function applyFilters({ entries, filters: f, sort, ctx, moveLearners }: FilterInput): Row[] {
+export function applyFilters({ entries, filters: f, sort, ctx, moveLearners, allowed }: FilterInput): Row[] {
   const q = normalize(f.query)
   const qNum = /^\d+$/.test(q) ? Number(q) : null
   // Pokédex utilisés : celui choisi, sinon ceux du jeu
   const dexIds = f.dex !== null ? [f.dex] : ctx.dexes
-  const dexSet = ctx.game || f.dex !== null ? new Set(dexIds) : null
+  const dexSet = (ctx.game && dexIds.length) || f.dex !== null ? new Set(dexIds) : null
   const ranges = Object.entries(f.stats).filter(([, r]) => r && (r.min !== undefined || r.max !== undefined)) as [string, Range][]
 
-  const gameDexSet = ctx.game ? new Set(ctx.dexes) : null
+  const gameDexSet = ctx.game && ctx.dexes.length ? new Set(ctx.dexes) : null
 
   const run = (fuzzy: boolean) => {
     const rows: Row[] = []
@@ -176,6 +178,7 @@ export function applyFilters({ entries, filters: f, sort, ctx, moveLearners }: F
       // Formes à inclure
       if (e.formKind && !f.forms[e.formKind]) continue
       if (!availableInGame(e, ctx, gameDexSet)) continue
+      if (allowed && !allowed(e)) continue
 
       // Numéro régional
       let regional: number | null = null

@@ -9,7 +9,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - [x] Étape 3 — Pokédex (liste virtualisée, recherche, filtres, tris)
 - [x] Étape 4 — Fiche Pokémon
 - [x] Étape 5 — Types
-- [ ] Étape 6 — Team Builder
+- [x] Étape 6 — Team Builder
 - [ ] Étape 7 — Analyse d'équipe, import/export Showdown
 - [ ] Étape 8 — Suivi de capture, comparateur, favoris, index
 - [ ] Étape 9 — Réglages, sauvegarde, hors ligne complet, finitions
@@ -85,6 +85,19 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - `src/pages/TypeDetailPage.tsx` (route `/types/:key`) : efficacités, Pokémon et attaques du type dans le jeu
   (types d'attaque historiques via `moveInGame`, ex. Charme Normal avant la Gén. 6).
 - Logique : `attackGroups` / `defenseGroups` dans `src/data/fiche.ts`.
+
+## Team Builder (étape 6)
+- Modèle `src/team/model.ts` (Team, Member, Constraints) ; stockage Dexie v2, table `teams` (`src/team/store.ts`,
+  `useTeams`/`useTeam` via `dexie-react-hooks`). Membres stockés dans l'équipe (6 max).
+- Règles par jeu `src/team/rules.ts` (`gameRules` : talents, objets, natures, sexe, shiny, entraînement EV / stat exp /
+  AV / niveaux d'effort, Téracristal, Méga, Gigamax ; `finalStats`, `setTraining` 252/510, préréglages). Testé vs Showdown.
+- Contexte d'équipe `src/team/context.ts` : sans « Pokédex régional uniquement », un Pokémon est disponible s'il a un
+  learnset dans le jeu ; contraintes et clause d'espèce via `useTeamAllowed` → `applyFilters({ allowed })`.
+- Pages : `TeamsPage` (classées par jeu, étiquettes, menu : renommer, dupliquer, monter/descendre, supprimer),
+  `TeamPage` (6 emplacements, réglages : nom, jeu, étiquettes, contraintes), `TeamPickerPage` (réutilise `PokedexList`
+  en mode `pick` dans un `ListStateProvider` séparé), `MemberPage` (éditeur, enregistrement immédiat).
+- Annulation après suppression : `src/state/undo.tsx` (`useUndo()(message, annuler)`).
+- Équipe « Tous les jeux » : attaques du jeu le plus récent où l'espèce figure (`learnsetKeysFor`).
 
 ## Commandes
 - `npm run data` — génère données + images + médias (sprites par jeu, animations, cris ; long la 1re fois)

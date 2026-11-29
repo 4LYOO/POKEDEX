@@ -14,6 +14,10 @@ import { PokedexPage } from './pages/PokedexPage'
 import { PokemonPage } from './pages/PokemonPage'
 import { ListStateProvider } from './state/listState'
 import { TeamsPage } from './pages/TeamsPage'
+import { TeamPage } from './pages/TeamPage'
+import { TeamPickerPage } from './pages/TeamPickerPage'
+import { MemberPage } from './pages/MemberPage'
+import { UndoProvider } from './state/undo'
 import { TrackerPage } from './pages/TrackerPage'
 import { TypesPage } from './pages/TypesPage'
 import { TypeDetailPage } from './pages/TypeDetailPage'
@@ -64,6 +68,9 @@ function Shell() {
           <Route path="/pokedex" element={<PokedexPage />} />
           <Route path="/pokemon/:id" element={<PokemonPage />} />
           <Route path="/equipes" element={<TeamsPage />} />
+          <Route path="/equipes/:id" element={<TeamPage />} />
+          <Route path="/equipes/:id/choisir/:index" element={<TeamPickerPage />} />
+          <Route path="/equipes/:id/membre/:index" element={<MemberPage />} />
           <Route path="/suivi" element={<TrackerPage />} />
           <Route path="/types" element={<TypesPage />} />
           <Route path="/types/:key" element={<TypeDetailPage />} />
@@ -105,7 +112,9 @@ export function App() {
       <HashRouter>
         <ListStateProvider>
           <BallTransitionProvider>
-            <Shell />
+            <UndoProvider>
+              <Shell />
+            </UndoProvider>
           </BallTransitionProvider>
         </ListStateProvider>
       </HashRouter>
