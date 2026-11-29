@@ -7,8 +7,8 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - [x] Étape 1 — Fondations (Vite/React/TS, PWA, design Liquid Glass, 4 Balls SVG + animations, onglets, déploiement)
 - [x] Étape 2 — Pipeline de données (PokéAPI → JSON compacts, images WebP, rapport des manques)
 - [x] Étape 3 — Pokédex (liste virtualisée, recherche, filtres, tris)
-- [ ] Étape 4 — Fiche Pokémon
-- [ ] Étape 5 — Types
+- [x] Étape 4 — Fiche Pokémon
+- [x] Étape 5 — Types
 - [ ] Étape 6 — Team Builder
 - [ ] Étape 7 — Analyse d'équipe, import/export Showdown
 - [ ] Étape 8 — Suivi de capture, comparateur, favoris, index
@@ -51,7 +51,6 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - Les DLC n'ont pas leurs propres attaques/descriptions dans PokéAPI : utiliser celles du jeu parent (`parent`).
 - Côté appli : `src/data/schema.ts` (types), `src/data/store.tsx` (`useData`, `loadData`, `imageUrl`),
   `src/data/logic.ts` (types par génération, efficacité).
-- Pas encore traités (étape 4) : sprites propres à chaque jeu, sprites animés, cris, formes cosmétiques (Zarbi…).
 
 ## Liste du Pokédex (étape 3)
 - Logique pure et testée : `src/data/filter.ts` (`buildEntries`, `applyFilters`, tris), `src/data/games.ts`
@@ -63,10 +62,29 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - Panneaux : composant générique `src/components/ui/Sheet.tsx` (sélecteur de jeu, filtres, tri).
 - Virtualisation : `@tanstack/react-virtual` (`useWindowVirtualizer`), lignes de hauteur fixe.
 - Filtres « capturé » et « favoris » : à ajouter à l'étape 8 (suivi de capture, favoris).
-- Fiche : `src/pages/PokemonPage.tsx` (route `/pokemon/:id`), à compléter à l'étape 4.
+
+## Fiche Pokémon (étape 4)
+- `src/pages/PokemonPage.tsx` (route `/pokemon/:id`) + sections dans `src/components/fiche/`.
+- Logique testée : `src/data/fiche.ts` (stats min/max, formule Gen 1-2, défense, attaques selon le jeu via
+  l'historique, catégorie par type avant la Gen 4, arbre et conditions d'évolution).
+- Médias : `scripts/build-media.ts` → `public/img/v/<jeu>` (sprites par jeu), `public/img/a/<jeu>` (animations
+  d'origine GIF/APNG, copiées telles quelles), `public/img/form` (formes cosmétiques), `public/audio/{latest,legacy}`
+  (cris en AAC). Manifeste `public/data/media.json` ; accès via `src/data/media.ts`.
+- Cache d'installation (workbox `globPatterns`) limité à l'appli, `data/*.json` et `img/thumb` : ne pas l'élargir
+  (les animations APNG sont des `.png`).
+- Navigation : glisser gauche/droite = Pokémon voisin (ordre de la liste), glisser depuis le bord gauche = retour,
+  flèches du clavier. Zones défilantes horizontales marquées `data-noswipe`.
+- Jeu « Tous les jeux » : attaques et lieux proposent un sélecteur de jeu local (plus récent par défaut).
+
+## Types (étape 5)
+- `src/pages/TypesPage.tsx` : table complète (`TypeMatrix`), calculateurs défense (1-2 types) et attaque,
+  choix de l'époque (Gén. I / II–V / VI+, par défaut celle du jeu sélectionné), accès à chaque type.
+- `src/pages/TypeDetailPage.tsx` (route `/types/:key`) : efficacités, Pokémon et attaques du type dans le jeu
+  (types d'attaque historiques via `moveInGame`, ex. Charme Normal avant la Gén. 6).
+- Logique : `attackGroups` / `defenseGroups` dans `src/data/fiche.ts`.
 
 ## Commandes
-- `npm run data` — génère données + images (à lancer avant `dev`/`build` sur une copie neuve)
+- `npm run data` — génère données + images + médias (sprites par jeu, animations, cris ; long la 1re fois)
 - `npm run dev` — serveur de dev
 - `npm test` — tests (Vitest)
 - `npm run build` — vérification TypeScript + build de production

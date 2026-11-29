@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { moveCategory, calcStat, defenseGroups, describeEvolution, evolutionTree, moveInGame, statRange, type MoveData } from './fiche'
+import { attackGroups, moveCategory, calcStat, defenseGroups, describeEvolution, evolutionTree, moveInGame, statRange, type MoveData } from './fiche'
 import type { Core } from './schema'
 
 describe('Calcul des stats (comparé à Pokémon Showdown)', () => {
@@ -38,6 +38,15 @@ const core: Core | null = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8
     const tree = evolutionTree(c, 133)!
     expect(tree.s.key).toBe('eevee')
     expect(tree.children.length).toBe(8)
+  })
+  it('Attaque Spectre : sans effet sur Normal, et sur Psy uniquement en Gen 1', () => {
+    expect(attackGroups(c, type('ghost'), 1).x0).toEqual(expect.arrayContaining([type('normal'), type('psychic')]))
+    expect(attackGroups(c, type('ghost'), 2).x2).toContain(type('psychic'))
+    expect(attackGroups(c, type('ghost'), 6).x05).toEqual([type('dark')])
+  })
+  it('Fée absente des tables avant la 6e génération', () => {
+    expect(attackGroups(c, type('dragon'), 5).x0).toEqual([])
+    expect(attackGroups(c, type('dragon'), 6).x0).toEqual([type('fairy')])
   })
   it('Défense de Dracaufeu (Feu/Vol) : x4 Roche, immunisé Sol', () => {
     const g = defenseGroups(c, [type('fire'), type('flying')], 9)

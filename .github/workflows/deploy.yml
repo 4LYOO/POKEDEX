@@ -39,6 +39,8 @@ jobs:
             pokedex-media-
             pokedex-data-
 
+      - name: ffmpeg (conversion des cris)
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
       - run: npm run data
       - run: npm test
       - run: npm run build

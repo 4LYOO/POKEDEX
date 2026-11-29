@@ -191,3 +191,19 @@ export function displayedStats(stats: number[], gen: number, special?: number): 
     ]
   return stats.map((value, index) => ({ label: L[index], short: S[index], value, index }))
 }
+
+export type AttackGroups = { x2: number[]; x1: number[]; x05: number[]; x0: number[] }
+
+/** Efficacité d'un type d'attaque contre chaque type (simple), selon la table de la génération. */
+export function attackGroups(core: Pick<Core, 'typeCharts'>, attack: number, gen: number): AttackGroups {
+  const chart = chartForGen(core, gen)
+  const g: AttackGroups = { x2: [], x1: [], x05: [], x0: [] }
+  for (const def of chart.types) {
+    const m = effectiveness(chart, attack, [def])
+    if (m === 0) g.x0.push(def)
+    else if (m > 1) g.x2.push(def)
+    else if (m < 1) g.x05.push(def)
+    else g.x1.push(def)
+  }
+  return g
+}

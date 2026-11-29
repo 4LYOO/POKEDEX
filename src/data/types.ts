@@ -31,3 +31,13 @@ const TYPE_KEYS: TypeId[] = [
   'fire', 'water', 'grass', 'electric', 'psychic', 'ice', 'dragon', 'dark', 'fairy',
 ]
 export const typeKey = (id: number): TypeId => TYPE_KEYS[id - 1]
+
+/** Abréviations pour la table des types (en-têtes compacts). */
+export const TYPE_ABBR: Record<TypeId, string> = {
+  normal: 'NOR', fire: 'FEU', water: 'EAU', grass: 'PLA', electric: 'ÉLE', ice: 'GLA',
+  fighting: 'COM', poison: 'POI', ground: 'SOL', flying: 'VOL', psychic: 'PSY', bug: 'INS',
+  rock: 'ROC', ghost: 'SPE', dragon: 'DRA', dark: 'TÉN', steel: 'ACI', fairy: 'FÉE',
+}
+
+/** Clé → identifiant PokéAPI. */
+export const typeIdOf = (key: TypeId) => TYPE_KEYS.indexOf(key) + 1

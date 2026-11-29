@@ -16,6 +16,7 @@ import { ListStateProvider } from './state/listState'
 import { TeamsPage } from './pages/TeamsPage'
 import { TrackerPage } from './pages/TrackerPage'
 import { TypesPage } from './pages/TypesPage'
+import { TypeDetailPage } from './pages/TypeDetailPage'
 import { MorePage } from './pages/MorePage'
 import { SettingsPage } from './pages/SettingsPage'
 import layout from './components/layout.module.css'
@@ -65,6 +66,7 @@ function Shell() {
           <Route path="/equipes" element={<TeamsPage />} />
           <Route path="/suivi" element={<TrackerPage />} />
           <Route path="/types" element={<TypesPage />} />
+          <Route path="/types/:key" element={<TypeDetailPage />} />
           <Route path="/plus" element={<MorePage />} />
           <Route
             path="/plus/reglages"
