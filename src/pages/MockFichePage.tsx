@@ -1,0 +1,104 @@
+import { useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { MOCK_POKEMON, pad, STAT_LABELS } from '../data/mock'
+import { typeColor } from '../data/types'
+import { useSettings } from '../state/settings'
+import { Ball } from '../components/balls/Ball'
+import { TypeChip } from '../components/ui/TypeChip'
+import { IconBack, IconHeart, IconSparkle, IconSpeaker } from '../components/icons'
+import styles from './fiche.module.css'
+
+const SECTIONS = ['Infos', 'Stats', 'Défense', 'Talents', 'Évolutions', 'Attaques', 'Lieux', 'Formes']
+
+export function MockFichePage() {
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const { settings } = useSettings()
+  const [section, setSection] = useState('Stats')
+  const p = MOCK_POKEMON.find((m) => m.id === Number(id))
+
+  if (!p) {
+    return (
+      <p>
+        Pokémon introuvable. <button onClick={() => navigate('/pokedex')}>Retour</button>
+      </p>
+    )
+  }
+
+  const total = p.stats.reduce((a, b) => a + b, 0)
+
+  return (
+    <div className={styles.page} style={{ ['--t' as string]: typeColor(p.types[0]) }}>
+      <div className={styles.tint} aria-hidden />
+
+      <div className={styles.topBar}>
+        <button className={`glass ${styles.round}`} onClick={() => navigate(-1)} aria-label="Retour">
+          <IconBack />
+        </button>
+        <div className={styles.topActions}>
+          <button className={`glass ${styles.round}`} aria-label="Shiny" disabled>
+            <IconSparkle />
+          </button>
+          <button className={`glass ${styles.round}`} aria-label="Favori" disabled>
+            <IconHeart />
+          </button>
+        </div>
+      </div>
+
+      <div className={styles.hero}>
+        <div className={styles.artwork}>
+          <Ball kind="poke" size="100%" className={styles.ghost} />
+        </div>
+        <button className={`glass ${styles.cry}`} aria-label="Écouter le cri" disabled>
+          <span className={styles.cryLed} aria-hidden />
+          <IconSpeaker />
+        </button>
+      </div>
+
+      <div className={styles.identity}>
+        <span className="num">n° {pad(p.id)}</span>
+        <h1>
+          {p.fr}
+          {settings.showEnglish && p.en !== p.fr && <span className="en"> {p.en}</span>}
+        </h1>
+        <span className={styles.category}>{p.category}</span>
+        <div className={styles.types}>
+          {p.types.map((t) => (
+            <TypeChip key={t} type={t} />
+          ))}
+        </div>
+      </div>
+
+      <div className={styles.tabs} role="tablist">
+        {SECTIONS.map((s) => (
+          <button key={s} role="tab" aria-selected={s === section} className={styles.tab} onClick={() => setSection(s)}>
+            {s}
+          </button>
+        ))}
+      </div>
+
+      <section className={`glass ${styles.panel}`}>
+        {section === 'Stats' ? (
+          <>
+            {p.stats.map((v, i) => (
+              <div key={i} className={styles.statRow}>
+                <span className={styles.statLabel}>{STAT_LABELS[i]}</span>
+                <span className={styles.statValue}>{v}</span>
+                <span className={styles.bar}>
+                  <span style={{ width: `${Math.min(100, (v / 180) * 100)}%`, ['--h' as string]: Math.min(120, v) }} />
+                </span>
+              </div>
+            ))}
+            <div className={`${styles.statRow} ${styles.total}`}>
+              <span className={styles.statLabel}>Total</span>
+              <span className={styles.statValue}>{total}</span>
+              <span />
+            </div>
+          </>
+        ) : (
+          <p className={styles.soon}>Section « {section} » : disponible à l'étape 4.</p>
+        )}
+      </section>
+    </div>
+  )
+}
