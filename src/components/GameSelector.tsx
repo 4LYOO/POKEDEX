@@ -1,125 +1,95 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useSettings } from '../state/settings'
-import { gamesByGeneration, genLabel, getGame, SPINOFF_GAMES, type Game } from '../data/games'
+import { useData } from '../data/store'
+import { dlcOf, findGame, genLabel, mainGamesByGen, otherGames } from '../data/games'
+import type { GameData } from '../data/schema'
 import { IconCheck, IconChevronDown } from './icons'
 import { Toggle } from './ui/Toggle'
-import styles from './GameSelector.module.css'
+import { Sheet, sheetStyles as s } from './ui/Sheet'
 
+const regionLabel = (core: ReturnType<typeof useData>['core'], keys?: string[]) => {
+  const labels = (core?.labels.regions ?? {}) as Record<string, { fr: string }>
+  return (keys ?? []).map((k) => labels[k]?.fr ?? k).join(', ')
+}
+
+/** Sélecteur de jeu global : série principale par génération, DLC, puis « Autres jeux » replié. */
 export function GameSelector({ onClose }: { onClose: () => void }) {
   const { settings, update } = useSettings()
-  const [othersOpen, setOthersOpen] = useState(() => !!getGame(settings.gameId)?.spinOff)
-  const [closing, setClosing] = useState(false)
-  const selected = getGame(settings.gameId)
+  const { core } = useData()
+  const selected = findGame(core, settings.gameId)
+  const [othersOpen, setOthersOpen] = useState(() => !!(selected?.spinOff || selected?.japanOnly))
+  const [closeKey, setCloseKey] = useState(0)
 
-  const close = () => setClosing(true)
+  if (!core) return null
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()
-    window.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
-    }
-  }, [])
-
-  const choose = (id: string) => {
-    update('gameId', id)
-    close()
+  const choose = (key: string) => {
+    update('gameId', key)
+    setCloseKey((k) => k + 1)
   }
 
-  const row = (game: Game) => {
-    const active = settings.gameId === game.id
+  const row = (g: GameData) => {
+    const active = settings.gameId === g.key
+    const dlc = dlcOf(core, g.key)
     return (
-      <button key={game.id} className={styles.row} data-active={active || undefined} onClick={() => choose(game.id)}>
-        <span className={styles.rowMain}>
-          <span>{game.name}</span>
-          <span className={styles.rowMeta}>
-            {game.region}
-            {game.dlc ? ` · DLC : ${game.dlc.join(', ')}` : ''}
+      <button key={g.key} className={s.row} data-active={active || undefined} onClick={() => choose(g.key)}>
+        <span className={s.rowMain}>
+          <span>{g.n.fr}</span>
+          <span className={s.rowMeta}>
+            {regionLabel(core, g.regions)}
+            {dlc.length ? ` · DLC : ${dlc.map((d) => d.n.fr).join(', ')}` : ''}
           </span>
         </span>
-        {active && <IconCheck className={styles.check} />}
+        {active && <IconCheck className={s.check} />}
       </button>
     )
   }
 
-  return (
-    <div
-      className={styles.backdrop}
-      data-closing={closing || undefined}
-      onClick={close}
-      onAnimationEnd={(e) => closing && e.target === e.currentTarget && onClose()}
-    >
-      <div
-        className={`glass ${styles.sheet}`}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Choisir un jeu"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className={styles.grabber} aria-hidden />
-        <div className={styles.head}>
-          <h2>Jeu</h2>
-          <button className={styles.done} onClick={close}>
-            OK
-          </button>
-        </div>
+  const dlc = selected ? dlcOf(core, selected.key) : []
 
-        {selected?.dlc && (
-          <div className={`glass ${styles.group}`}>
+  return (
+    <Sheet
+      closeSignal={closeKey}
+      title="Jeu"
+      onClose={onClose}
+      header={
+        dlc.length > 0 && (
+          <div className={s.group}>
             <Toggle
               label="Inclure les DLC"
-              description={selected.dlc.join(', ')}
+              description={dlc.map((d) => d.n.fr).join(', ')}
               checked={settings.includeDlc}
               onChange={(v) => update('includeDlc', v)}
             />
           </div>
-        )}
-
-        <div className={styles.scroll}>
-          <div className={`glass ${styles.group}`}>
-            <button
-              className={styles.row}
-              data-active={settings.gameId === 'all' || undefined}
-              onClick={() => choose('all')}
-            >
-              <span className={styles.rowMain}>
-                <span>Tous les jeux</span>
-                <span className={styles.rowMeta}>Aucune restriction</span>
-              </span>
-              {settings.gameId === 'all' && <IconCheck className={styles.check} />}
-            </button>
-          </div>
-
-          {gamesByGeneration().map(([gen, games]) => (
-            <section key={gen}>
-              <h3 className={styles.genTitle}>{genLabel(gen)}</h3>
-              <div className={`glass ${styles.group}`}>
-                {games.map(row)}
-              </div>
-            </section>
-          ))}
-
-          {settings.showSpinOffs && (
-            <section>
-              <button
-                className={styles.othersToggle}
-                aria-expanded={othersOpen}
-                onClick={() => setOthersOpen((v) => !v)}
-              >
-                <span>Autres jeux</span>
-                <IconChevronDown style={{ transform: othersOpen ? 'rotate(180deg)' : undefined }} />
-              </button>
-              {othersOpen && (
-                <div className={`glass ${styles.group}`}>
-                  {SPINOFF_GAMES.map(row)}
-                </div>
-              )}
-            </section>
-          )}
-        </div>
+        )
+      }
+    >
+      <div className={s.group}>
+        <button className={s.row} data-active={settings.gameId === 'all' || undefined} onClick={() => choose('all')}>
+          <span className={s.rowMain}>
+            <span>Tous les jeux</span>
+            <span className={s.rowMeta}>Aucune restriction</span>
+          </span>
+          {settings.gameId === 'all' && <IconCheck className={s.check} />}
+        </button>
       </div>
-    </div>
+
+      {mainGamesByGen(core).map(([gen, games]) => (
+        <section key={gen}>
+          <h3 className={s.title}>{genLabel(gen)}</h3>
+          <div className={s.group}>{games.map(row)}</div>
+        </section>
+      ))}
+
+      {settings.showSpinOffs && (
+        <section>
+          <button className={s.othersToggle} aria-expanded={othersOpen} onClick={() => setOthersOpen((v) => !v)}>
+            <span>Autres jeux</span>
+            <IconChevronDown style={{ transform: othersOpen ? 'rotate(180deg)' : undefined }} />
+          </button>
+          {othersOpen && <div className={s.group}>{otherGames(core).map(row)}</div>}
+        </section>
+      )}
+    </Sheet>
   )
 }

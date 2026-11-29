@@ -1,64 +1,81 @@
-/**
- * Liste des jeux pour le sélecteur global.
- * Provisoire : l'étape 2 (pipeline de données) la reliera aux groupes de versions PokéAPI.
- */
-export type Game = {
-  id: string
-  name: string
-  gen: number
-  region: string
-  /** DLC éventuels */
-  dlc?: string[]
-  /** Hors série principale : n'apparaît jamais par défaut */
-  spinOff?: boolean
-}
+import type { Core, GameData } from './schema'
 
-export const GAMES: Game[] = [
-  { id: 'red-blue', name: 'Rouge / Bleu', gen: 1, region: 'Kanto' },
-  { id: 'yellow', name: 'Jaune', gen: 1, region: 'Kanto' },
-  { id: 'gold-silver', name: 'Or / Argent', gen: 2, region: 'Johto' },
-  { id: 'crystal', name: 'Cristal', gen: 2, region: 'Johto' },
-  { id: 'ruby-sapphire', name: 'Rubis / Saphir', gen: 3, region: 'Hoenn' },
-  { id: 'emerald', name: 'Émeraude', gen: 3, region: 'Hoenn' },
-  { id: 'firered-leafgreen', name: 'Rouge Feu / Vert Feuille', gen: 3, region: 'Kanto' },
-  { id: 'diamond-pearl', name: 'Diamant / Perle', gen: 4, region: 'Sinnoh' },
-  { id: 'platinum', name: 'Platine', gen: 4, region: 'Sinnoh' },
-  { id: 'heartgold-soulsilver', name: 'HeartGold / SoulSilver', gen: 4, region: 'Johto' },
-  { id: 'black-white', name: 'Noir / Blanc', gen: 5, region: 'Unys' },
-  { id: 'black-2-white-2', name: 'Noir 2 / Blanc 2', gen: 5, region: 'Unys' },
-  { id: 'x-y', name: 'X / Y', gen: 6, region: 'Kalos' },
-  { id: 'omega-ruby-alpha-sapphire', name: 'Rubis Oméga / Saphir Alpha', gen: 6, region: 'Hoenn' },
-  { id: 'sun-moon', name: 'Soleil / Lune', gen: 7, region: 'Alola' },
-  { id: 'ultra-sun-ultra-moon', name: 'Ultra-Soleil / Ultra-Lune', gen: 7, region: 'Alola' },
-  { id: 'lets-go-pikachu-lets-go-eevee', name: "Let's Go Pikachu / Évoli", gen: 7, region: 'Kanto' },
-  { id: 'sword-shield', name: 'Épée / Bouclier', gen: 8, region: 'Galar', dlc: ['Isolarmure', 'Couronneige'] },
-  { id: 'brilliant-diamond-shining-pearl', name: 'Diamant Étincelant / Perle Scintillante', gen: 8, region: 'Sinnoh' },
-  { id: 'legends-arceus', name: 'Légendes Pokémon : Arceus', gen: 8, region: 'Hisui' },
-  { id: 'scarlet-violet', name: 'Écarlate / Violet', gen: 9, region: 'Paldea', dlc: ['Le Masque Turquoise', 'Le Disque Indigo'] },
-  { id: 'legends-za', name: 'Légendes Pokémon : Z-A', gen: 9, region: 'Kalos', dlc: ['Mega Dimension'] },
-
-  { id: 'colosseum', name: 'Pokémon Colosseum', gen: 3, region: 'Orre', spinOff: true },
-  { id: 'xd', name: 'Pokémon XD : Le Souffle des Ténèbres', gen: 3, region: 'Orre', spinOff: true },
-  { id: 'go', name: 'Pokémon GO', gen: 0, region: '—', spinOff: true },
-  { id: 'champions', name: 'Pokémon Champions', gen: 0, region: '—', spinOff: true },
-]
-
-export const MAIN_GAMES = GAMES.filter((g) => !g.spinOff)
-export const SPINOFF_GAMES = GAMES.filter((g) => g.spinOff)
-
-export function getGame(id: string): Game | undefined {
-  return GAMES.find((g) => g.id === id)
-}
-
-export function gamesByGeneration(): [number, Game[]][] {
-  const map = new Map<number, Game[]>()
-  for (const g of MAIN_GAMES) {
-    if (!map.has(g.gen)) map.set(g.gen, [])
-    map.get(g.gen)!.push(g)
+/** Jeux de la série principale, groupés par génération (hors DLC, hors versions japonaises d'origine). */
+export function mainGamesByGen(core: Core): [number, GameData[]][] {
+  const map = new Map<number, GameData[]>()
+  for (const g of core.games) {
+    if (g.spinOff || g.parent || g.japanOnly) continue
+    map.set(g.gen, [...(map.get(g.gen) ?? []), g])
   }
-  return [...map.entries()]
+  return [...map.entries()].sort((a, b) => a[0] - b[0])
 }
 
-const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX']
-export const genLabel = (gen: number) => `Génération ${ROMAN[gen] ?? gen}`
-export const genShort = (gen: number) => ROMAN[gen] ?? String(gen)
+/** Hors-séries et versions japonaises d'origine : section « Autres jeux ». */
+export const otherGames = (core: Core) => core.games.filter((g) => g.spinOff || g.japanOnly)
+
+export const dlcOf = (core: Core, key: string) => core.games.filter((g) => g.parent === key)
+
+export const findGame = (core: Core | null, key: string) => core?.games.find((g) => g.key === key)
+
+export const genLabel = (gen: number) => `Génération ${['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'][gen] ?? gen}`
+
+/** Jeux où les mécaniques de formes de combat existent. */
+const MEGA_GAMES = new Set([
+  'x-y',
+  'omega-ruby-alpha-sapphire',
+  'sun-moon',
+  'ultra-sun-ultra-moon',
+  'lets-go-pikachu-lets-go-eevee',
+  'legends-za',
+  'mega-dimension',
+])
+const GMAX_GAMES = new Set(['sword-shield', 'the-isle-of-armor', 'the-crown-tundra'])
+const PRIMAL_GAMES = new Set(['omega-ruby-alpha-sapphire', 'sun-moon', 'ultra-sun-ultra-moon'])
+
+/** Contexte de jeu appliqué partout : génération, Pokédex, jeux concernés (DLC compris). */
+export type GameContext = {
+  game: GameData | null
+  /** Génération utilisée pour les types, stats et tables (9 pour « Tous les jeux ») */
+  gen: number
+  /** Jeux couverts : le jeu, plus ses DLC si l'option est active */
+  games: GameData[]
+  /** Pokédex régionaux des jeux couverts, dans l'ordre */
+  dexes: number[]
+  /** Fichiers de learnset à consulter (le jeu de base pour les DLC) */
+  learnsetKeys: string[]
+  /** Ordre maximal des jeux couverts (formes introduites après : indisponibles) */
+  maxOrder: number
+  mega: boolean
+  gmax: boolean
+  primal: boolean
+}
+
+export function gameContext(core: Core, gameKey: string, includeDlc: boolean): GameContext {
+  const game = findGame(core, gameKey) ?? null
+  if (!game) {
+    return {
+      game: null,
+      gen: 9,
+      games: [],
+      dexes: [],
+      learnsetKeys: [],
+      maxOrder: Infinity,
+      mega: true,
+      gmax: true,
+      primal: true,
+    }
+  }
+  const games = [game, ...(includeDlc ? dlcOf(core, game.key) : [])]
+  const keys = new Set(games.map((g) => g.key))
+  return {
+    game,
+    gen: game.gen,
+    games,
+    dexes: [...new Set(games.flatMap((g) => g.dexes ?? []))],
+    learnsetKeys: [game.parent ?? game.key],
+    maxOrder: Math.max(...games.map((g) => g.order)),
+    mega: [...keys].some((k) => MEGA_GAMES.has(k)),
+    gmax: [...keys].some((k) => GMAX_GAMES.has(k)),
+    primal: [...keys].some((k) => PRIMAL_GAMES.has(k)),
+  }
+}

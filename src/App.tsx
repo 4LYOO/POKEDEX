@@ -9,7 +9,8 @@ import { TabBar } from './components/TabBar'
 import { prefersReducedMotion } from './hooks/useReducedMotion'
 import { unlockAudio } from './audio/click'
 import { PokedexPage } from './pages/PokedexPage'
-import { MockFichePage } from './pages/MockFichePage'
+import { PokemonPage } from './pages/PokemonPage'
+import { ListStateProvider } from './state/listState'
 import { TeamsPage } from './pages/TeamsPage'
 import { TrackerPage } from './pages/TrackerPage'
 import { TypesPage } from './pages/TypesPage'
@@ -51,7 +52,7 @@ function Shell() {
         <Routes>
           <Route path="/" element={<Navigate to="/pokedex" replace />} />
           <Route path="/pokedex" element={<PokedexPage />} />
-          <Route path="/pokedex/maquette/:id" element={<MockFichePage />} />
+          <Route path="/pokemon/:id" element={<PokemonPage />} />
           <Route path="/equipes" element={<TeamsPage />} />
           <Route path="/suivi" element={<TrackerPage />} />
           <Route path="/types" element={<TypesPage />} />
@@ -89,9 +90,11 @@ export function App() {
     <SettingsProvider>
       <DataProvider>
       <HashRouter>
-        <BallTransitionProvider>
-          <Shell />
-        </BallTransitionProvider>
+        <ListStateProvider>
+          <BallTransitionProvider>
+            <Shell />
+          </BallTransitionProvider>
+        </ListStateProvider>
       </HashRouter>
       </DataProvider>
     </SettingsProvider>

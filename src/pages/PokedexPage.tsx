@@ -1,57 +1,144 @@
-import { useMemo, useState } from 'react'
+import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { MOCK_POKEMON, pad } from '../data/mock'
-import { typeColor } from '../data/types'
-import { normalize } from '../lib/text'
-import { imageUrl } from '../data/store'
+import { useWindowVirtualizer } from '@tanstack/react-virtual'
+import { activeFilterCount, applyFilters, DEFAULT_FILTERS, effectiveSortKey, type Filters, type Row } from '../data/filter'
+import { useEntries, useGameContext, useMoveLearners, useMovesIndex } from '../data/hooks'
+import { FORM_LABELS, pad, ROMAN, SORT_LABELS, STAGE_LABELS, STAT_LABELS, STATUS_LABELS } from '../data/labels'
+import type { Core } from '../data/schema'
+import { useData } from '../data/store'
+import { typeKey } from '../data/types'
+import { useListState } from '../state/listState'
 import { useSettings } from '../state/settings'
 import { Ball } from '../components/balls/Ball'
+import { BallLoader } from '../components/BallLoader'
+import { FilterSheet } from '../components/pokedex/FilterSheet'
+import { PokemonImage } from '../components/pokedex/PokemonImage'
+import { SortSheet } from '../components/pokedex/SortSheet'
 import { TypeChip } from '../components/ui/TypeChip'
 import { IconFilter, IconGrid, IconList } from '../components/icons'
 import styles from './pages.module.css'
+import px from '../components/pokedex/pokedex.module.css'
 
-const CHIPS = ['Région', 'Type', 'Génération', 'Talent', 'Attaque', 'Stats', 'Statut']
+const GAP = 12
+
+/** Largeur d'un élément, suivie au redimensionnement. */
+function useWidth(ref: React.RefObject<HTMLElement | null>) {
+  const [w, setW] = useState(0)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setW(el.clientWidth))
+    ro.observe(el)
+    setW(el.clientWidth)
+    return () => ro.disconnect()
+  }, [ref])
+  return w
+}
 
 export function PokedexPage() {
-  const { settings, update } = useSettings()
-  const navigate = useNavigate()
-  const [query, setQuery] = useState('')
-
-  const results = useMemo(() => {
-    const q = normalize(query)
-    if (!q) return MOCK_POKEMON
-    return MOCK_POKEMON.filter(
-      (p) => normalize(p.fr).includes(q) || normalize(p.en).includes(q) || String(p.id).includes(q),
+  const { core, error } = useData()
+  if (error) {
+    return (
+      <div className={`glass hud ${styles.empty}`}>
+        <Ball kind="poke" size={56} />
+        <h2>Données indisponibles</h2>
+        <p>Les données du Pokédex n'ont pas pu être chargées. Vérifiez la connexion lors de la première ouverture.</p>
+      </div>
     )
-  }, [query])
+  }
+  if (!core) {
+    return (
+      <div className={px.loading}>
+        <BallLoader label="Chargement du Pokédex…" />
+      </div>
+    )
+  }
+  return <PokedexList core={core} />
+}
 
+function PokedexList({ core }: { core: Core }) {
+  const navigate = useNavigate()
+  const entries = useEntries()
+  const ctx = useGameContext()!
+  const { settings, update } = useSettings()
+  const { filters, sort, setFilters, setSort, resetFilters, scroll, order } = useListState()
+  const [sheet, setSheet] = useState<null | 'filters' | 'sort'>(null)
+  const moveLearners = useMoveLearners(ctx.game ? filters.move : null, ctx)
+  const moves = useMovesIndex(filters.move !== null)
+
+  // La saisie reste fluide : le filtrage suit avec un léger différé si besoin
+  const query = useDeferredValue(filters.query)
+  const rows = useMemo(
+    () => applyFilters({ entries, filters: { ...filters, query }, sort, ctx, moveLearners }),
+    [entries, filters, query, sort, ctx, moveLearners],
+  )
+  const hasRegional = !!ctx.game || filters.dex !== null
+  const sortKey = effectiveSortKey(sort, hasRegional)
+  const showRegional = sortKey === 'regional'
   const isGrid = settings.listView === 'grid'
-  const open = (id: number) => navigate(`/pokedex/maquette/${id}`)
+  const count = activeFilterCount(filters)
+
+  // ---- Virtualisation (fenêtre entière)
+  const listRef = useRef<HTMLDivElement>(null)
+  const width = useWidth(listRef)
+  const cols = isGrid ? (width >= 900 ? 5 : width >= 600 ? 3 : 2) : 1
+  const cardW = cols > 0 && width ? (width - GAP * (cols - 1)) / cols : 0
+  const rowH = isGrid ? Math.round(cardW + 100 + GAP) : 72
+  const rowCount = Math.ceil(rows.length / cols)
+  const [margin, setMargin] = useState(0)
+  useLayoutEffect(() => {
+    if (listRef.current) setMargin(listRef.current.getBoundingClientRect().top + window.scrollY)
+  }, [width, count, rows.length === 0])
+  const virt = useWindowVirtualizer({ count: rowCount, estimateSize: () => rowH, overscan: 4, scrollMargin: margin })
+  useEffect(() => virt.measure(), [rowH, virt])
+
+  // ---- Retour depuis une fiche : position restaurée
+  const restored = useRef(false)
+  useLayoutEffect(() => {
+    if (restored.current || !width) return
+    restored.current = true
+    if (scroll.current) window.scrollTo(0, scroll.current)
+  }, [width, scroll])
+
+  // Changement de filtre ou de tri : retour en haut de la liste
+  const firstRun = useRef(true)
+  useEffect(() => {
+    if (firstRun.current) {
+      firstRun.current = false
+      return
+    }
+    if (window.scrollY > margin) window.scrollTo(0, Math.max(0, margin - 140))
+  }, [filters, sort, settings.gameId, settings.includeDlc])
+
+  const open = (id: number) => {
+    scroll.current = window.scrollY
+    order.current = rows.map((r) => r.e.p.id)
+    navigate(`/pokemon/${id}`)
+  }
+
+  const chips = activeChips(core, filters, moves, setFilters)
 
   return (
     <>
-      {/* Barre d'état de l'appareil */}
-      <div className={`glass hud ${styles.status}`}>
-        <span className="readout">
-          <span className="led" data-color="blue" aria-hidden />
-          Base de données
-        </span>
-        <span className={styles.statusText}>Maquette : 8 Pokémon d'exemple. La liste complète arrive à l'étape 3.</span>
-      </div>
-
       <div className={styles.toolbar}>
         <label className={`glass ${styles.search}`}>
           <span className={styles.searchLens} aria-hidden />
           <input
             type="search"
             placeholder="Nom, numéro…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            aria-label="Rechercher un Pokémon par nom (français ou anglais) ou numéro"
+            value={filters.query}
+            onChange={(e) => setFilters({ query: e.target.value })}
             enterKeyHint="search"
             autoCorrect="off"
             autoCapitalize="off"
             spellCheck={false}
           />
+          {filters.query && (
+            <button className={px.clear} onClick={() => setFilters({ query: '' })} aria-label="Effacer la recherche">
+              ×
+            </button>
+          )}
         </label>
         <button
           className={`glass ${styles.iconButton}`}
@@ -63,86 +150,200 @@ export function PokedexPage() {
       </div>
 
       <div className={styles.chips}>
-        <button className={`glass ${styles.chip}`} data-active>
-          <IconFilter /> Filtres
+        <button className={`glass ${styles.chip}`} data-active={count > 0 || undefined} onClick={() => setSheet('filters')}>
+          <IconFilter /> Filtres{count > 0 && <span className={px.badge}>{count}</span>}
         </button>
-        {CHIPS.map((c) => (
-          <button key={c} className={`glass ${styles.chip}`}>
-            {c}
+        <button className={`glass ${styles.chip}`} onClick={() => setSheet('sort')}>
+          {SORT_LABELS[sortKey]} {sort.dir === 1 ? '↑' : '↓'}
+        </button>
+        {chips.map((c) => (
+          <button key={c.key} className={`glass ${styles.chip} ${px.activeChip}`} onClick={c.remove} aria-label={`Retirer le filtre ${c.label}`}>
+            {c.label} <span className={px.chipX}>×</span>
           </button>
         ))}
       </div>
 
-      <p className={styles.count}>
+      <div className={styles.count}>
         <span className="readout">
           <span className="led" aria-hidden />
-          Scan · {results.length} {results.length > 1 ? 'entrées' : 'entrée'}
+          {rows.length} {rows.length > 1 ? 'Pokémon' : 'Pokémon'}
+          {ctx.game ? ` · ${ctx.game.n.fr}` : ''}
         </span>
         <span className={styles.countLine} aria-hidden />
-      </p>
+        {count > 0 && (
+          <button className={px.resetLink} onClick={resetFilters}>
+            Réinitialiser les filtres
+          </button>
+        )}
+      </div>
 
-      {results.length === 0 ? (
+      {rows.length === 0 ? (
         <div className={`glass hud ${styles.empty}`}>
           <Ball kind="poke" size={56} />
-          <h2>Aucun résultat</h2>
-          <p>Aucun Pokémon ne correspond à « {query} ».</p>
-          <button className={`glass ${styles.secondary}`} onClick={() => setQuery('')}>
-            Effacer la recherche
-          </button>
-        </div>
-      ) : isGrid ? (
-        <div className={styles.grid}>
-          {results.map((p) => (
-            <button
-              key={p.id}
-              className={`glass hud ${styles.card}`}
-              style={{ ['--t' as string]: typeColor(p.types[0]) }}
-              onClick={() => open(p.id)}
-            >
-              <div className={`display ${styles.art}`}>
-                <img className={styles.artImg} src={imageUrl('art', p.id)} alt="" loading="lazy" decoding="async" />
-              </div>
-              <span className={`readout ${styles.cardNum}`}>N° {pad(p.id)}</span>
-              <span className={styles.cardName}>
-                {p.fr}
-                {settings.showEnglish && p.en !== p.fr && <span className="en">{p.en}</span>}
-              </span>
-              <span className={styles.types}>
-                {p.types.map((t) => (
-                  <TypeChip key={t} type={t} size="sm" />
-                ))}
-              </span>
-            </button>
-          ))}
+          <h2>Aucun Pokémon</h2>
+          <p>
+            {filters.query ? `Aucun résultat pour « ${filters.query} »` : 'Aucun Pokémon ne correspond à ces filtres'}
+            {ctx.game ? ` dans ${ctx.game.n.fr}.` : '.'}
+          </p>
+          <div className={px.emptyActions}>
+            {filters.query && (
+              <button className={`glass ${styles.secondary}`} onClick={() => setFilters({ query: '' })}>
+                Effacer la recherche
+              </button>
+            )}
+            {count > 0 && (
+              <button className={`glass ${styles.secondary}`} onClick={resetFilters}>
+                Réinitialiser les filtres
+              </button>
+            )}
+          </div>
         </div>
       ) : (
-        <div className={`glass hud ${styles.list}`}>
-          {results.map((p) => (
-            <button
-              key={p.id}
-              className={styles.listRow}
-              style={{ ['--t' as string]: typeColor(p.types[0]) }}
-              onClick={() => open(p.id)}
-            >
-              <span className={`display ${styles.listSprite}`}>
-                <img className={styles.listImg} src={imageUrl('thumb', p.id)} alt="" loading="lazy" decoding="async" />
-              </span>
-              <span className={styles.listMain}>
-                <span className={styles.listName}>
-                  <span className="num">{pad(p.id)}</span> {p.fr}{' '}
-                  {settings.showEnglish && p.en !== p.fr && <span className="en">{p.en}</span>}
-                </span>
-                <span className={styles.types}>
-                  {p.types.map((t) => (
-                    <TypeChip key={t} type={t} size="sm" />
-                  ))}
-                </span>
-              </span>
-              <span className={styles.listTotal}>{p.stats.reduce((a, b) => a + b, 0)}</span>
-            </button>
-          ))}
+        <div
+          ref={listRef}
+          className={isGrid ? undefined : `glass hud ${styles.list}`}
+          style={{ height: virt.getTotalSize(), position: 'relative' }}
+        >
+          {virt.getVirtualItems().map((vr) => {
+            const slice = rows.slice(vr.index * cols, vr.index * cols + cols)
+            return (
+              <div
+                key={vr.key}
+                className={isGrid ? px.gridRow : undefined}
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: isGrid ? rowH - GAP : rowH,
+                  transform: `translateY(${vr.start - margin}px)`,
+                  gridTemplateColumns: isGrid ? `repeat(${cols}, minmax(0, 1fr))` : undefined,
+                }}
+              >
+                {slice.map((r) =>
+                  isGrid ? (
+                    <Card key={r.e.p.id} row={r} regional={showRegional} english={settings.showEnglish} onOpen={open} />
+                  ) : (
+                    <ListRow key={r.e.p.id} row={r} regional={showRegional} english={settings.showEnglish} onOpen={open} />
+                  ),
+                )}
+              </div>
+            )
+          })}
         </div>
       )}
+
+      {sheet === 'filters' && (
+        <FilterSheet
+          core={core}
+          ctx={ctx}
+          filters={filters}
+          setFilters={setFilters}
+          reset={resetFilters}
+          count={rows.length}
+          onClose={() => setSheet(null)}
+        />
+      )}
+      {sheet === 'sort' && <SortSheet sort={sort} setSort={setSort} hasRegional={hasRegional} onClose={() => setSheet(null)} />}
     </>
   )
+}
+
+type ItemProps = { row: Row; regional: boolean; english: boolean; onOpen: (id: number) => void }
+
+function numberLabel(row: Row, regional: boolean) {
+  return regional && row.regional !== null ? `N° ${pad(row.regional, 3)}` : `N° ${pad(row.e.s.id)}`
+}
+
+function Card({ row, regional, english, onOpen }: ItemProps) {
+  const { e, types } = row
+  return (
+    <button
+      className={`glass hud ${styles.card} ${px.card}`}
+      style={{ ['--t' as string]: `var(--type-${typeKey(types[0])})` }}
+      onClick={() => onOpen(e.p.id)}
+    >
+      <div className={`display ${styles.art}`}>
+        <PokemonImage id={e.p.id} kind="art" className={styles.artImg} />
+      </div>
+      <span className={`readout ${styles.cardNum}`}>{numberLabel(row, regional)}</span>
+      <span className={`${styles.cardName} ${px.name}`}>
+        <span className={px.ellipsis}>{e.name.fr}</span>
+        {english && e.name.en !== e.name.fr && <span className={`en ${px.ellipsis}`}>{e.name.en}</span>}
+      </span>
+      <span className={styles.types}>
+        {types.map((t) => (
+          <TypeChip key={t} type={typeKey(t)} size="sm" />
+        ))}
+      </span>
+    </button>
+  )
+}
+
+function ListRow({ row, regional, english, onOpen }: ItemProps) {
+  const { e, types, total } = row
+  return (
+    <button
+      className={`${styles.listRow} ${px.listRow}`}
+      style={{ ['--t' as string]: `var(--type-${typeKey(types[0])})` }}
+      onClick={() => onOpen(e.p.id)}
+    >
+      <span className={`display ${styles.listSprite}`}>
+        <PokemonImage id={e.p.id} kind="thumb" className={styles.listImg} />
+      </span>
+      <span className={styles.listMain}>
+        <span className={`${styles.listName} ${px.ellipsis}`}>
+          <span className="num">{numberLabel(row, regional).replace('N° ', '')}</span> {e.name.fr}{' '}
+          {english && e.name.en !== e.name.fr && <span className="en">{e.name.en}</span>}
+        </span>
+        <span className={styles.types}>
+          {types.map((t) => (
+            <TypeChip key={t} type={typeKey(t)} size="sm" />
+          ))}
+        </span>
+      </span>
+      <span className={styles.listTotal}>{total}</span>
+    </button>
+  )
+}
+
+/** Puces des filtres actifs, chacune supprimable d'un toucher. */
+function activeChips(
+  core: Core,
+  f: Filters,
+  moves: { id: number; n: { fr: string } }[] | null,
+  set: (patch: Partial<Filters>) => void,
+) {
+  const chips: { key: string; label: string; remove: () => void }[] = []
+  const regionNames = core.labels.regions as Record<string, { fr: string }>
+  if (f.dex !== null) {
+    const d = core.pokedexes.find((x) => x.id === f.dex)
+    chips.push({ key: 'dex', label: `Pokédex ${d?.n.fr ?? ''}`, remove: () => set({ dex: null }) })
+  }
+  for (const t of f.types) {
+    const name = core.types.find((x) => x.id === t)?.n.fr ?? ''
+    chips.push({ key: `t${t}`, label: f.typeMode === 'exact' ? `${name} (exact)` : name, remove: () => set({ types: f.types.filter((x) => x !== t) }) })
+  }
+  for (const r of f.regions) chips.push({ key: `r${r}`, label: regionNames[r]?.fr ?? r, remove: () => set({ regions: f.regions.filter((x) => x !== r) }) })
+  for (const g of f.gens) chips.push({ key: `g${g}`, label: `Gén. ${ROMAN[g]}`, remove: () => set({ gens: f.gens.filter((x) => x !== g) }) })
+  if (f.ability !== null) chips.push({ key: 'ab', label: core.abilityNames[f.ability]?.fr ?? 'Talent', remove: () => set({ ability: null }) })
+  if (f.move !== null)
+    chips.push({ key: 'mv', label: moves?.find((m) => m.id === f.move)?.n.fr ?? 'Attaque', remove: () => set({ move: null }) })
+  for (const [k, r] of Object.entries(f.stats)) {
+    if (!r || (r.min === undefined && r.max === undefined)) continue
+    const label = k === 'total' ? 'Total' : STAT_LABELS[Number(k)]
+    const text = r.min !== undefined && r.max !== undefined ? `${label} ${r.min}–${r.max}` : r.min !== undefined ? `${label} ≥ ${r.min}` : `${label} ≤ ${r.max}`
+    chips.push({ key: `s${k}`, label: text, remove: () => set({ stats: { ...f.stats, [k]: undefined } }) })
+  }
+  for (const st of f.status) chips.push({ key: `st${st}`, label: STATUS_LABELS[st], remove: () => set({ status: f.status.filter((x) => x !== st) }) })
+  for (const st of f.stages) chips.push({ key: `sg${st}`, label: STAGE_LABELS[st], remove: () => set({ stages: f.stages.filter((x) => x !== st) }) })
+  for (const k of Object.keys(f.forms) as (keyof Filters['forms'])[]) {
+    if (f.forms[k] === DEFAULT_FILTERS.forms[k]) continue
+    chips.push({
+      key: `f${k}`,
+      label: f.forms[k] ? FORM_LABELS[k] : `Sans ${FORM_LABELS[k].toLowerCase()}`,
+      remove: () => set({ forms: { ...f.forms, [k]: DEFAULT_FILTERS.forms[k] } }),
+    })
+  }
+  return chips
 }

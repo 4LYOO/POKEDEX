@@ -15,3 +15,16 @@ export function chartForGen(core: Pick<Core, 'typeCharts'>, gen: number): TypeCh
 export function effectiveness(chart: TypeChart, attack: number, defense: number[]): number {
   return defense.reduce((acc, d) => acc * (chart.m[attack]?.[d] ?? 1), 1)
 }
+
+/** Stats de base dans une génération donnée (ex. Pikachu avait 50 en Déf avant la 6e). */
+export function statsInGen(p: Pokemon, gen: number): number[] {
+  const stats = [...p.s]
+  // Les changements les plus récents s'appliquent en dernier : on part des plus anciens « until »
+  const past = (p.stp ?? []).filter((x) => x.until >= gen).sort((a, b) => b.until - a.until)
+  for (const change of past)
+    for (const [k, v] of Object.entries(change.s)) {
+      const i = Number(k)
+      if (i >= 0 && i < 6) stats[i] = v
+    }
+  return stats
+}

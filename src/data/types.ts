@@ -24,3 +24,10 @@ export const TYPE_NAMES: Record<TypeId, { fr: string; en: string }> = {
 }
 
 export const typeColor = (t: TypeId) => `var(--type-${t})`
+
+/** Identifiants PokéAPI des types (1 à 18) → clés. */
+const TYPE_KEYS: TypeId[] = [
+  'normal', 'fighting', 'flying', 'poison', 'ground', 'rock', 'bug', 'ghost', 'steel',
+  'fire', 'water', 'grass', 'electric', 'psychic', 'ice', 'dragon', 'dark', 'fairy',
+]
+export const typeKey = (id: number): TypeId => TYPE_KEYS[id - 1]

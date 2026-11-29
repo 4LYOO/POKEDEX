@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useSettings } from '../state/settings'
-import { getGame } from '../data/games'
+import { dlcOf, findGame } from '../data/games'
+import { useData } from '../data/store'
 import { IconChevronDown } from './icons'
 import { GameSelector } from './GameSelector'
 import styles from './layout.module.css'
@@ -8,7 +9,9 @@ import styles from './layout.module.css'
 export function Header() {
   const { settings } = useSettings()
   const [open, setOpen] = useState(false)
-  const game = getGame(settings.gameId)
+  const { core } = useData()
+  const game = findGame(core, settings.gameId)
+  const hasDlc = !!(core && game && dlcOf(core, game.key).length)
 
   return (
     <>
@@ -25,8 +28,8 @@ export function Header() {
         </div>
         <button className={styles.gameButton} onClick={() => setOpen(true)} aria-haspopup="dialog">
           <span className={styles.gameLabel}>
-            {game ? game.name : 'Tous les jeux'}
-            {game?.dlc && settings.includeDlc && <span className={styles.dlcBadge}>DLC</span>}
+            {game ? game.n.fr : "Tous les jeux"}
+            {hasDlc && settings.includeDlc && <span className={styles.dlcBadge}>DLC</span>}
           </span>
           <IconChevronDown />
         </button>
