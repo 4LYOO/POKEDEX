@@ -66,3 +66,19 @@ export function useMovesIndex(enabled: boolean): MoveIndexEntry[] | null {
   }, [enabled, moves])
   return moves
 }
+
+/** Fichier de données chargé à la demande (null = pas encore chargé ; undefined en cas d'échec). */
+export function useDataFile<T>(file: string | null): T | null | undefined {
+  const [state, setState] = useState<{ file: string | null; data: T | null | undefined }>({ file: null, data: null })
+  useEffect(() => {
+    if (!file) return
+    let alive = true
+    loadData<T>(file)
+      .then((data) => alive && setState({ file, data }))
+      .catch(() => alive && setState({ file, data: undefined }))
+    return () => {
+      alive = false
+    }
+  }, [file])
+  return state.file === file ? state.data : null
+}

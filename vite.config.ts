@@ -51,9 +51,20 @@ export default defineConfig({
             options: { cacheName: 'pokedex-data', expiration: { maxEntries: 400 } },
           },
           {
-            urlPattern: ({ url }) => /\/img\/(art|shiny)\//.test(url.pathname),
+            urlPattern: ({ url }) => /\/img\/(art|shiny|v|a|form)\//.test(url.pathname),
             handler: 'CacheFirst',
-            options: { cacheName: 'pokedex-images', expiration: { maxEntries: 3000 } },
+            options: { cacheName: 'pokedex-images', expiration: { maxEntries: 8000 } },
+          },
+          {
+            // Cris : mis en cache à la première écoute (lecture par plages acceptée)
+            urlPattern: ({ url }) => url.pathname.includes('/audio/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'pokedex-audio',
+              expiration: { maxEntries: 3000 },
+              rangeRequests: true,
+              cacheableResponse: { statuses: [0, 200] },
+            },
           },
         ],
       },

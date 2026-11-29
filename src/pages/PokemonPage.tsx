@@ -1,32 +1,67 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useGameContext } from '../data/hooks'
-import { pad, STAT_LABELS } from '../data/labels'
-import { statsInGen, typesInGen } from '../data/logic'
+import { typesInGen } from '../data/logic'
 import { useData } from '../data/store'
 import { typeKey } from '../data/types'
+import { useListState } from '../state/listState'
 import { useSettings } from '../state/settings'
 import { BallLoader } from '../components/BallLoader'
-import { PokemonImage } from '../components/pokedex/PokemonImage'
+import { Hero } from '../components/fiche/Hero'
+import { AbilitiesSection, DefenseSection, InfoSection, StatsSection } from '../components/fiche/Sections'
+import { EvolutionSection, FormsSection } from '../components/fiche/EvolutionForms'
+import { LocationsSection, MovesSection } from '../components/fiche/MovesLocations'
+import { SpritesSection } from '../components/fiche/Sprites'
 import { TypeChip } from '../components/ui/TypeChip'
-import { IconBack, IconHeart, IconSparkle } from '../components/icons'
+import { IconBack, IconChevronRight, IconHeart, IconSparkle } from '../components/icons'
 import styles from './fiche.module.css'
 
-const SECTIONS = ['Infos', 'Stats', 'Défense', 'Talents', 'Évolutions', 'Attaques', 'Lieux', 'Formes'] as const
-const READY = new Set(['Infos', 'Stats', 'Talents'])
+const SECTIONS = ['Infos', 'Stats', 'Défense', 'Talents', 'Évolutions', 'Attaques', 'Lieux', 'Formes', 'Sprites'] as const
+type Section = (typeof SECTIONS)[number]
 
-/** Fiche Pokémon (première version : en-tête, infos, stats, talents ; le reste à l'étape 4). */
+const EDGE = 24 // px : zone du bord gauche pour le retour par glissement
+const SWIPE = 70
+
+/** Fiche Pokémon complète. */
 export function PokemonPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { core } = useData()
   const ctx = useGameContext()
   const { settings } = useSettings()
-  const [section, setSection] = useState<(typeof SECTIONS)[number]>('Stats')
+  const { order } = useListState()
+  const [section, setSection] = useState<Section>('Infos')
   const [shiny, setShiny] = useState(false)
+  const [slide, setSlide] = useState<'left' | 'right' | null>(null)
+  const touch = useRef<{ x: number; y: number; edge: boolean } | null>(null)
+
+  const p = core?.pokemon.find((x) => x.id === Number(id))
+
+  // Ordre de navigation : celui de la liste affichée, sinon l'ordre national
+  const sequence =
+    p && order.current.includes(p.id) ? order.current : (core?.species.map((sp) => sp.v[0]) ?? [])
+  const index = p ? sequence.indexOf(p.id) : -1
+  const prevId = index > 0 ? sequence[index - 1] : null
+  const nextId = index >= 0 && index < sequence.length - 1 ? sequence[index + 1] : null
+
+  const go = (target: number | null, dir: 'left' | 'right') => {
+    if (target === null) return
+    setSlide(dir)
+    navigate(`/pokemon/${target}`, { replace: true })
+    window.scrollTo(0, 0)
+  }
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.closest('input, select, textarea')) return
+      if (e.key === 'ArrowLeft') go(prevId, 'right')
+      if (e.key === 'ArrowRight') go(nextId, 'left')
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
 
   if (!core || !ctx) return <BallLoader label="Chargement…" />
-  const p = core.pokemon.find((x) => x.id === Number(id))
   if (!p) {
     return (
       <p>
@@ -38,15 +73,31 @@ export function PokemonPage() {
   const name = p.def ? s.n : (p.n ?? s.n)
   const formName = p.def && p.fn ? p.fn : null
   const types = typesInGen(p, ctx.gen)
-  const stats = statsInGen(p, ctx.gen)
-  const total = stats.reduce((a, b) => a + b, 0)
-  const hidesAbilities = ctx.game ? ctx.gen <= 2 || ['lets-go-pikachu-lets-go-eevee', 'legends-arceus'].includes(ctx.game.key) : false
-
-  const genderText =
-    s.gender < 0 ? 'Asexué' : s.gender === 0 ? '100 % mâle' : s.gender === 8 ? '100 % femelle' : `${100 - s.gender * 12.5} % mâle, ${s.gender * 12.5} % femelle`
+  const varieties = s.v.map((vid) => core.pokemon.find((x) => x.id === vid)!).filter(Boolean)
+  const props = { core, p, s, ctx }
 
   return (
-    <div className={styles.page} style={{ ['--t' as string]: `var(--type-${typeKey(types[0])})` }}>
+    <div
+      className={styles.page}
+      style={{ ['--t' as string]: `var(--type-${typeKey(types[0])})` }}
+      onTouchStart={(e) => {
+        if ((e.target as HTMLElement).closest('[data-noswipe]')) return
+        const t = e.touches[0]
+        touch.current = { x: t.clientX, y: t.clientY, edge: t.clientX < EDGE }
+      }}
+      onTouchEnd={(e) => {
+        const start = touch.current
+        touch.current = null
+        if (!start) return
+        const t = e.changedTouches[0]
+        const dx = t.clientX - start.x
+        const dy = t.clientY - start.y
+        if (Math.abs(dx) < SWIPE || Math.abs(dx) < Math.abs(dy) * 1.5) return
+        if (start.edge && dx > 0) navigate(-1) // retour depuis le bord, comme sur iOS
+        else if (dx < 0) go(nextId, 'left')
+        else go(prevId, 'right')
+      }}
+    >
       <div className={styles.tint} aria-hidden />
 
       <div className={styles.topBar}>
@@ -69,49 +120,47 @@ export function PokemonPage() {
         </div>
       </div>
 
-      <div className={styles.hero}>
-        <div className={styles.bezel}>
-          <span className={styles.bezelDots} aria-hidden>
-            <i />
-            <i />
-          </span>
-          <div className={styles.screen}>
-            <span className={styles.screenGrid} aria-hidden />
-            <span className={styles.screenScan} aria-hidden />
-            <span className={`readout ${styles.screenTag}`}>
-              <span className="led" data-color="green" aria-hidden />
-              {shiny ? 'Shiny' : 'Analyse'}
-            </span>
-            <span className={`readout ${styles.screenNum}`}>N° {pad(s.id)}</span>
-            <PokemonImage key={`${p.id}-${shiny}`} id={p.id} kind={shiny ? 'shiny' : 'art'} className={styles.artwork} alt={name.fr} eager />
+      <div key={p.id} className={styles.slide} data-dir={slide ?? undefined} onAnimationEnd={() => setSlide(null)}>
+        <Hero key={p.id} p={p} s={s} ctx={ctx} shiny={shiny} name={name.fr} />
+
+        <div className={styles.identity}>
+          <div className={styles.nav}>
+            <button className={styles.navBtn} onClick={() => go(prevId, 'right')} disabled={prevId === null} aria-label="Pokémon précédent">
+              <IconChevronRight style={{ transform: 'rotate(180deg)' }} />
+            </button>
+            <h1>
+              {name.fr}
+              {settings.showEnglish && name.en !== name.fr && <span className="en"> {name.en}</span>}
+            </h1>
+            <button className={styles.navBtn} onClick={() => go(nextId, 'left')} disabled={nextId === null} aria-label="Pokémon suivant">
+              <IconChevronRight />
+            </button>
           </div>
-          <div className={styles.bezelBottom}>
-            <button className={styles.cryButton} aria-label="Cri (étape 4)" disabled />
-            <span className={styles.speaker} aria-hidden>
-              <i />
-              <i />
-              <i />
-              <i />
-            </span>
+          {formName && <span className={styles.category}>{formName.fr}</span>}
+          {s.g && <span className={styles.category}>{s.g.fr}</span>}
+          <div className={styles.types}>
+            {types.map((t) => (
+              <TypeChip key={t} type={typeKey(t)} />
+            ))}
           </div>
+          {varieties.length > 1 && (
+            <div className={styles.formSelector} data-noswipe role="tablist" aria-label="Formes">
+              {varieties.map((v) => (
+                <button
+                  key={v.id}
+                  role="tab"
+                  aria-selected={v.id === p.id}
+                  onClick={() => navigate(`/pokemon/${v.id}`, { replace: true })}
+                >
+                  {v.def ? (v.fn?.fr ?? 'Forme normale') : (v.fn?.fr ?? v.n?.fr ?? v.key)}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
-      <div className={styles.identity}>
-        <h1>
-          {name.fr}
-          {settings.showEnglish && name.en !== name.fr && <span className="en"> {name.en}</span>}
-        </h1>
-        {formName && <span className={styles.category}>{formName.fr}</span>}
-        {s.g && <span className={styles.category}>{s.g.fr}</span>}
-        <div className={styles.types}>
-          {types.map((t) => (
-            <TypeChip key={t} type={typeKey(t)} />
-          ))}
-        </div>
-      </div>
-
-      <div className={styles.tabs} role="tablist">
+      <div className={styles.tabs} role="tablist" data-noswipe>
         {SECTIONS.map((sec) => (
           <button key={sec} role="tab" aria-selected={sec === section} className={styles.tab} onClick={() => setSection(sec)}>
             {sec}
@@ -119,54 +168,19 @@ export function PokemonPage() {
         ))}
       </div>
 
-      <section className={`glass hud ${styles.panel}`}>
-        {section === 'Stats' && (
-          <>
-            {stats.map((v, i) => (
-              <div key={i} className={styles.statRow}>
-                <span className={styles.statLabel}>{STAT_LABELS[i]}</span>
-                <span className={styles.statValue}>{v}</span>
-                <span className={styles.bar}>
-                  <span style={{ width: `${Math.min(100, (v / 200) * 100)}%`, ['--h' as string]: Math.min(120, v) }} />
-                </span>
-              </div>
-            ))}
-            <div className={`${styles.statRow} ${styles.total}`}>
-              <span className={styles.statLabel}>Total</span>
-              <span className={styles.statValue}>{total}</span>
-              <span />
-            </div>
-          </>
-        )}
-        {section === 'Infos' && (
-          <dl className={styles.facts}>
-            <dt>Taille</dt>
-            <dd>{p.h !== undefined ? `${(p.h / 10).toLocaleString('fr-FR')} m` : '—'}</dd>
-            <dt>Poids</dt>
-            <dd>{p.w !== undefined ? `${(p.w / 10).toLocaleString('fr-FR')} kg` : '—'}</dd>
-            <dt>Sexe</dt>
-            <dd>{genderText}</dd>
-            <dt>Taux de capture</dt>
-            <dd>{s.capture}</dd>
-            <dt>Génération</dt>
-            <dd>{s.gen}</dd>
-          </dl>
-        )}
-        {section === 'Talents' &&
-          (hidesAbilities ? (
-            <p className={styles.soon}>Les talents n'existent pas dans {ctx.game?.n.fr}.</p>
-          ) : (
-            <ul className={styles.abilities}>
-              {p.a.map(([aid, hidden]) => (
-                <li key={aid}>
-                  {core.abilityNames[aid]?.fr ?? '—'}
-                  {hidden && <span className="readout"> Talent caché</span>}
-                </li>
-              ))}
-            </ul>
-          ))}
-        {!READY.has(section) && <p className={styles.soon}>Section « {section} » : disponible à l'étape 4.</p>}
+      <section key={`${p.id}-${section}`} className={`glass hud ${styles.panel}`}>
+        {section === 'Infos' && <InfoSection {...props} />}
+        {section === 'Stats' && <StatsSection {...props} />}
+        {section === 'Défense' && <DefenseSection {...props} types={types} />}
+        {section === 'Talents' && <AbilitiesSection {...props} />}
+        {section === 'Évolutions' && <EvolutionSection {...props} shiny={shiny} />}
+        {section === 'Attaques' && <MovesSection {...props} />}
+        {section === 'Lieux' && <LocationsSection {...props} />}
+        {section === 'Formes' && <FormsSection {...props} shiny={shiny} />}
+        {section === 'Sprites' && <SpritesSection p={p} />}
       </section>
+
+      {ctx.game && <p className={styles.context}>Données affichées pour {ctx.game.n.fr}.</p>}
     </div>
   )
 }

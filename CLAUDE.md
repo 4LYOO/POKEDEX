@@ -32,7 +32,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - Barre d'onglets : lentille de verre déplaçable du doigt pour changer d'onglet, voyant sous l'onglet actif.
 - Ambiance « appareil Pokédex » (classes globales) : `.hud` (repères d'angle sur un panneau `.glass`),
   `.readout` (libellé d'affichage en chasse fixe), `.led` (voyant, `data-color` blue/green), `.display` (écran intégré),
-  grille et faisceau de balayage en fond, titres d'écran `PageTitle` (« Module 02 »…), jauges segmentées.
+  grille et faisceau de balayage (`.app-scan`, traverse tout l'écran — l'utilisateur y tient) en fond, titres d'écran `PageTitle` (« Module 02 »…), jauges segmentées.
 - Fusionner dans `main` à la fin de chaque étape validée (demande de l'utilisateur).
 - Mises à jour PWA : `src/state/update.tsx` (mode « prompt » : vérification au retour au premier plan et toutes les
   30 min ; installation silencieuse si trouvée pendant l'ouverture, sinon bandeau `UpdateToast` ; bouton dans Réglages).

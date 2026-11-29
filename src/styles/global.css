@@ -140,6 +140,23 @@ a {
   );
 }
 
+/* Faisceau de balayage qui traverse tout l'écran, de haut en bas */
+.app-scan {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 160px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(255, 40, 70, 0.04) 65%, rgba(255, 90, 110, 0.12) 97%, rgba(255, 140, 155, 0.18) 99%, transparent);
+  animation: appScan 9s linear infinite;
+}
+@keyframes appScan {
+  from { transform: translateY(-180px); }
+  to { transform: translateY(110vh); }
+}
+
 /* Repères d'angle façon viseur : à ajouter aux panneaux (.glass.hud) */
 .hud::after {
   content: '';

@@ -25,13 +25,19 @@ jobs:
           cache: npm
       - run: npm ci
 
-      # Sources PokéAPI et images converties : réutilisées tant que les versions figées ne changent pas
+      # Sources PokéAPI et médias convertis : réutilisés d'un déploiement à l'autre
+      # (seuls les fichiers manquants sont téléchargés ; le premier passage est long)
       - uses: actions/cache@v4
         with:
           path: |
             .cache
             public/img
-          key: pokedex-data-${{ hashFiles('data/source.json', 'scripts/build-images.ts') }}
+            public/audio
+          key: pokedex-media-${{ hashFiles('data/source.json') }}-${{ github.run_id }}
+          restore-keys: |
+            pokedex-media-${{ hashFiles('data/source.json') }}-
+            pokedex-media-
+            pokedex-data-
 
       - run: npm run data
       - run: npm test
