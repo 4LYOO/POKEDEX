@@ -1,0 +1,95 @@
+/* Design system centralisé : toutes les couleurs, rayons, flous et durées. */
+:root {
+  /* Fond : bleu nuit profond */
+  --bg-0: #03050c;
+  --bg-1: #070b18;
+  --bg-2: #0c1326;
+
+  /* Texte */
+  --text-1: rgba(255, 255, 255, 0.96);
+  --text-2: rgba(235, 240, 255, 0.64);
+  --text-3: rgba(235, 240, 255, 0.4);
+
+  /* Rouge Pokédex : accent, à utiliser avec parcimonie */
+  --accent: #dc0a2d;
+  --accent-bright: #ff2a4a;
+  --accent-glow: rgba(255, 30, 60, 0.55);
+  --accent-soft: rgba(220, 10, 45, 0.16);
+
+  /* Verre */
+  --glass-bg: rgba(160, 180, 255, 0.07);
+  --glass-bg-strong: rgba(28, 36, 64, 0.62);
+  --glass-bg-solid: rgba(12, 18, 36, 0.86);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-border-strong: rgba(255, 255, 255, 0.2);
+  --glass-highlight: rgba(255, 255, 255, 0.22);
+  --glass-blur: 22px;
+  --glass-saturate: 170%;
+
+  /* Ombres : plusieurs plans */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.25);
+  --shadow-2: 0 2px 6px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.4);
+  --shadow-3: 0 8px 24px rgba(0, 0, 0, 0.45), 0 30px 80px rgba(0, 0, 0, 0.55);
+
+  /* Rayons */
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-xl: 32px;
+  --r-pill: 999px;
+
+  /* Espacements */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+
+  /* Cibles tactiles */
+  --tap: 44px;
+
+  /* Typographie système iOS */
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Helvetica Neue',
+    'Segoe UI', Roboto, Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Mouvement */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 160ms;
+  --dur-med: 280ms;
+
+  /* Zones sûres */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  /* Gabarits */
+  --header-h: 56px;
+  --tabbar-h: 64px;
+
+  /* Couleurs officielles des types */
+  --type-normal: #9fa19f;
+  --type-fire: #e62829;
+  --type-water: #2980ef;
+  --type-grass: #3fa129;
+  --type-electric: #fac000;
+  --type-ice: #3dcef3;
+  --type-fighting: #ff8000;
+  --type-poison: #9141cb;
+  --type-ground: #915121;
+  --type-flying: #81b9ef;
+  --type-psychic: #ef4179;
+  --type-bug: #91a119;
+  --type-rock: #afa981;
+  --type-ghost: #704170;
+  --type-dragon: #5060e1;
+  --type-dark: #624d4e;
+  --type-steel: #60a1b8;
+  --type-fairy: #ef70ef;
+  --type-stellar: #40b5a5;
+}
