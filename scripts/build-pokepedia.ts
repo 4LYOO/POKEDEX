@@ -57,6 +57,8 @@ export function cleanWikitext(raw: string): string {
   let t = raw
   t = t.replace(/<ref[^>]*\/>/g, '').replace(/<ref[^>]*>[\s\S]*?<\/ref>/g, '')
   t = t.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '')
+  // « Cible{{!}}Texte affiché » ({{!}} = barre verticale) : on garde le texte affiché
+  t = t.replace(/[^|{}[\]\n]*\{\{!\}\}/g, '')
   // Modèles imbriqués : on traite de l'intérieur vers l'extérieur
   for (let i = 0; i < 6 && t.includes('{{'); i++)
     t = t.replace(/\{\{([^{}]*)\}\}/g, (_, inner: string) => {

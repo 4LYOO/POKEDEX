@@ -407,6 +407,45 @@ export function teamRole(title: string): 'gym' | 'elite' | 'champion' | 'rival' 
   return undefined
 }
 
+/** Distance d'édition (Levenshtein), bornée aux petites chaînes. */
+function distance(a: string, b: string): number {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)])
+  for (let j = 1; j <= b.length; j++) d[0][j] = j
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+  return d[a.length][b.length]
+}
+
+/**
+ * Index de noms français tolérant aux variantes de Poképédia : abréviations des anciens jeux (« Pouv.Antique »),
+ * œ/oe, petits mots (« Poing de Feu »), une lettre d'écart (« Lance Flamme », « Poinglace », « Chlorophyle »).
+ */
+export function tolerantIndex(list: { id: number; n: { fr: string } }[]) {
+  const words = (s: string) =>
+    s
+      .replace(/œ/gi, 'oe')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w && !['de', 'd', 'du', 'la', 'le'].includes(w))
+  const exact = new Map(list.map((x) => [words(x.n.fr).join(''), x.id]))
+  const all = list.map((x) => ({ id: x.id, w: words(x.n.fr), k: words(x.n.fr).join('') }))
+  return {
+    get(raw: string): number | undefined {
+      const w = words(raw)
+      const k = w.join('')
+      if (exact.has(k)) return exact.get(k)
+      // Abréviation : chaque mot est le début du mot correspondant
+      const abbr = all.filter((x) => x.w.length === w.length && x.w.every((y, i) => y.startsWith(w[i])))
+      if (abbr.length === 1) return abbr[0].id
+      // Une lettre d'écart (deux pour les noms longs)
+      const close = all.filter((x) => Math.abs(x.k.length - k.length) <= 2 && distance(x.k, k) <= (k.length > 9 ? 2 : 1))
+      return close.length === 1 ? close[0].id : undefined
+    },
+  }
+}
+
 // ---------------------------------------------------------------- Sprites des dresseurs
 
 /** Télécharge les sprites cités (imageinfo par lots de 50), les convertit en WebP dans data/trainers/. */
@@ -478,9 +517,9 @@ async function main() {
   const moves = read('moves.json') as { id: number; n: { fr: string } }[]
   const abilities = read('abilities.json') as { id: number; n: { fr: string } }[]
   const key = (s: string) => slug(s).replace(/-/g, '')
-  const itemId = new Map(items.map((i) => [key(i.n.fr), i.id]))
-  const moveId = new Map(moves.map((m) => [key(m.n.fr), m.id]))
-  const abilityId = new Map(abilities.map((a) => [key(a.n.fr), a.id]))
+  const itemId = tolerantIndex(items)
+  const moveId = tolerantIndex(moves)
+  const abilityId = tolerantIndex(abilities)
   const speciesId = new Map(core.species.map((s) => [key(s.n.fr), s.id]))
   const pokemonId = (name: string, form: string | null): number | null => {
     const sp = speciesId.get(key(name))
@@ -527,7 +566,7 @@ async function main() {
         const itemsHere = parseItems(text)
           .filter((x) => x.games.includes(game))
           .map((x) => {
-            const id = itemId.get(key(x.name)) ?? null
+            const id = itemId.get(x.name) ?? null
             if (id === null) miss(`objet:${x.name}`)
             return { n: x.name, id, q: x.qty > 1 ? x.qty : undefined, how: x.how || undefined, k: x.kind || undefined }
           })
@@ -592,9 +631,9 @@ async function main() {
           p,
           n: m.name,
           lv: m.level ?? undefined,
-          item: m.item ? (itemId.get(key(m.item)) ?? m.item) : undefined,
-          ab: m.ability ? (abilityId.get(key(m.ability)) ?? m.ability) : undefined,
-          mv: m.moves.map((x) => moveId.get(key(x)) ?? x),
+          item: m.item ? (itemId.get(m.item) ?? m.item) : undefined,
+          ab: m.ability ? (abilityId.get(m.ability) ?? m.ability) : undefined,
+          mv: m.moves.map((x) => moveId.get(x) ?? x),
         }
       }),
     }))
