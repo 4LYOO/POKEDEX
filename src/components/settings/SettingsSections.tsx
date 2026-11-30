@@ -101,7 +101,7 @@ export function OfflineSection() {
     await refresh()
   }
 
-  if (!packs.length) return <p className={st.hint}>Chargement…</p>
+  if (!packs.length) return <p className={st.hint}>Analyse des fichiers déjà téléchargés…</p>
 
   return (
     <>

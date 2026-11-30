@@ -22,10 +22,14 @@ const OUT = join(ROOT, 'public/img')
 const CONCURRENCY = 16
 
 type Kind = 'thumb' | 'art' | 'shiny'
-const KINDS: Record<Kind, { path: (id: number) => string; size: number; quality: number }> = {
-  thumb: { path: (id) => `${id}.png`, size: 96, quality: 90 },
-  art: { path: (id) => `other/official-artwork/${id}.png`, size: 400, quality: 80 },
-  shiny: { path: (id) => `other/official-artwork/shiny/${id}.png`, size: 400, quality: 80 },
+/**
+ * Sources par ordre de préférence. Repli : rendu officiel « HOME » de la même forme quand l'illustration ou la
+ * miniature manque (ex. Méga-Zygarde, Méga-Nigirigon en shiny).
+ */
+const KINDS: Record<Kind, { paths: (id: number) => string[]; size: number; quality: number }> = {
+  thumb: { paths: (id) => [`${id}.png`, `other/home/${id}.png`], size: 96, quality: 90 },
+  art: { paths: (id) => [`other/official-artwork/${id}.png`, `other/home/${id}.png`], size: 400, quality: 80 },
+  shiny: { paths: (id) => [`other/official-artwork/shiny/${id}.png`, `other/home/shiny/${id}.png`], size: 400, quality: 80 },
 }
 
 async function download(url: string): Promise<Buffer | null> {
@@ -46,8 +50,9 @@ async function download(url: string): Promise<Buffer | null> {
 async function convert(kind: Kind, id: number): Promise<'ok' | 'cached' | 'missing'> {
   const file = join(OUT, kind, `${id}.webp`)
   if (existsSync(file) && statSync(file).size > 0) return 'cached'
-  const { path, size, quality } = KINDS[kind]
-  const png = await download(`${BASE}/${path(id)}`)
+  const { paths, size, quality } = KINDS[kind]
+  let png: Buffer | null = null
+  for (const path of paths(id)) if ((png = await download(`${BASE}/${path}`))) break
   if (!png) return 'missing'
   let img = sharp(png).trim({ threshold: 1 })
   img = img.resize(size, size, { fit: 'inside', withoutEnlargement: true, kernel: kind === 'thumb' ? 'nearest' : 'lanczos3' })

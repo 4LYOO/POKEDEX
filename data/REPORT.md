@@ -53,3 +53,29 @@ Sources complémentaires (commits figés dans `data/source.json`) :
 - Rouge / Vert : 151 Pokémon sans description du Pokédex.
 - Bleu : 151 Pokémon sans description du Pokédex.
 - Champions : 231 Pokémon sans description du Pokédex.
+## Images
+
+| Type | Disponibles | Manquantes | Poids |
+|---|---:|---:|---:|
+| Miniatures | 1342 | 9 | 2.7 Mo |
+| Artworks | 1347 | 4 | 27.1 Mo |
+| Artworks shiny | 1340 | 11 | 28.1 Mo |
+
+Miniatures manquantes : Koraidon (Forme Limitée) (10264), Koraidon (Forme de Course) (10265), Koraidon (Forme de Nage) (10266), Koraidon (Forme de Vol) (10267), Miraidon (Mode Bridé) (10268), Miraidon (Mode Terrestre) (10269), Miraidon (Mode Aquatique) (10270), Miraidon (Mode Aérien) (10271), Méga-Zygarde (10301).
+
+Artworks manquantes : Koraidon (Forme Limitée) (10264), Koraidon (Forme de Nage) (10266), Miraidon (Mode Bridé) (10268), Miraidon (Mode Aquatique) (10270).
+
+Artworks shiny manquantes : Pikachu Partenaire (10158), Évoli Partenaire (10159), Koraidon (Forme Limitée) (10264), Koraidon (Forme de Nage) (10266), Miraidon (Mode Bridé) (10268), Miraidon (Mode Aquatique) (10270), Terapagos Stellaire (10277), Méga-Carchacrok Z (10309), Méga-Magearna Couleur du Passé (10318), Méga-Nigirigon Forme Courbée (10322), Méga-Nigirigon Forme Affalée (10323).
+## Images
+
+| Type | Disponibles | Manquantes | Poids |
+|---|---:|---:|---:|
+| Miniatures | 1343 | 8 | 2.7 Mo |
+| Artworks | 1347 | 4 | 27.1 Mo |
+| Artworks shiny | 1345 | 6 | 28.2 Mo |
+
+Miniatures manquantes : Koraidon (Forme Limitée) (10264), Koraidon (Forme de Course) (10265), Koraidon (Forme de Nage) (10266), Koraidon (Forme de Vol) (10267), Miraidon (Mode Bridé) (10268), Miraidon (Mode Terrestre) (10269), Miraidon (Mode Aquatique) (10270), Miraidon (Mode Aérien) (10271).
+
+Artworks manquantes : Koraidon (Forme Limitée) (10264), Koraidon (Forme de Nage) (10266), Miraidon (Mode Bridé) (10268), Miraidon (Mode Aquatique) (10270).
+
+Artworks shiny manquantes : Pikachu Partenaire (10158), Évoli Partenaire (10159), Koraidon (Forme Limitée) (10264), Koraidon (Forme de Nage) (10266), Miraidon (Mode Bridé) (10268), Miraidon (Mode Aquatique) (10270).
