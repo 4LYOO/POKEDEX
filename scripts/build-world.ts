@@ -194,6 +194,34 @@ export function parseItems(text: string): RawItem[] {
 }
 
 /** Pokémon sauvages : blocs {{#invoke:Tableau Pokémon|sauvage|jeu=…| méthode / « Nom / niveau(..) taux(..) » }}. */
+/** Codes de version des tableaux de Poképédia → nom affiché (« niveau(3-5, R, 3, B) » : 3-5 dans Rouge, 3 dans Bleu). */
+export const VERSION_NAMES: Record<string, string> = {
+  R: 'Rouge', B: 'Bleu', J: 'Jaune', O: 'Or', A: 'Argent', C: 'Cristal', Ru: 'Rubis', Sa: 'Saphir', E: 'Émeraude',
+  RF: 'Rouge Feu', VF: 'Vert Feuille', D: 'Diamant', P: 'Perle', Pt: 'Platine', HG: 'Or HeartGold', SS: 'Argent SoulSilver',
+  No: 'Noir', Bl: 'Blanc', No2: 'Noir 2', Bl2: 'Blanc 2', X: 'X', Y: 'Y', RuO: 'Rubis Oméga', Ruo: 'Rubis Oméga',
+  SaA: 'Saphir Alpha', Saa: 'Saphir Alpha', So: 'Soleil', Lu: 'Lune', US: 'Ultra-Soleil', UL: 'Ultra-Lune',
+  LGP: 'Let’s Go Pikachu', LGE: 'Let’s Go Évoli', Ep: 'Épée', Bo: 'Bouclier', DE: 'Diamant Étincelant',
+  PS: 'Perle Scintillante', Ec: 'Écarlate', Vi: 'Violet',
+}
+const WHEN: Record<string, string> = { journée: 'journée', jour: 'jour', matin: 'matin', nuit: 'nuit', soir: 'soir' }
+
+/** « 3-5, R, 3, B » → [{ v: '3-5', ver: 'R' }, { v: '3', ver: 'B' }] ; « 4, 6 » → [{ v: '4, 6', ver: null }]. */
+export function versionValues(args: string): { v: string; ver: string | null }[] {
+  const out: { v: string; ver: string | null }[] = []
+  let pending: string[] = []
+  for (const tok of args.split(',').map((x) => x.trim()).filter(Boolean)) {
+    if (VERSION_NAMES[tok]) {
+      if (pending.length) out.push({ v: pending.join(', '), ver: tok })
+      pending = []
+    } else pending.push(cleanWikitext(tok))
+  }
+  if (pending.length) out.push({ v: pending.join(', '), ver: null })
+  return out
+}
+
+const pct = (v: string) => (/^\d+(\.\d+)?$/.test(v) ? `${v} %` : v)
+
+/** Tableaux « {{#invoke:Tableau Pokémon|sauvage|…}} » : une entrée par Pokémon, méthode et version. */
 export function parseWild(text: string): RawWild[] {
   const out: RawWild[] = []
   for (const m of text.matchAll(/\{\{#invoke:Tableau Pokémon\|sauvage\|/g)) {
@@ -201,26 +229,43 @@ export function parseWild(text: string): RawWild[] {
     const jeu = body.match(/jeu=([^|\n]+)/)?.[1] ?? ''
     const games = gamesOf(jeu)
     if (!games.length) continue
+    // Partie d'un lieu (« zone=zone 1 » : Route 1 d'Alola découpée en zones)
+    const zone = cleanWikitext(body.match(/\|\s*zone=([^|\n]+)/)?.[1] ?? '')
     let method = ''
     for (const raw of body.split('\n').slice(1)) {
       const line = raw.trim()
       if (!line || line.startsWith('}}')) continue
       if (!line.includes('/')) {
-        method = cleanWikitext(line)
+        const base = cleanWikitext(line).replace(/,\s*\(/g, ' (')
+        method = zone ? `${base} (${zone.replace(/^zone/i, 'Zone')})` : base
         continue
       }
-      const [head, ...segs] = line.split('/').map((x) => x.trim())
+      const [head, ...groups] = line.split('/').map((x) => x.trim())
       const form = head.match(/forme\(([^)]*)\)/)?.[1] ?? null
       const name = cleanWikitext(head.replace(/forme\([^)]*\)/, '').replace(/\w+\([^)]*\)/g, ''))
-      const seg = segs.join(' / ')
-      const levels = seg.match(/niveau\(([^)]*)\)/)?.[1] ?? null
-      const rates = [...seg.matchAll(/taux(?:-([a-z]+))?\(([^)]*)\)/g)].map(([, when, v]) => {
-        const [val, ver] = v.split(',').map((x) => x.trim())
-        return { when: when ?? '', val: cleanWikitext(val), ver: ver ?? null }
-      })
-      const rate = rates.length ? rates.map((r) => (r.when ? `${r.val} (${r.when})` : r.val)).join(', ') : null
-      const note = rates.find((r) => r.ver)?.ver ?? null
-      if (name) out.push({ games, method, name, form, levels, rate: rate === '-' ? null : rate, note })
+      if (!name) continue
+      for (const group of groups) {
+        const g = group.replace(/renfort\[[^\]]*\]/g, '').replace(/taux-renfort\([^)]*\)/g, '')
+        const levels = [...g.matchAll(/niveau\(([^)]*)\)/g)].flatMap((x) => versionValues(x[1]))
+        const rates = [...g.matchAll(/taux(?:-([a-zéèê-]+))?\(([^)]*)\)/g)]
+          .filter(([, when]) => when !== 'renfort')
+          .map(([, when, v]) => ({ when: when ?? '', values: versionValues(v) }))
+        const cond = cleanWikitext(g.match(/précision-taux\(([^)]*)\)/)?.[1] ?? '')
+        const vers = [...new Set([...levels.map((x) => x.ver), ...rates.flatMap((r) => r.values.map((x) => x.ver))].filter((x): x is string => !!x))]
+        for (const ver of vers.length ? vers : [null]) {
+          const lv = levels.find((x) => x.ver === ver) ?? levels.find((x) => x.ver === null)
+          const parts = rates.flatMap((r) => {
+            const v = r.values.find((x) => x.ver === ver) ?? r.values.find((x) => x.ver === null)
+            if (!v || v.v === '-') return []
+            const when = WHEN[r.when] ?? r.when.replace(/-/g, ' ')
+            return [when ? `${pct(v.v)} (${when})` : pct(v.v)]
+          })
+          // Version où le Pokémon n'apparaît pas (aucun niveau ni taux) : pas d'entrée
+          if (ver && !lv && !parts.length) continue
+          const note = [ver ? VERSION_NAMES[ver] : '', cond].filter(Boolean).join(' · ') || null
+          out.push({ games, method, name, form, levels: lv?.v ?? null, rate: parts.join(', ') || null, note })
+        }
+      }
     }
   }
   return out
@@ -595,9 +640,37 @@ async function main() {
     perGame.set(a, union)
     perGame.set(b, union)
   }
-  const allPlaces = [...new Set([...perGame.values()].flat())]
+  // Pages rangées seulement dans la catégorie de la région (« Lieu d'Unys » : Château Enfoui, Tour des Cieux…) ou
+  // sans la catégorie d'un des jeux (Route 23 et Plateau Indigo dans HGSS) : ajoutées au jeu si elles y ont des
+  // Pokémon sauvages ou des objets
+  const REGION_GAMES: [string, string[]][] = [
+    ['Lieu de Kanto', ['red-blue', 'yellow', 'gold-silver', 'crystal', 'firered-leafgreen', 'heartgold-soulsilver', 'lets-go-pikachu-lets-go-eevee']],
+    ['Lieu de Johto', ['gold-silver', 'crystal', 'heartgold-soulsilver']],
+    ['Lieu des Îles Sevii', ['firered-leafgreen']],
+    ['Lieu de Hoenn', ['ruby-sapphire', 'emerald', 'omega-ruby-alpha-sapphire']],
+    ['Lieu de Sinnoh', ['diamond-pearl', 'platinum', 'brilliant-diamond-shining-pearl']],
+    ["Lieu d'Unys", ['black-white', 'black-2-white-2']],
+    ['Lieu de Kalos', ['x-y', 'legends-za']],
+    ["Lieu d'Alola", ['sun-moon', 'ultra-sun-ultra-moon']],
+    ['Lieu de Galar', ['sword-shield']],
+    ['Lieu de Paldea', ['scarlet-violet']],
+  ]
+  const regionPages = new Map<string, string[]>()
+  for (const [cat] of REGION_GAMES) regionPages.set(cat, await categoryMembers(cat))
+  const allPlaces = [...new Set([...perGame.values(), ...regionPages.values()].flat())]
   console.log(`Lieux : ${allPlaces.length} pages`)
   const content = await fetchPages(allPlaces)
+  for (const [cat, games] of REGION_GAMES)
+    for (const title of regionPages.get(cat)!) {
+      const text = content.get(title)
+      if (!text) continue
+      const wild = parseWild(text)
+      const its = parseItems(text)
+      for (const game of games) {
+        const list = perGame.get(game)!
+        if (!list.includes(title) && (wild.some((x) => x.games.includes(game)) || its.some((x) => x.games.includes(game)))) list.push(title)
+      }
+    }
 
   mkdirSync(OUT, { recursive: true })
   for (const [game, titles] of perGame) {

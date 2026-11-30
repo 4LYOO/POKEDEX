@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { varietyLabel } from '../data/varietyLabel'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useGameContext } from '../data/hooks'
 import { typesInGen } from '../data/logic'
@@ -164,7 +165,7 @@ export function PokemonPage() {
                   aria-selected={v.id === p.id}
                   onClick={() => navigate(`/pokemon/${v.id}`, { replace: true })}
                 >
-                  {v.def ? (v.fn?.fr ?? 'Forme normale') : (v.fn?.fr ?? v.n?.fr ?? v.key)}
+                  {varietyLabel(v, varieties)}
                 </button>
               ))}
             </div>

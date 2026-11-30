@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useDataFile, useMovesIndex } from '../../data/hooks'
-import { ROLE_LABELS, useTrainers, useWorldGame, type Trainer } from '../../world/world'
+import { roleLabel, useTrainers, useWorldGame, type Trainer } from '../../world/world'
 import { gameRoster } from '../../world/roster'
 import { BackTo } from '../../champions/ui'
 import { BallLoader } from '../../components/BallLoader'
@@ -44,7 +44,7 @@ export function TrainersPage() {
     <>
       <BackTo to="/plus" />
       <PageTitle code="05.8">Dresseurs</PageTitle>
-      <p className={styles.subtitle}>Champions d’Arène, Conseil 4, Maîtres et rivaux, avec leurs équipes.</p>
+      <p className={styles.subtitle}>Champions d’Arène (Capitaines et Doyens à Alola), Conseil 4, Maîtres et rivaux, dans l’ordre du jeu, avec leurs équipes.</p>
       <WorldGamePicker value={game} onChange={setGame} />
       <div className={px.segment} role="radiogroup" aria-label="Catégorie" data-noswipe>
         <button role="radio" aria-checked={role === 'all'} onClick={() => setRole('all')}>
@@ -52,7 +52,7 @@ export function TrainersPage() {
         </button>
         {ROLES.map((r) => (
           <button key={r} role="radio" aria-checked={role === r} onClick={() => setRole(r)}>
-            {ROLE_LABELS[r].split(' ')[0]}
+            {roleLabel(r, game).split(' ')[0]}
           </button>
         ))}
       </div>
@@ -64,7 +64,7 @@ export function TrainersPage() {
       ) : (
         ROLES.filter((r) => list.some((t) => t.role === r)).map((r) => (
           <section key={r}>
-            <h2 className={styles.sectionTitle}>{ROLE_LABELS[r]}</h2>
+            <h2 className={styles.sectionTitle}>{roleLabel(r, game)}</h2>
             {list
               .filter((t) => t.role === r)
               .map((t) => (
@@ -80,7 +80,7 @@ export function TrainersPage() {
                       {t.note && <span className={w.trainerNote}>{t.note}</span>}
                     </div>
                   </div>
-                  {t.teams.length === 0 && <p className={w.muted}>Équipe non répertoriée pour ce jeu.</p>}
+                  {t.teams.length === 0 && <p className={w.muted}>Pas d’équipe à affronter dans ce rôle.</p>}
                   {t.teams.map((team, i) => (
                     <div key={i} className={w.team}>
                       {(team.label || t.teams.length > 1) && <span className="readout">{team.label ?? `Équipe ${i + 1}`}</span>}

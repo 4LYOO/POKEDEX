@@ -113,8 +113,8 @@ const REGISTERED: Record<string, { code: string; bases: string[]; maps: { base: 
     maps: [
       // Paldea : villes, zones et lieux de la carte (déserts, lacs, montagnes, mers, grottes) ; boutiques écartées
       { base: 0, region: 'Paldea' },
-      { base: 1, region: 'Kitakami' },
-      { base: 2, region: 'Terarium' },
+      { base: 1, region: 'Septentria' },
+      { base: 2, region: 'Terra-Dôme' },
     ],
   },
   'sword-shield': {
@@ -251,7 +251,7 @@ const PE_ALIAS: Record<string, string> = {
   'Valley Windwords': 'Valley Windworks',
   'Chamber of Empitness': 'Chambre Néant',
   'Lost Hotel': 'Hôtel Désolation',
-  'Five Isle Meadow': 'Pré Île 5',
+  'Five Isle Meadow': 'Pré de l’Île 5',
   'Seavault Canyon': 'Sevault Canyon',
 }
 /** Zones erronées de Pokéarth : l'Aire de Détente y reprend les coordonnées de Bonaugure ; c'est le repère bleu

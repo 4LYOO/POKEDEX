@@ -116,13 +116,23 @@
       "rival": [["Kalem", "Si vous jouez une fille"], ["Serena", "Si vous jouez un garçon"], "Sannah", "Tierno", "Trovato"]
     },
     "sun-moon": {
-      "gym": [["Pectorius", "Doyen de Mele-Mele"], ["Alyxia", "Doyenne d’Akala"], ["Danh", "Doyen d’Ula-Ula"], ["Paulie", "Doyenne de Poni"]],
+      "gym": [
+        ["Althéo", "Capitaine, Grotte Verdoyante (Normal)"], ["Pectorius", "Doyen de Mele-Mele"],
+        ["Néphie", "Capitaine, Colline Clapotis (Eau)"], ["Kiawe", "Capitaine, Parc Volcanique (Feu)"], ["Barbara", "Capitaine, Jungle Sombrefeuille (Plante)"], ["Alyxia", "Doyenne d’Akala"],
+        ["Chrys", "Capitaine, Observatoire (Électrik)"], ["Margie", "Capitaine, Ancien site Bradley Prix (Spectre) : épreuve sans combat (photographier le Pokémon Dominant)"], ["Danh", "Doyen d’Ula-Ula"],
+        ["Paulie", "Doyenne de Poni"], ["Oléa", "Capitaine, Village Flottant (Fée), après l’aventure"]
+      ],
       "elite": ["Pectorius", "Alyxia", "Margie", "Kahili"],
       "champion": ["Professeur Euphorbe"],
       "rival": ["Tili", "Gladio"]
     },
     "ultra-sun-ultra-moon": {
-      "gym": [["Pectorius", "Doyen de Mele-Mele"], ["Alyxia", "Doyenne d’Akala"], ["Danh", "Doyen d’Ula-Ula"], ["Paulie", "Doyenne de Poni"]],
+      "gym": [
+        ["Althéo", "Capitaine, Grotte Verdoyante (Normal)"], ["Pectorius", "Doyen de Mele-Mele"],
+        ["Néphie", "Capitaine, Colline Clapotis (Eau)"], ["Kiawe", "Capitaine, Parc Volcanique (Feu)"], ["Barbara", "Capitaine, Jungle Sombrefeuille (Plante)"], ["Alyxia", "Doyenne d’Akala"],
+        ["Chrys", "Capitaine, Observatoire (Électrik)"], ["Margie", "Capitaine, Ancien site Bradley Prix (Spectre) : épreuve sans combat (photographier le Pokémon Dominant)"], ["Danh", "Doyen d’Ula-Ula"],
+        ["Oléa", "Capitaine, Village Flottant (Fée)"], ["Paulie", "Doyenne de Poni"]
+      ],
       "elite": ["Molène", "Alyxia", "Margie", "Kahili"],
       "champion": [["Tili", "Combat pour le titre"]],
       "rival": ["Tili", "Gladio"]

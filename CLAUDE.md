@@ -23,6 +23,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - [x] Détails 8 — cartes précises : zones dessinées, tout lieu de la carte touchable (0.17.0)
 - [x] Détails 9 — cartes découpées comme dans les jeux (régions, DLC), vue d'ensemble d'Alola (0.18.0)
 - [x] Détails 10 — tous les lieux de Paldea ; dresseurs vérifiés et rangés comme dans les jeux (0.19.0)
+- [x] Vérification globale — données contrôlées contre Showdown et Poképédia, corrections, Capitaines d'Alola (0.20.0)
 
 ## Règles du projet
 - Interface 100 % en français ; nom anglais en secondaire (classe `.en`). **Aucun émoji** dans l'UI.
@@ -215,7 +216,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
     adapté aux cartes larges. Lieux absents de la carte listés dessous.
   Sans carte : Z-A (plan schématique en grille, `layout`, liaisons réciproques), toujours accessible via « Plan ».
 - Dresseurs : **liste de référence relevée à la main** `data/trainers-roster.json` (par jeu : champions dans l'ordre des
-  badges, Conseil 4, Maîtres, rivaux ; précisions `note` — version, DLC, « après l'aventure » ; `name` — nom propre au
+  badges — Alola : Capitaines et Doyens dans l'ordre du Tour des Îles —, Conseil 4, Maîtres, rivaux ; précisions `note` — version, DLC, « après l'aventure » ; `name` — nom propre au
   jeu, ex. Barry/René), vérifiée sur les pages « Champion d'Arène », « Conseil 4 » et « Rival » de Poképédia. Les pages
   de la liste sont ajoutées aux catégories ; sous-pages « <Dresseur>/Équipes dans Pokémon … » suivies (rivaux, jeux
   d'après le titre `subpageGames`, lieu = titre de section). `npm run world -- --dresseurs` : seulement les dresseurs.
@@ -225,6 +226,20 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
   Formes régionales des équipes (« Raichu d'Alola ») reconnues.
 - Pages : `src/pages/world/` (`/monde/objets`, `/monde/dresseurs`, `/monde/carte?lieu=…`), logique `src/world/world.ts`
   (`useWorldGame` : jeu sélectionné s'il est couvert). Codes 05.7 à 05.9 ; l'onglet Plus reste actif.
+
+## Vérification globale (0.20.0)
+- Contrôles reproductibles : `scripts/audit/` (voir son README) — Pokémon, attaques, évolutions vs Showdown, tables des
+  types vs table officielle. Corrections tranchées dans `data/overrides/20-verification-globale.json` (talents des
+  formes à talent unique, poids Gigamax `null` → « ???,? kg », Ursaluna Lune Vermeille, puissances « 0/1 » de PokéAPI =
+  aucune/variable, précisions « 0 » = jamais raté, Extravaillance 15 PP dans EV).
+- Pokémon sauvages (`parseWild`) : valeurs par version (`niveau(3-5, R, 3, B)` → une ligne par version, nom en clair via
+  `VERSION_NAMES`), « % » sur chaque taux (`10 % (matin)`), zone du tableau (`zone=` → « Hautes herbes (Zone 1) »),
+  renforts SOS ignorés, conditions (`précision-taux`) en note.
+- Lieux rangés seulement dans la catégorie de région (« Lieu d'Unys ») ajoutés au jeu s'ils y ont des Pokémon ou objets
+  (`REGION_GAMES`).
+- Fiche : `varietyLabel` (libellés de formes en double → nom complet), sexe au format français (87,5 %).
+- Règlement Champions : termes et règles vérifiés dans les scripts du mod Showdown (PP de base ≤ 20, PP en combat
+  4 × (PP ÷ 5 + 1), 32 points par stat, IV 31) ; nature = « Alignement statistique ».
 
 ## Commandes
 - `npm run data` — génère données + images + médias (sprites par jeu, animations, cris ; long la 1re fois)

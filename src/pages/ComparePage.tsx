@@ -193,7 +193,7 @@ export function ComparePage() {
             {info.map((x) => (
               <div key={x.p.id} className={`glass ${cp.cell}`}>
                 <span>{x.p.h !== undefined ? `${(x.p.h / 10).toLocaleString('fr-FR')} m` : '—'}</span>
-                <span>{x.p.w !== undefined ? `${(x.p.w / 10).toLocaleString('fr-FR')} kg` : '—'}</span>
+                <span>{x.p.w != null ? `${(x.p.w / 10).toLocaleString('fr-FR')} kg` : x.p.key.endsWith('-gmax') ? '???,? kg' : '—'}</span>
               </div>
             ))}
           </div>

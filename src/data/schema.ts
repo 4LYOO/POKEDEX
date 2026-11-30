@@ -76,7 +76,8 @@ export type Pokemon = {
   region?: 'alola' | 'galar' | 'hisui' | 'paldea'
   /** Taille en décimètres, poids en hectogrammes */
   h?: number
-  w?: number
+  /** Poids en hectogrammes ; null : non indiqué dans les jeux (Gigamax) */
+  w?: number | null
   xp?: number
   t: number[]
   /** Stats de base : PV, Atq, Déf, Atq Spé, Déf Spé, Vit */

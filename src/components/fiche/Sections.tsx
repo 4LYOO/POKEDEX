@@ -42,7 +42,7 @@ export function InfoSection({ core, p, s, ctx }: Props) {
   }
 
   const gender =
-    s.gender < 0 ? 'Asexué' : s.gender === 0 ? '100 % mâle' : s.gender === 8 ? '100 % femelle' : `${100 - s.gender * 12.5} % mâle · ${s.gender * 12.5} % femelle`
+    s.gender < 0 ? 'Asexué' : s.gender === 0 ? '100 % mâle' : s.gender === 8 ? '100 % femelle' : `${(100 - s.gender * 12.5).toLocaleString('fr-FR')} % mâle · ${(s.gender * 12.5).toLocaleString('fr-FR')} % femelle`
   const status = [s.legendary && 'Légendaire', s.mythical && 'Fabuleux', s.ultraBeast && 'Ultra-Chimère', s.paradox && 'Paradoxe', s.starter && 'Starter', s.baby && 'Bébé'].filter(Boolean)
 
   return (
@@ -84,7 +84,7 @@ export function InfoSection({ core, p, s, ctx }: Props) {
         <dt>Taille</dt>
         <dd>{p.h !== undefined ? `${(p.h / 10).toLocaleString('fr-FR')} m` : '—'}</dd>
         <dt>Poids</dt>
-        <dd>{p.w !== undefined ? `${(p.w / 10).toLocaleString('fr-FR')} kg` : '—'}</dd>
+        <dd>{p.w != null ? `${(p.w / 10).toLocaleString('fr-FR')} kg` : p.key.endsWith('-gmax') ? '???,? kg' : '—'}</dd>
         <dt>Sexe</dt>
         <dd>{gender}</dd>
         <dt>Taux de capture</dt>
@@ -98,7 +98,7 @@ export function InfoSection({ core, p, s, ctx }: Props) {
         <dt>Groupes d’œufs</dt>
         <dd>{s.eggs?.map((e) => label('eggGroups', e)).join(', ') || '—'}</dd>
         <dt>Éclosion</dt>
-        <dd>{s.hatch !== undefined ? `${s.hatch} cycles (environ ${(s.hatch * 255).toLocaleString('fr-FR')} pas)` : '—'}</dd>
+        <dd>{s.hatch !== undefined ? `${s.hatch} cycles` : '—'}</dd>
         <dt>Couleur</dt>
         <dd>{label('colors', s.color) ?? '—'}</dd>
         <dt>Forme du corps</dt>

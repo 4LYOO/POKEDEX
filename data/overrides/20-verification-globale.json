@@ -1,0 +1,322 @@
+{
+  "$source": "Vérification globale (0.20.0) : écarts entre PokéAPI et le Pokédex de Showdown (commit figé), tranchés d’après les jeux. Formes à talent unique (Mode Transe, Pikachu Cosplayeur, Pokémon Dominants) ; Gigamax : poids non indiqué dans les jeux (« ???,? kg ») ; Ursaluna Lune Vermeille 2,7 m / 333 kg ; Mordudor Marche 0,1 kg ; Méga-Nigirigon 0,3 m. Attaques : puissance « 0 » ou « 1 » de PokéAPI = puissance variable ou capacité de statut (aucune) ; précision « 0 » = ne rate jamais ; Extravaillance 15 PP dans Écarlate/Violet, 10 dans Légendes Arceus (Poképédia).",
+  "pokemon": {
+    "darmanitan-zen": {
+      "a": [
+        [
+          161
+        ]
+      ]
+    },
+    "darmanitan-galar-zen": {
+      "a": [
+        [
+          161
+        ]
+      ]
+    },
+    "pikachu-rock-star": {
+      "a": [
+        [
+          31
+        ]
+      ]
+    },
+    "pikachu-belle": {
+      "a": [
+        [
+          31
+        ]
+      ]
+    },
+    "pikachu-pop-star": {
+      "a": [
+        [
+          31
+        ]
+      ]
+    },
+    "pikachu-phd": {
+      "a": [
+        [
+          31
+        ]
+      ]
+    },
+    "pikachu-libre": {
+      "a": [
+        [
+          31
+        ]
+      ]
+    },
+    "pikachu-cosplay": {
+      "a": [
+        [
+          31
+        ]
+      ]
+    },
+    "raticate-totem-alola": {
+      "a": [
+        [
+          47
+        ]
+      ]
+    },
+    "gumshoos-totem": {
+      "a": [
+        [
+          91
+        ]
+      ]
+    },
+    "lurantis-totem": {
+      "a": [
+        [
+          102
+        ]
+      ]
+    },
+    "salazzle-totem": {
+      "a": [
+        [
+          212
+        ]
+      ]
+    },
+    "kommo-o-totem": {
+      "a": [
+        [
+          142
+        ]
+      ]
+    },
+    "ribombee-totem": {
+      "a": [
+        [
+          175
+        ]
+      ]
+    },
+    "araquanid-totem": {
+      "a": [
+        [
+          199
+        ]
+      ]
+    },
+    "togedemaru-totem": {
+      "a": [
+        [
+          5
+        ]
+      ]
+    },
+    "venusaur-gmax": {
+      "w": null
+    },
+    "charizard-gmax": {
+      "w": null
+    },
+    "blastoise-gmax": {
+      "w": null
+    },
+    "butterfree-gmax": {
+      "w": null
+    },
+    "pikachu-gmax": {
+      "w": null
+    },
+    "meowth-gmax": {
+      "w": null
+    },
+    "machamp-gmax": {
+      "w": null
+    },
+    "gengar-gmax": {
+      "w": null
+    },
+    "kingler-gmax": {
+      "w": null
+    },
+    "lapras-gmax": {
+      "w": null
+    },
+    "eevee-gmax": {
+      "w": null
+    },
+    "snorlax-gmax": {
+      "w": null
+    },
+    "garbodor-gmax": {
+      "w": null
+    },
+    "melmetal-gmax": {
+      "w": null
+    },
+    "rillaboom-gmax": {
+      "w": null
+    },
+    "cinderace-gmax": {
+      "w": null
+    },
+    "inteleon-gmax": {
+      "w": null
+    },
+    "corviknight-gmax": {
+      "w": null
+    },
+    "orbeetle-gmax": {
+      "w": null
+    },
+    "drednaw-gmax": {
+      "w": null
+    },
+    "coalossal-gmax": {
+      "w": null
+    },
+    "flapple-gmax": {
+      "w": null
+    },
+    "appletun-gmax": {
+      "w": null
+    },
+    "sandaconda-gmax": {
+      "w": null
+    },
+    "toxtricity-amped-gmax": {
+      "w": null
+    },
+    "centiskorch-gmax": {
+      "w": null
+    },
+    "hatterene-gmax": {
+      "w": null
+    },
+    "grimmsnarl-gmax": {
+      "w": null
+    },
+    "alcremie-gmax": {
+      "w": null
+    },
+    "copperajah-gmax": {
+      "w": null
+    },
+    "duraludon-gmax": {
+      "w": null
+    },
+    "urshifu-single-strike-gmax": {
+      "w": null
+    },
+    "urshifu-rapid-strike-gmax": {
+      "w": null
+    },
+    "toxtricity-low-key-gmax": {
+      "w": null
+    },
+    "ursaluna-bloodmoon": {
+      "h": 27,
+      "w": 3330
+    },
+    "gimmighoul-roaming": {
+      "w": 1
+    },
+    "tatsugiri-curly-mega": {
+      "h": 3
+    },
+    "tatsugiri-droopy-mega": {
+      "h": 3
+    },
+    "tatsugiri-stretchy-mega": {
+      "h": 3
+    }
+  },
+  "moves": {
+    "power-shift": {
+      "p": null
+    },
+    "victory-dance": {
+      "p": null
+    },
+    "shelter": {
+      "p": null
+    },
+    "lunar-blessing": {
+      "p": null
+    },
+    "take-heart": {
+      "p": null,
+      "pp": 15,
+      "ch": [
+        {
+          "before": 25,
+          "pp": 10
+        }
+      ]
+    },
+    "silk-trap": {
+      "p": null
+    },
+    "spicy-extract": {
+      "p": null
+    },
+    "revival-blessing": {
+      "p": null
+    },
+    "doodle": {
+      "p": null
+    },
+    "fillet-away": {
+      "p": null
+    },
+    "ruination": {
+      "p": null
+    },
+    "shed-tail": {
+      "p": null
+    },
+    "chilly-reception": {
+      "p": null
+    },
+    "tidy-up": {
+      "p": null
+    },
+    "snowscape": {
+      "p": null
+    },
+    "comeuppance": {
+      "p": null
+    },
+    "burning-bulwark": {
+      "p": null,
+      "a": null
+    },
+    "hard-press": {
+      "p": null
+    },
+    "dragon-cheer": {
+      "p": null,
+      "a": null
+    },
+    "tachyon-cutter": {
+      "a": null
+    },
+    "hidden-power": {
+      "ch": [
+        {
+          "before": 15,
+          "p": null
+        }
+      ]
+    },
+    "me-first": {
+      "ch": [
+        {
+          "before": 11,
+          "p": null
+        }
+      ]
+    }
+  }
+}

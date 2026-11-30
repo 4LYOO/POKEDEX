@@ -1,6 +1,6 @@
 # Rapport des données manquantes
 
-Généré le 30/11/2026 20:36:39 à partir de PokéAPI (commit de6760b).
+Généré le 30/11/2026 23:28:25 à partir de PokéAPI (commit de6760b).
 
 Contenu : 1025 espèces, 1351 Pokémon (variétés), 1579 formes, 920 attaques, 314 talents, 481 objets.
 

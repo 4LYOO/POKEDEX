@@ -22,6 +22,7 @@ const DIRS: ['n' | 's' | 'e' | 'w', string][] = [
   ['e', 'Est'],
   ['w', 'Ouest'],
 ]
+const KIND_LABELS: Record<string, string> = { ville: 'Ville', village: 'Village', route: 'Route', grotte: 'Grotte', bâtiment: 'Bâtiment', zone: 'Zone', lieu: 'Lieu' }
 const kindOf = (p: Place) => (p.kind === 'ville' || p.kind === 'village' ? 'city' : p.kind === 'route' ? 'route' : 'place')
 
 /**
@@ -364,7 +365,7 @@ function PlaceSheet({ place, byId, onSelect, onClose }: { place: Place; byId: Ma
   const linkedFrom = [...byId.values()].filter((p) => p.inside?.includes(place.id))
   return (
     <Sheet title={place.name} onClose={onClose}>
-      <p className={w.muted}>{[place.kind === 'ville' ? 'Ville' : place.kind === 'route' ? 'Route' : 'Lieu', place.region].filter(Boolean).join(' · ')}</p>
+      <p className={w.muted}>{[KIND_LABELS[place.kind] ?? 'Lieu', place.region].filter(Boolean).join(' · ')}</p>
 
       {(exits.length > 0 || inside.length > 0 || linkedFrom.length > 0) && (
         <>
@@ -398,7 +399,7 @@ function PlaceSheet({ place, byId, onSelect, onClose }: { place: Place; byId: Ma
                   {e.p && core ? e.n : e.n}
                   {e.v && <small> · {e.v}</small>}
                 </span>
-                <span className={w.wildLv}>{e.lv ? `N. ${e.lv}` : ''}</span>
+                <span className={w.wildLv}>{e.lv ? (/^\d/.test(e.lv) ? `N. ${e.lv}` : e.lv) : ''}</span>
                 <span className={w.wildRate}>{rateLabel(e.r) ?? '—'}</span>
               </button>
             ))}

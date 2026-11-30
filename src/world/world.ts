@@ -48,11 +48,15 @@ export type TrainerMember = { p: number | null; n: string; lv?: number; item?: n
 export type Trainer = { id: string; name: string; role: 'gym' | 'elite' | 'champion' | 'rival'; teams: { g: string[]; role?: Trainer['role']; label?: string; title?: string; img?: string; party: TrainerMember[] }[] }
 
 export const ROLE_LABELS: Record<Trainer['role'], string> = {
-  gym: 'Champions d’Arène et Doyens',
+  gym: 'Champions d’Arène',
   elite: 'Conseil 4',
   champion: 'Maîtres de la Ligue',
   rival: 'Rivaux',
 }
+
+/** Titre d'une catégorie dans un jeu : à Alola, le Tour des Îles remplace les Arènes. */
+export const roleLabel = (role: Trainer['role'], game: string) =>
+  role === 'gym' && (game === 'sun-moon' || game === 'ultra-sun-ultra-moon') ? 'Capitaines et Doyens (Tour des Îles)' : ROLE_LABELS[role]
 
 const KEY = 'pokedex.worldGame'
 

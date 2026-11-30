@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { varietyLabel } from '../data/varietyLabel'
 import { useNavigate, useParams } from 'react-router-dom'
 import { abilitiesInGen, type MoveData } from '../data/fiche'
 import { useDataFile, useLearnsets } from '../data/hooks'
@@ -163,7 +164,7 @@ export function MemberPage() {
                     })
                   }
                 >
-                  {v.def ? (v.fn?.fr ?? 'Forme normale') : (v.fn?.fr ?? v.n?.fr ?? v.key)}
+                  {varietyLabel(v, varieties)}
                 </button>
               ))}
           </div>

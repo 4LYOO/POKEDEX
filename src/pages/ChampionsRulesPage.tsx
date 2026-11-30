@@ -45,10 +45,10 @@ const RULES = [
 const MECHANICS = [
   ['Points de stats', '66 points à répartir, 32 au maximum par stat (remplacent les EV).'],
   ['Valeurs individuelles', 'Toujours au maximum (31) : rien à entraîner.'],
-  ['Nature', 'Appelée « alignement de stats » dans le jeu : +10 % sur une stat, −10 % sur une autre.'],
+  ['Nature', 'Appelée « Alignement statistique » dans le jeu : +10 % sur une stat, −10 % sur une autre.'],
   ['PV au niveau 50', 'Base + points de stats + 75.'],
   ['Autres stats au niveau 50', '(Base + points de stats + 20) × nature, arrondi à l’entier inférieur.'],
-  ['PP', 'Plafonnés à 20 pour toutes les attaques.'],
+  ['PP', 'PP de base plafonnés à 20 ; en combat, 4 × (PP de base ÷ 5 + 1) : 5 → 8, 10 → 12, 15 → 16, 20 → 20.'],
 ] as const
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
