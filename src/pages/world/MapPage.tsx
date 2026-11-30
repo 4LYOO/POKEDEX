@@ -40,6 +40,17 @@ export function MapPage() {
   const [view, setView] = useState<number | 'plan'>(0)
   useEffect(() => setView(0), [game])
   const currentMap = view !== 'plan' ? gameMaps?.[view] : undefined
+  const openMap = (key: string) => {
+    const i = gameMaps?.findIndex((m) => m.key === key) ?? -1
+    if (i >= 0) setView(i)
+  }
+  // Lieu demandé (page Objets, liste…) : on affiche la carte qui le montre (Johto ou Kanto, île d'Alola, DLC…)
+  useEffect(() => {
+    if (!gameMaps || !selectedId || view === 'plan' || gameMaps[view]?.zones.some((z) => z.id === selectedId)) return
+    const i = gameMaps.findIndex((m) => m.zones.some((z) => z.id === selectedId))
+    if (i >= 0) setView(i)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedId, gameMaps])
   const select = (id: string | null) => setParams(id ? { lieu: id } : {}, { replace: true })
 
   const places = world?.places ?? []
@@ -116,7 +127,7 @@ export function MapPage() {
             </div>
           )}
           {currentMap ? (
-            <GameMap map={currentMap} byId={byId} selectedId={selectedId} onSelect={select} />
+            <GameMap key={currentMap.file} map={currentMap} byId={byId} selectedId={selectedId} onSelect={select} onOpenMap={openMap} />
           ) : (
             <>
               <div className={w.mapTools}>
@@ -208,7 +219,7 @@ export function MapPage() {
   )
 }
 
-type GameMapData = { file: string; w: number; h: number; region: string; pins?: boolean; zones: Zone[] }
+type GameMapData = { file: string; w: number; h: number; region: string; key?: string; pins?: boolean; zones: Zone[] }
 type GameMaps = { source?: string; maps: GameMapData[] }
 
 /** Nom d'une carte : région, numérotée si plusieurs cartes portent le même nom. */
@@ -224,23 +235,27 @@ function GameMap({
   byId,
   selectedId,
   onSelect,
+  onOpenMap,
 }: {
   map: GameMapData
   byId: Map<string, Place>
   selectedId: string | null
   onSelect: (id: string) => void
+  /** Zone qui mène à une autre carte (île de la vue d'ensemble d'Alola) */
+  onOpenMap: (key: string) => void
 }) {
   const [zoom, setZoom] = useState(1)
   const scroller = useRef<HTMLDivElement>(null)
   const surface = useRef<HTMLDivElement>(null)
-  const zones = useMemo(() => map.zones.filter((z) => byId.has(z.id)), [map, byId])
+  const zones = useMemo(() => map.zones.filter((z) => z.link || byId.has(z.id)), [map, byId])
   const selected = zones.filter((z) => z.id === selectedId)
 
   // Zoom de départ : carte large (Johto et Kanto…) agrandie pour que les lieux restent faciles à toucher
   useLayoutEffect(() => {
     const el = scroller.current
     if (!el) return
-    const fit = (320 * map.w) / (el.clientWidth * map.h)
+    // (vue d'ensemble d'Alola : entière, sans zoom)
+    const fit = map.zones.some((z) => z.link) ? 1 : (320 * map.w) / (el.clientWidth * map.h)
     const z = Math.min(3, Math.max(1, Math.round(fit * 2) / 2))
     setZoom(z)
     requestAnimationFrame(() => el.scrollTo({ left: (el.scrollWidth - el.clientWidth) / 2 }))
@@ -262,7 +277,8 @@ function GameMap({
   const onClick = (e: React.MouseEvent) => {
     const r = surface.current!.getBoundingClientRect()
     const z = hitZone(zones, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, r.width, r.height, map.pins)
-    if (z) onSelect(z.id)
+    if (z?.link) onOpenMap(z.link)
+    else if (z) onSelect(z.id)
   }
 
   const shape = (z: Zone, i: number, sel: boolean) => {
@@ -281,7 +297,7 @@ function GameMap({
   return (
     <>
       <div className={w.mapTools}>
-        <span className={w.legend}>Touchez un lieu de la carte</span>
+        <span className={w.legend}>{zones.some((z) => z.link) ? 'Touchez une île pour ouvrir sa carte' : 'Touchez un lieu de la carte'}</span>
         <span className={w.zoom}>
           <button className="glass" onClick={() => setZoom((z) => Math.max(1, z - 0.5))} aria-label="Dézoomer">
             −
@@ -315,6 +331,14 @@ function GameMap({
             <svg className={w.zoneLayer} viewBox={`0 0 ${map.w} ${map.h}`} preserveAspectRatio="none" aria-hidden>
               {zones.map((z, i) => z.id !== selectedId && shape(z, i, false))}
               {selected.map((z, i) => shape(z, i, true))}
+              {/* Vue d'ensemble : nom de chaque île, qui ouvre sa carte */}
+              {zones
+                .filter((z) => z.link)
+                .map((z) => (
+                  <text key={`t-${z.link}`} className={w.zoneLabel} x={(z.box[0] + z.box[2] / 2) * map.w} y={(z.box[1] + z.box[3] / 2) * map.h} textAnchor="middle" dominantBaseline="middle">
+                    {z.link!.replace(/(^|-)(\w)/g, (_, a, b) => a + b.toUpperCase())}
+                  </text>
+                ))}
             </svg>
           )}
         </div>
@@ -322,7 +346,7 @@ function GameMap({
       {/* Accès au clavier et aux lecteurs d'écran : liste des lieux de la carte */}
       <select className={w.srOnly} aria-label="Lieux de la carte" value={selectedId ?? ''} onChange={(e) => e.target.value && onSelect(e.target.value)}>
         <option value="">Choisir un lieu</option>
-        {[...new Set(zones.map((z) => z.id))].map((id) => (
+        {[...new Set(zones.filter((z) => !z.link).map((z) => z.id))].map((id) => (
           <option key={id} value={id}>
             {byId.get(id)!.name}
           </option>

@@ -1,12 +1,13 @@
 /**
- * Cartes des jeux et zones cliquables. Une seule carte par jeu (Écarlate/Violet : Paldea, Kitakami et Terarium).
+ * Cartes des jeux et zones cliquables, découpées comme dans les jeux : une carte par région ou par DLC (Johto puis
+ * Kanto, Kanto puis îles Sevii, Galar puis Isolarmure et Couronneige…), vue d'ensemble d'Alola puis une carte par île.
  *
  * - Kanto → Kalos : cartes de Pokéarth (Serebii) et leurs zones dessinées à la main (rectangles, polygones, cercles),
- *   instantanées dans data/maps/pokearth/ ; Johto et Kanto assemblés côte à côte pour Or/Argent/Cristal et HGSS.
+ *   instantanées dans data/maps/pokearth/.
  * - Alola et Hisui : contours exacts tirés des captures « Localisation … » de Poképédia (lieu surligné), extraits par
  *   scripts/alola_map.py et scripts/hisui_map.py dans data/maps/registered/ (même format que Pokéarth).
  * - Galar et Paldea : cartes complètes de Pokéarth, lieux repérés par un point (captures de Poképédia recalées par
- *   scripts/register_maps.py).
+ *   scripts/register_maps.py) ; une carte par DLC (Isolarmure, Couronneige ; Kitakami, Terarium).
  *
  * Sorties : data/maps/<jeu>.json (zones en fractions) et les images de carte, copiées par build-data.
  * Usage : node scripts/build-maps.ts (après npm run world) ; avec --captures, télécharge aussi dans .cache/maps les
@@ -78,8 +79,7 @@ async function main() {
     const worldFile = join(ROOT, 'data/world', `${game}.json`)
     if (!existsSync(worldFile)) continue
     const places = (JSON.parse(readFileSync(worldFile, 'utf8')) as { places: { id: string; name: string; en?: string; kind?: string }[] }).places
-    const drawn = await pokearthMap(game, places)
-    finish(game, drawn ? [drawn] : ((await registeredMaps(game, places)) ?? []))
+    finish(game, (await pokearthMap(game, places)) ?? (await registeredMaps(game, places)) ?? [])
   }
   // Images de région qui ne servent plus
   const used = new Set(readdirSync(OUT).filter((f) => f.endsWith('.json')).flatMap((f) => (JSON.parse(readFileSync(join(OUT, f), 'utf8')) as { maps: { file: string }[] }).maps.map((m) => m.file)))
@@ -106,7 +106,7 @@ function finish(game: string, maps: { file: string; w: number; h: number; region
  */
 /** `base` : image source (index des cartes du recalage) ; `crop` : découpe [x0, y0, x1, y1] en fractions, pour
  * séparer des régions dessinées sur une même image sans répétition (Galar, Couronneige ; Isolarmure sans la côte de Galar). */
-const REGISTERED: Record<string, { code: string; bases: string[]; maps: { base: number; region: string; crop?: number[]; keep?: (p: { name: string; kind?: string }) => boolean; also?: { base: number; affine: string }[] }[] }> = {
+const REGISTERED: Record<string, { code: string; bases: string[]; maps: { base: number; region: string; crop?: number[]; keep?: (p: { name: string; kind?: string }) => boolean }[] }> = {
   'scarlet-violet': {
     code: 'EV',
     bases: ['paldea.webp', 'kitakami.webp', 'terarium.webp'],
@@ -114,16 +114,20 @@ const REGISTERED: Record<string, { code: string; bases: string[]; maps: { base: 
       // Paldea : seulement les villes et les zones (demande de l'utilisateur)
       { base: 0, region: 'Paldea', keep: (p) => p.kind === 'ville' || /^Zone /.test(p.name) },
       { base: 1, region: 'Kitakami' },
-      { base: 2, region: 'Institut Myrtille (Terarium)' },
+      { base: 2, region: 'Terarium' },
     ],
   },
   'sword-shield': {
     code: 'EB',
     bases: ['galar.webp', 'isleofarmor.webp'],
-    // Une seule carte : Galar et Couronneige (au sud) sur l'image complète, Isolarmure reportée sur son médaillon
-    // (transformation affine mesurée par SIFT, data/maps/registered/isleofarmor-to-galar.json)
-    maps: [{ base: 0, region: 'Galar', also: [{ base: 1, affine: 'isleofarmor-to-galar.json' }] }],
+    // Comme dans le jeu : Galar, puis les deux DLC (Isolarmure, Couronneige) chacun sur sa carte
+    maps: [
+      { base: 0, region: 'Galar', crop: [0, 0, 0.56, 0.72] },
+      { base: 1, region: 'Isolarmure', crop: [0.2, 0, 0.82, 1] },
+      { base: 0, region: 'Couronneige', crop: [0, 0.72, 0.56, 1] },
+    ],
   },
+
 }
 const REG = join(ROOT, 'data/maps/registered')
 const SAME_SPOT: Record<string, string> = { 'zone-zero': 'cratere-de-paldea' }
@@ -157,19 +161,9 @@ async function registeredMaps(game: string, places: { id: string; name: string; 
           return longer.length === 1 ? { id: longer[0], chain: false } : null
         })()
       const byId = new Map(places.map((p) => [p.id, p]))
-      // Captures d'une autre image reportées sur celle-ci (Isolarmure → médaillon de la carte de Galar)
-      const affine = new Map(
-        (m.also ?? []).map((a) => {
-          const t = JSON.parse(readFileSync(join(REG, a.affine), 'utf8')) as { M: number[][]; src: number[]; dst: number[] }
-          return [a.base, (x: number, y: number) => ({ x: (t.M[0][0] * x * t.src[0] + t.M[0][1] * y * t.src[1] + t.M[0][2]) / t.dst[0], y: (t.M[1][0] * x * t.src[0] + t.M[1][1] * y * t.src[1] + t.M[1][2]) / t.dst[1] })] as const
-        }),
-      )
       const best = new Map<string, { x: number; y: number; inliers: number; id: string }>()
-      for (const z0 of data.zones) {
-        const move = affine.get(z0.base)
-        if (z0.base !== bi && !move) continue
-        const z = move ? { ...z0, ...move(z0.x, z0.y) } : z0
-        if (!inCrop(z)) continue
+      for (const z of data.zones) {
+        if (z.base !== bi || !inCrop(z)) continue
         const r = resolveSlug(z.slug)
         // Boutiques en chaîne (repères dans les villes) : écartées
         if (!r || r.chain) continue
@@ -196,7 +190,7 @@ async function registeredMaps(game: string, places: { id: string; name: string; 
         id: z.id,
         box: [z.x - PIN / 2, z.y - (PIN * ratio) / 2, PIN, PIN * ratio].map((v) => Math.round(v * 10000) / 10000),
       }))
-      if (zones.length) out.push({ file, w: meta.width, h: meta.height, region: m.region, pins: true, zones })
+      if (zones.length) out.push({ file, w: meta.width, h: meta.height, region: m.region, key: slug(m.region), source: 'Pokéarth (Serebii), captures de Poképédia', pins: true, zones })
     }
     return out
   }
@@ -209,32 +203,44 @@ async function registeredMaps(game: string, places: { id: string; name: string; 
  * instantanées dans data/maps/pokearth/<région>.{webp,json}. Une seule carte par jeu : morceaux découpés (`crop`, en
  * pixels) et placés côte à côte (`at`) quand le jeu couvre deux régions (Johto à l'ouest de Kanto).
  */
-type PeArea = { title: string; shape: 'rect' | 'poly' | 'circle'; coords: number[] }
-type Piece = { src: string; crop?: [number, number, number, number]; at?: [number, number] }
+type PeArea = { title: string; shape: 'rect' | 'poly' | 'circle'; coords: number[]; link?: string }
+/** Une carte : image source (data/maps/<src>.{webp,json}), découpe éventuelle [x0, y0, x1, y1] en pixels. */
+type Drawn = { region: string; src: string; crop?: [number, number, number, number] }
 const PE = join(ROOT, 'data/maps')
-const KANTO_MAIN: Piece = { src: 'pokearth/kanto', crop: [0, 0, 200, 150] } // Kanto sans les îles Sevii
-const POKEARTH: Record<string, { region: string; pieces: Piece[]; source?: string }> = {
-  'red-blue': { region: 'Kanto', pieces: [KANTO_MAIN] },
-  yellow: { region: 'Kanto', pieces: [KANTO_MAIN] },
-  'lets-go-pikachu-lets-go-eevee': { region: 'Kanto', pieces: [KANTO_MAIN] },
-  'firered-leafgreen': { region: 'Kanto et îles Sevii', pieces: [{ src: 'pokearth/kanto' }] },
-  'gold-silver': { region: 'Johto et Kanto', pieces: [{ src: 'pokearth/johto' }, { ...KANTO_MAIN, at: [166, 0] }] },
-  crystal: { region: 'Johto et Kanto', pieces: [{ src: 'pokearth/johto' }, { ...KANTO_MAIN, at: [166, 0] }] },
-  'heartgold-soulsilver': { region: 'Johto et Kanto', pieces: [{ src: 'pokearth/johto' }, { ...KANTO_MAIN, at: [166, 0] }] },
-  'ruby-sapphire': { region: 'Hoenn', pieces: [{ src: 'pokearth/hoenn' }] },
-  emerald: { region: 'Hoenn', pieces: [{ src: 'pokearth/hoenn' }] },
-  'omega-ruby-alpha-sapphire': { region: 'Hoenn', pieces: [{ src: 'pokearth/hoenn' }] },
-  'diamond-pearl': { region: 'Sinnoh', pieces: [{ src: 'pokearth/sinnoh' }] },
-  platinum: { region: 'Sinnoh', pieces: [{ src: 'pokearth/sinnoh' }] },
-  'brilliant-diamond-shining-pearl': { region: 'Sinnoh', pieces: [{ src: 'pokearth/sinnoh' }] },
-  'black-white': { region: 'Unys', pieces: [{ src: 'pokearth/unova' }] },
-  'black-2-white-2': { region: 'Unys', pieces: [{ src: 'pokearth/unova' }] },
-  'x-y': { region: 'Kalos', pieces: [{ src: 'pokearth/kalos' }] },
-  // Alola : les quatre îles assemblées, contours tirés des captures de Poképédia (scripts/alola_map.py)
-  'sun-moon': { region: 'Alola', pieces: [{ src: 'registered/alola' }], source: 'Poképédia (www.pokepedia.fr)' },
-  'ultra-sun-ultra-moon': { region: 'Alola', pieces: [{ src: 'registered/alola' }], source: 'Poképédia (www.pokepedia.fr)' },
+// Comme dans les jeux : une carte par région ou par DLC, dans l'ordre du jeu
+const KANTO: Drawn = { region: 'Kanto', src: 'pokearth/kanto', crop: [0, 0, 200, 150] }
+const SEVII: Drawn = { region: 'Îles Sevii', src: 'pokearth/kanto', crop: [0, 150, 200, 618] }
+const JOHTO: Drawn = { region: 'Johto', src: 'pokearth/johto' }
+const HOENN: Drawn = { region: 'Hoenn', src: 'pokearth/hoenn' }
+const SINNOH: Drawn = { region: 'Sinnoh', src: 'pokearth/sinnoh' }
+const UNOVA: Drawn = { region: 'Unys', src: 'pokearth/unova' }
+// Alola : vue d'ensemble (îles cliquables) puis une carte par île (scripts/alola_map.py)
+const ALOLA: Drawn[] = [
+  { region: 'Alola', src: 'registered/alola' },
+  ...['Mele-Mele', 'Akala', 'Ula-Ula', 'Poni'].map((r) => ({ region: r, src: `registered/alola-${slug(r)}` })),
+]
+const POKEPEDIA = 'Poképédia (www.pokepedia.fr)'
+const POKEARTH: Record<string, { maps: Drawn[]; source?: string }> = {
+  'red-blue': { maps: [KANTO] },
+  yellow: { maps: [KANTO] },
+  'lets-go-pikachu-lets-go-eevee': { maps: [KANTO] },
+  'firered-leafgreen': { maps: [KANTO, SEVII] },
+  'gold-silver': { maps: [JOHTO, KANTO] },
+  crystal: { maps: [JOHTO, KANTO] },
+  'heartgold-soulsilver': { maps: [JOHTO, KANTO] },
+  'ruby-sapphire': { maps: [HOENN] },
+  emerald: { maps: [HOENN] },
+  'omega-ruby-alpha-sapphire': { maps: [HOENN] },
+  'diamond-pearl': { maps: [SINNOH] },
+  platinum: { maps: [SINNOH] },
+  'brilliant-diamond-shining-pearl': { maps: [SINNOH] },
+  'black-white': { maps: [UNOVA] },
+  'black-2-white-2': { maps: [UNOVA] },
+  'x-y': { maps: [{ region: 'Kalos', src: 'pokearth/kalos' }] },
+  'sun-moon': { maps: ALOLA, source: POKEPEDIA },
+  'ultra-sun-ultra-moon': { maps: ALOLA, source: POKEPEDIA },
   // Hisui : contours des zones tirés des captures de Poképédia (scripts/hisui_map.py)
-  'legends-arceus': { region: 'Hisui', pieces: [{ src: 'registered/hisui' }], source: 'Poképédia (www.pokepedia.fr)' },
+  'legends-arceus': { maps: [{ region: 'Hisui', src: 'registered/hisui' }], source: POKEPEDIA },
 }
 /** Titres de Pokéarth (anglais, parfois mal orthographiés) → nom de lieu de Poképédia ou de PokéAPI. */
 const PE_ALIAS: Record<string, string> = {
@@ -251,8 +257,13 @@ const PE_ALIAS: Record<string, string> = {
  * resté sans zone au sud-est de la Zone de Combat. */
 const PE_FIX: Record<string, Record<string, number[]>> = { 'pokearth/sinnoh': { 'Resort Area': [177, 60, 183, 66] } }
 /** Second essai quand le lieu a changé de nom (Tour Pokémon devenue Tour Radio de Kanto dans HGSS). */
-const PE_FALLBACK: Record<string, string> = { 'Pokémon Tower': 'Lavender Radio Tower' }
-export type Zone = { id: string; box: number[]; poly?: number[]; round?: true }
+const PE_FALLBACK: Record<string, string> = {
+  'Pokémon Tower': 'Lavender Radio Tower',
+  // Alola : même lieu sous deux noms selon la version (Soleil/Lune) ; le premier présent dans le jeu
+  'Lac du Halo': 'Lac du Halo Solaire',
+  Autel: 'Autel du Soleil et de la Lune',
+}
+export type Zone = { id: string; box: number[]; poly?: number[]; round?: true; link?: string }
 const r4 = (v: number) => Math.round(v * 10000) / 10000
 
 /** Rattache un titre de Pokéarth à un lieu du jeu : nom anglais (infobox), nom français, « Route N » → « Chenal N ». */
@@ -280,20 +291,18 @@ async function pokearthMap(game: string, places: { id: string; name: string; en?
   const conf = POKEARTH[game]
   if (!conf) return null
   const resolve = peResolver(places)
-  const parts = conf.pieces.map((p) => {
-    const data = JSON.parse(readFileSync(join(PE, `${p.src}.json`), 'utf8')) as { width: number; height: number; areas: PeArea[] }
-    const [x0, y0, x1, y1] = p.crop ?? [0, 0, data.width, data.height]
-    const [dx, dy] = p.at ?? [0, 0]
-    return { p, data, x0, y0, x1, y1, dx, dy }
-  })
-  const W = Math.max(...parts.map((q) => q.dx + q.x1 - q.x0))
-  const H = Math.max(...parts.map((q) => q.dy + q.y1 - q.y0))
-  const zones: Zone[] = []
+  const out = []
   const unknown: string[] = []
-  for (const q of parts)
-    for (const a of q.data.areas) {
-      const c = PE_FIX[q.p.src]?.[a.title] ?? a.coords
-      // Points de la forme dans l'image assemblée
+  for (const m of conf.maps) {
+    const data = JSON.parse(readFileSync(join(PE, `${m.src}.json`), 'utf8')) as { width: number; height: number; areas: PeArea[] }
+    const [x0, y0, x1, y1] = m.crop ?? [0, 0, data.width, data.height]
+    const W = x1 - x0
+    const H = y1 - y0
+    const tx = (x: number) => (Math.min(Math.max(x, x0), x1) - x0) / W
+    const ty = (y: number) => (Math.min(Math.max(y, y0), y1) - y0) / H
+    const zones: Zone[] = []
+    for (const a of data.areas) {
+      const c = PE_FIX[m.src]?.[a.title] ?? a.coords
       const pts: [number, number][] =
         a.shape === 'rect'
           ? [
@@ -310,43 +319,35 @@ async function pokearthMap(game: string, places: { id: string; name: string; en?
       const ys = pts.map(([, y]) => y)
       const cx = (Math.min(...xs) + Math.max(...xs)) / 2
       const cy = (Math.min(...ys) + Math.max(...ys)) / 2
-      if (cx < q.x0 || cx >= q.x1 || cy < q.y0 || cy >= q.y1) continue // hors de la découpe
-      const id = resolve(a.title)
+      if (cx < x0 || cx >= x1 || cy < y0 || cy >= y1) continue // hors de la découpe
+      // Lien vers une autre carte (île de la vue d'ensemble d'Alola) ou lieu du jeu
+      const id = a.link ? `carte:${a.link}` : resolve(a.title)
       if (!id) {
         unknown.push(a.title)
         continue
       }
-      const tx = (x: number) => (Math.min(Math.max(x, q.x0), q.x1) - q.x0 + q.dx) / W
-      const ty = (y: number) => (Math.min(Math.max(y, q.y0), q.y1) - q.y0 + q.dy) / H
       const bx = tx(Math.min(...xs))
       const by = ty(Math.min(...ys))
       const zone: Zone = { id, box: [bx, by, tx(Math.max(...xs)) - bx, ty(Math.max(...ys)) - by].map(r4) }
       if (a.shape === 'poly') zone.poly = pts.flatMap(([x, y]) => [r4(tx(x)), r4(ty(y))])
       if (a.shape === 'circle') zone.round = true
+      if (a.link) zone.link = a.link
       zones.push(zone)
     }
-  // Image assemblée (fond : couleur de la mer, prise dans le coin du premier morceau)
-  const first = await sharp(join(PE, `${parts[0].p.src}.webp`)).removeAlpha().raw().toBuffer({ resolveWithObject: true })
-  const [r, g, b] = first.data.subarray((first.info.height - 1) * first.info.width * 3, (first.info.height - 1) * first.info.width * 3 + 3)
-  const layers = await Promise.all(
-    parts.map(async (q) => ({
-      input: await sharp(join(PE, `${q.p.src}.webp`))
-        .extract({ left: q.x0, top: q.y0, width: q.x1 - q.x0, height: q.y1 - q.y0 })
-        .png()
-        .toBuffer(),
-      left: q.dx,
-      top: q.dy,
-    })),
-  )
-  // Image commune aux jeux d'une même région (« region-<morceaux>.webp »)
-  const file = `region-${slug(conf.pieces.map((q) => q.src.split('/').pop() + (q.crop ? '-main' : '')).join('-'))}.webp`
-  await sharp({ create: { width: W, height: H, channels: 3, background: { r, g, b } } })
-    .composite(layers)
-      .webp(parts.some((q) => q.p.src === 'registered/hisui') ? { quality: 88 } : { lossless: true })
+    if (!zones.length) continue
+    // Image commune aux jeux d'une même région
+    const file = `region-${slug(m.src.split('/').pop()! + (m.crop ? `-${m.region}` : ''))}.webp`
+    await sharp(join(PE, `${m.src}.webp`))
+      .extract({ left: x0, top: y0, width: W, height: H })
+      .webp(m.src === 'registered/hisui' ? { quality: 88 } : { lossless: true })
       .toFile(join(OUT, file))
+    out.push({ file, w: W, h: H, region: m.region, key: slug(m.region), source: conf.source ?? 'Pokéarth (Serebii)', zones })
+  }
+  // Vue d'ensemble : seulement les îles qui ont une carte dans ce jeu
+  for (const m of out) m.zones = m.zones.filter((z) => !z.link || out.some((o) => o.key === z.link))
   const missing = [...new Set(unknown)]
-  console.log(`  ${game} : ${zones.length} zones dessinées${missing.length ? ` ; non rattachées : ${missing.join(', ')}` : ''}`)
-  return { file, w: W, h: H, region: conf.region, source: conf.source ?? 'Pokéarth (Serebii)', zones }
+  console.log(`  ${game} : ${out.reduce((n, m) => n + m.zones.length, 0)} zones dessinées${missing.length ? ` ; non rattachées : ${missing.join(', ')}` : ''}`)
+  return out
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) await main()

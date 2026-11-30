@@ -1,5 +1,5 @@
 /** Zone d'une carte de jeu, en fractions de l'image : boîte [x, y, l, h], polygone (x, y…) ou ellipse inscrite. */
-export type Zone = { id: string; box: number[]; poly?: number[]; round?: true }
+export type Zone = { id: string; box: number[]; poly?: number[]; round?: true; link?: string }
 
 /** Le point (fractions de la carte) est-il dans la forme de la zone ? */
 export function zoneContains(z: Zone, x: number, y: number) {

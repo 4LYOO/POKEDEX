@@ -394,6 +394,18 @@
   }
 }
 
+/* Nom d'île sur la vue d'ensemble d'Alola */
+.zoneLabel {
+  font-family: var(--font-sans, system-ui);
+  font-size: 13px;
+  font-weight: 700;
+  fill: #fff;
+  paint-order: stroke;
+  stroke: rgba(0, 0, 0, 0.75);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
 /* Cartes complètes (Galar, Paldea…) : lieux repérés par un point centré sur leur position */
 .pin {
   position: absolute;

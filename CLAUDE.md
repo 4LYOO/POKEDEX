@@ -20,7 +20,8 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - [x] Détails 5 — vraies cartes des jeux avec zones cliquables (0.14.0)
 - [x] Détails 6 — sprites des dresseurs, cartes Gén. 1 et Soleil/Lune, vérification globale (0.15.0)
 - [x] Détails 7 — cartes de Galar, Paldea et Unys (Noir 2/Blanc 2) (0.16.0)
-- [x] Détails 8 — cartes précises : zones dessinées, une carte par jeu, tout lieu de la carte touchable (0.17.0)
+- [x] Détails 8 — cartes précises : zones dessinées, tout lieu de la carte touchable (0.17.0)
+- [x] Détails 9 — cartes découpées comme dans les jeux (régions, DLC), vue d'ensemble d'Alola (0.18.0)
 
 ## Règles du projet
 - Interface 100 % en français ; nom anglais en secondaire (classe `.en`). **Aucun émoji** dans l'UI.
@@ -188,22 +189,24 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
   niveaux et taux), équipes des catégories Champion d'Arène / Membre du Conseil 4 (Maîtres d'après la profession) /
   Rival. Instantanés versionnés `data/world/<jeu>.json` et `trainers.json`, copiés dans `public/data/world/`.
 - Cartes des jeux : `scripts/build-maps.ts` (`npm run maps`, après `npm run world` ; `-- --captures` télécharge les
-  captures « Localisation … » de Poképédia dans `.cache/maps` pour les outils Python). **Une seule carte par jeu**
-  (Écarlate/Violet : Paldea, Kitakami, Terarium). Sorties `data/maps/<jeu>.json` (zones en fractions : `box`, `poly`
-  facultatif, `round` pour un cercle) et images partagées `region-*.webp` / `<jeu>-*.webp`, copiées dans
+  captures « Localisation … » de Poképédia dans `.cache/maps` pour les outils Python). **Cartes découpées comme dans
+  les jeux** : une par région ou DLC (Johto puis Kanto, Kanto puis îles Sevii, Galar puis Isolarmure et Couronneige,
+  Paldea puis Kitakami et Terarium), vue d'ensemble d'Alola (îles cliquables, zones `link` → carte de l'île) puis une
+  carte par île. Un lieu demandé (`?lieu=`) ouvre la carte qui le montre. Sorties `data/maps/<jeu>.json` (cartes avec `key` ; zones en fractions :
+  `box`, `poly` facultatif, `round` pour un cercle, `link`) et images partagées `region-*.webp` / `<jeu>-*.webp`, copiées dans
   `public/data/maps/` et `public/img/maps/` (précache).
   - Kanto → Kalos (`POKEARTH`) : cartes de Serebii Pokéarth et leurs zones `<area>` dessinées à la main, instantanées
-    dans `data/maps/pokearth/<région>.{webp,json}`. Kanto sans Sevii pour RBJ/LGPE (`crop`), Johto + Kanto côte à côte
-    (`at`) pour OAC/HGSS. Titres anglais → lieux par `peResolver` (nom anglais de l'infobox `en`, nom français,
+    dans `data/maps/pokearth/<région>.{webp,json}`. Découpes en pixels (`crop`) : Kanto (haut de l'image) et îles Sevii (bas). Titres anglais → lieux par `peResolver` (nom anglais de l'infobox `en`, nom français,
     « Route N » → « Chenal N », `PE_ALIAS`, `PE_FALLBACK`) ; erreurs de Pokéarth corrigées dans `PE_FIX`.
   - Alola : `scripts/alola_map.py` — captures USUL = APNG à 2 images (le contour jaune clignote : lire toutes les
-    images, Pillow), médiane par île, contour du lieu → polygone ; 4 écrans d'île assemblés en 2 × 2. Hisui :
+    images, Pillow), médiane par île, contour du lieu → polygone ; écran du bas = carte de l'île ; écran du haut = vue d'ensemble
+    (contour jaune de l'île surlignée, pixels jaunes seulement : les nuages bougent). Hisui :
     `scripts/hisui_map.py` (trait vert des captures LPA, Rusti-Cité relevée à la main). Résultats versionnés dans
-    `data/maps/registered/{alola,hisui}.{webp,json}` (format Pokéarth).
+    `data/maps/registered/{alola,alola-<île>,hisui}.{webp,json}` (format Pokéarth).
   - Galar, Paldea (`REGISTERED` / `registeredMaps`) : cartes complètes de Pokéarth, captures recalées par
     `scripts/register_maps.py` (OpenCV SIFT + RANSAC → `data/maps/registered/<code>.json` ; centre de la capture ou pointe
-    du curseur `cursor-EB.png`). Repères ronds (`pins`). Galar : image complète (Couronneige au sud), Isolarmure reportée
-    sur son médaillon (`isleofarmor-to-galar.json`, affine). Paldea : villes et zones seulement (`keep`) ; Frigao et
+    du curseur `cursor-EB.png`). Repères ronds (`pins`). Galar et Couronneige : découpes de `galar.webp` ; Isolarmure :
+    `isleofarmor.webp`. Paldea : villes et zones seulement (`keep`) ; Frigao et
     Sevaro ajoutées à la main dans `EV.json` (`manual`, à conserver si l'on relance le recalage) ; Zone Zéro au cratère
     (`SAME_SPOT`). Boutiques en chaîne écartées ; « Winscor Nord » = Winscor.
   - Appli : `src/world/mapHit.ts` (testé) — toucher = plus petite forme contenant le point, sinon zone la plus proche
