@@ -39,7 +39,7 @@ export default defineConfig({
       workbox: {
         // Installé d'office : l'appli, les données principales et les miniatures de liste
         // Toutes les données (attaques par jeu, descriptions, lieux : ≈ 1,7 Mo compressés) pour un hors ligne complet
-        globPatterns: ['*.{html,svg,png,ico,webmanifest}', 'assets/**/*.{js,css,woff2}', 'data/**/*.json', 'img/thumb/*.webp'],
+        globPatterns: ['*.{html,svg,png,ico,webmanifest}', 'assets/**/*.{js,css,woff2}', 'data/**/*.json', 'img/thumb/*.webp', 'img/maps/*.webp'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: 'index.html',
         clientsClaim: true,

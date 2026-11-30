@@ -238,7 +238,11 @@ export function parseInfobox(text: string) {
     exits[key].push(...links(v))
   }
   const kind = (m[1] ?? 'Lieu').toLowerCase()
-  return { kind, region: cleanWikitext(p['région'] ?? ''), exits, inside: links(p['enclave'] ?? '') }
+  // Images de localisation citées par l'infobox (« Carte Route 201.gif », « Localisation … ROSA.gif »)
+  const images = Object.entries(p)
+    .filter(([k, v]) => /^localisation/i.test(k) && /\.(png|gif)$/i.test(v))
+    .map(([, v]) => v.replace(/^(Fichier|File):/i, '').trim())
+  return { kind, region: cleanWikitext(p['région'] ?? ''), exits, inside: links(p['enclave'] ?? ''), images }
 }
 
 export type RawTeam = { games: string[]; label: string; title: string; party: { name: string; level: number | null; item: string | null; ability: string | null; moves: string[]; gender: string | null }[] }
@@ -472,6 +476,7 @@ async function main() {
           region: info?.region || undefined,
           exits: info?.exits,
           inside: info?.inside,
+          img: info?.images.length ? info.images : undefined,
           items: itemsHere,
           wild: [...byMethod].map(([method, list]) => ({ m: method, list })),
         }

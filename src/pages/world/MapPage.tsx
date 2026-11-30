@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useData } from '../../data/store'
+import { useDataFile } from '../../data/hooks'
+import px from '../../components/pokedex/pokedex.module.css'
 import { rateLabel, useWorld, useWorldGame, type Place } from '../../world/world'
 import { BackTo } from '../../champions/ui'
 import { BallLoader } from '../../components/BallLoader'
@@ -32,6 +34,10 @@ export function MapPage() {
   const [zoom, setZoom] = useState(0.8)
   const scroller = useRef<HTMLDivElement>(null)
   const selectedId = params.get('lieu')
+  const gameMaps = useDataFile<GameMaps>(`maps/${game}.json`)?.maps
+  const [view, setView] = useState<number | 'plan'>(0)
+  useEffect(() => setView(0), [game])
+  const currentMap = view !== 'plan' ? gameMaps?.[view] : undefined
   const select = (id: string | null) => setParams(id ? { lieu: id } : {}, { replace: true })
 
   const places = world?.places ?? []
@@ -40,6 +46,8 @@ export function MapPage() {
   const offMap = places.filter((p) => !p.xy).sort((a, b) => a.name.localeCompare(b.name, 'fr'))
   const cols = Math.max(1, ...onMap.map((p) => p.xy![0] + 1))
   const rows = Math.max(1, ...onMap.map((p) => p.xy![1] + 1))
+  const zoneIds = new Set(currentMap?.zones.map((z) => z.id))
+  const listed = (currentMap ? places.filter((p) => !zoneIds.has(p.id)) : offMap).sort((a, b) => a.name.localeCompare(b.name, 'fr'))
   const center = (p: Place) => [(p.xy![0] + 0.5) * CELL_X, (p.xy![1] + 0.5) * CELL_Y] as const
 
   // À l'ouverture d'un jeu : vue centrée sur le plan
@@ -92,64 +100,90 @@ export function MapPage() {
         <p className={w.muted}>Données indisponibles pour ce jeu.</p>
       ) : (
         <>
-          <div className={w.mapTools}>
-            <span className={w.legend}>
-              <i data-kind="city" /> Ville <i data-kind="route" /> Route <i data-kind="place" /> Lieu
-            </span>
-            <span className={w.zoom}>
-              <button className="glass" onClick={() => setZoom((z) => Math.max(0.4, z - 0.2))} aria-label="Dézoomer">
-                −
+          {gameMaps && gameMaps.length > 0 && (
+            <div className={px.segment} role="radiogroup" aria-label="Affichage" data-noswipe>
+              {gameMaps.map((m, i) => (
+                <button key={m.file} role="radio" aria-checked={view === i} onClick={() => setView(i)}>
+                  {mapLabel(gameMaps, i)}
+                </button>
+              ))}
+              <button role="radio" aria-checked={view === 'plan'} onClick={() => setView('plan')}>
+                Plan
               </button>
-              <button className="glass" onClick={() => setZoom((z) => Math.min(1.6, z + 0.2))} aria-label="Zoomer">
-                +
-              </button>
-            </span>
-          </div>
-          {onMap.length === 0 ? (
-            <p className={w.muted}>Les lieux de ce jeu ne sont pas reliés entre eux dans la source : utilisez la liste ci-dessous.</p>
-          ) : (
-            <div ref={scroller} className={`display ${w.map}`} data-noswipe>
-              <svg width={cols * CELL_X * zoom} height={rows * CELL_Y * zoom} viewBox={`0 0 ${cols * CELL_X} ${rows * CELL_Y}`} role="img" aria-label="Carte des lieux">
-                {edges.map(([a, b]) => {
-                  const [x1, y1] = center(a)
-                  const [x2, y2] = center(b)
-                  return <line key={`${a.id}-${b.id}`} x1={x1} y1={y1} x2={x2} y2={y2} className={w.edge} />
-                })}
-                {onMap.map((p) => {
-                  const [x, y] = center(p)
-                  const k = kindOf(p)
-                  const wdt = k === 'city' ? 84 : 78
-                  const hgt = k === 'city' ? 40 : 30
-                  return (
-                    <g
-                      key={p.id}
-                      className={w.node}
-                      data-kind={k}
-                      data-selected={p.id === selectedId || undefined}
-                      transform={`translate(${x - wdt / 2},${y - hgt / 2})`}
-                      onClick={() => select(p.id)}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={p.name}
-                      onKeyDown={(e) => e.key === 'Enter' && select(p.id)}
-                    >
-                      <rect width={wdt} height={hgt} rx={k === 'route' ? 15 : k === 'city' ? 6 : 12} />
-                      <text x={wdt / 2} y={hgt / 2 + 3.5} textAnchor="middle">
-                        {p.name.length > 15 ? `${p.name.slice(0, 14)}…` : p.name}
-                      </text>
-                      {p.wild.length > 0 && <circle cx={wdt - 6} cy={6} r={3} className={w.dot} />}
-                    </g>
-                  )
-                })}
-              </svg>
             </div>
           )}
-
-          {offMap.length > 0 && (
+          {currentMap ? (
+            <GameMap map={currentMap} byId={byId} selectedId={selectedId} onSelect={select} />
+          ) : (
             <>
-              <h2 className={styles.sectionTitle}>Autres lieux ({offMap.length})</h2>
+              <div className={w.mapTools}>
+                <span className={w.legend}>
+                  <i data-kind="city" /> Ville <i data-kind="route" /> Route <i data-kind="place" /> Lieu
+                </span>
+                <span className={w.zoom}>
+                  <button className="glass" onClick={() => setZoom((z) => Math.max(0.4, z - 0.2))} aria-label="Dézoomer">
+                    −
+                  </button>
+                  <button className="glass" onClick={() => setZoom((z) => Math.min(1.6, z + 0.2))} aria-label="Zoomer">
+                    +
+                  </button>
+                </span>
+              </div>
+              {onMap.length === 0 ? (
+                <p className={w.muted}>Les lieux de ce jeu ne sont pas reliés entre eux dans la source : utilisez la liste ci-dessous.</p>
+              ) : (
+                <div ref={scroller} className={`display ${w.map}`} data-noswipe>
+                  <svg
+                    width={cols * CELL_X * zoom}
+                    height={rows * CELL_Y * zoom}
+                    viewBox={`0 0 ${cols * CELL_X} ${rows * CELL_Y}`}
+                    role="img"
+                    aria-label="Carte des lieux"
+                  >
+                    {edges.map(([a, b]) => {
+                      const [x1, y1] = center(a)
+                      const [x2, y2] = center(b)
+                      return <line key={`${a.id}-${b.id}`} x1={x1} y1={y1} x2={x2} y2={y2} className={w.edge} />
+                    })}
+                    {onMap.map((p) => {
+                      const [x, y] = center(p)
+                      const k = kindOf(p)
+                      const wdt = k === 'city' ? 84 : 78
+                      const hgt = k === 'city' ? 40 : 30
+                      return (
+                        <g
+                          key={p.id}
+                          className={w.node}
+                          data-kind={k}
+                          data-selected={p.id === selectedId || undefined}
+                          transform={`translate(${x - wdt / 2},${y - hgt / 2})`}
+                          onClick={() => select(p.id)}
+                          role="button"
+                          tabIndex={0}
+                          aria-label={p.name}
+                          onKeyDown={(e) => e.key === 'Enter' && select(p.id)}
+                        >
+                          <rect width={wdt} height={hgt} rx={k === 'route' ? 15 : k === 'city' ? 6 : 12} />
+                          <text x={wdt / 2} y={hgt / 2 + 3.5} textAnchor="middle">
+                            {p.name.length > 15 ? `${p.name.slice(0, 14)}…` : p.name}
+                          </text>
+                          {p.wild.length > 0 && <circle cx={wdt - 6} cy={6} r={3} className={w.dot} />}
+                        </g>
+                      )
+                    })}
+                  </svg>
+                </div>
+              )}
+            </>
+          )}
+
+          {listed.length > 0 && (
+            <>
+              <h2 className={styles.sectionTitle}>
+                {currentMap ? 'Lieux absents de cette carte' : 'Autres lieux'} ({listed.length})
+              </h2>
               <div className={w.chips}>
-                {offMap.map((p) => (
+                {listed.map((p) => (
                   <button key={p.id} className={w.chip} onClick={() => select(p.id)}>
                     {p.name}
                   </button>
@@ -157,12 +191,73 @@ export function MapPage() {
               </div>
             </>
           )}
-          <p className={w.muted}>Plan schématique construit à partir des liaisons entre lieux : les distances ne sont pas celles du jeu.</p>
+          <p className={w.muted}>
+            {currentMap
+              ? 'Carte du jeu : zones repérées automatiquement à partir des cartes de localisation de Poképédia.'
+              : 'Plan schématique construit à partir des liaisons entre lieux : les distances ne sont pas celles du jeu.'}
+          </p>
           <WorldSource />
         </>
       )}
 
       {selected && <PlaceSheet key={selected.id} place={selected} byId={byId} onSelect={select} onClose={() => select(null)} />}
+    </>
+  )
+}
+
+type GameMapData = { file: string; w: number; h: number; region: string; zones: { id: string; box: number[] }[] }
+type GameMaps = { maps: GameMapData[] }
+
+/** Nom d'une carte : région, numérotée si plusieurs cartes portent le même nom (îles d'Alola…). */
+function mapLabel(maps: GameMapData[], i: number) {
+  const name = maps[i].region || 'Carte'
+  const same = maps.filter((m) => (m.region || 'Carte') === name)
+  return same.length > 1 ? `${name} ${same.indexOf(maps[i]) + 1}` : name
+}
+
+/** Carte du jeu (image d'origine en pixels nets) avec zones touchables par-dessus. */
+function GameMap({
+  map,
+  byId,
+  selectedId,
+  onSelect,
+}: {
+  map: GameMapData
+  byId: Map<string, Place>
+  selectedId: string | null
+  onSelect: (id: string) => void
+}) {
+  const [zoom, setZoom] = useState(1)
+  return (
+    <>
+      <div className={w.mapTools}>
+        <span className={w.legend}>Touchez un lieu de la carte</span>
+        <span className={w.zoom}>
+          <button className="glass" onClick={() => setZoom((z) => Math.max(1, z - 0.5))} aria-label="Dézoomer">
+            −
+          </button>
+          <button className="glass" onClick={() => setZoom((z) => Math.min(4, z + 0.5))} aria-label="Zoomer">
+            +
+          </button>
+        </span>
+      </div>
+      <div className={`display ${w.gameMapScroll}`} data-noswipe>
+        <div className={w.gameMap} style={{ width: `${zoom * 100}%`, aspectRatio: `${map.w} / ${map.h}` }}>
+          <img src={`${import.meta.env.BASE_URL}img/maps/${map.file}`} alt={`Carte : ${map.region}`} draggable={false} />
+          {map.zones
+            .filter((z) => byId.has(z.id))
+            .map((z) => (
+              <button
+                key={z.id}
+                className={w.zone}
+                data-selected={z.id === selectedId || undefined}
+                style={{ left: `${z.box[0] * 100}%`, top: `${z.box[1] * 100}%`, width: `${z.box[2] * 100}%`, height: `${z.box[3] * 100}%` }}
+                onClick={() => onSelect(z.id)}
+                aria-label={byId.get(z.id)!.name}
+              />
+            ))}
+        </div>
+      </div>
     </>
   )
 }
@@ -175,9 +270,7 @@ function PlaceSheet({ place, byId, onSelect, onClose }: { place: Place; byId: Ma
   const linkedFrom = [...byId.values()].filter((p) => p.inside?.includes(place.id))
   return (
     <Sheet title={place.name} onClose={onClose}>
-      <p className={w.muted}>
-        {[place.kind === 'ville' ? 'Ville' : place.kind === 'route' ? 'Route' : 'Lieu', place.region].filter(Boolean).join(' · ')}
-      </p>
+      <p className={w.muted}>{[place.kind === 'ville' ? 'Ville' : place.kind === 'route' ? 'Route' : 'Lieu', place.region].filter(Boolean).join(' · ')}</p>
 
       {(exits.length > 0 || inside.length > 0 || linkedFrom.length > 0) && (
         <>

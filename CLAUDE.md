@@ -17,6 +17,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - [x] Détails 2 — Champions compétitif : team builder guidé, tier lists, méta et tournois, mes stats (0.11.0)
 - [x] Détails 3 — module 04.6 Pokémon autorisés, descriptions FR (Poképédia), talents des Méga récentes (0.12.0)
 - [x] Détails 4 — Plus : objets des jeux, dresseurs importants, carte interactive (0.13.0)
+- [x] Détails 5 — vraies cartes des jeux avec zones cliquables (0.14.0)
 
 ## Règles du projet
 - Interface 100 % en français ; nom anglais en secondaire (classe `.en`). **Aucun émoji** dans l'UI.
@@ -183,8 +184,14 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
   objets (le titre de section `{{jeu|…}}` prime sur `jeu=` du modèle), Pokémon sauvages (`#invoke:Tableau Pokémon`,
   niveaux et taux), équipes des catégories Champion d'Arène / Membre du Conseil 4 (Maîtres d'après la profession) /
   Rival. Instantanés versionnés `data/world/<jeu>.json` et `trainers.json`, copiés dans `public/data/world/`.
-- Carte : plan schématique en grille calculé au build (`layout`, liaisons rendues réciproques) ; pas de carte
-  officielle ni de coordonnées réelles. Lieux sans liaison listés sous la carte.
+- Cartes des jeux : `scripts/build-maps.ts` (`npm run maps`, après `npm run world`). Images « Localisation … » de
+  Poképédia (inventaire `allimages` + images citées par l'infobox, ex. « Carte Route 201.gif ») ; par jeu et par
+  taille, regroupement par ressemblance (`clusters`, ex. Johto/Kanto de même taille), médiane pixel par pixel = carte
+  sans surlignage, différence = zone du lieu (plus grande tache, hors pixels « bruyants » de l'interface). Cartes
+  écartées si mal alignées (captures > 400 px) ou trop peu de zones. Instantanés `data/maps/<jeu>.json` (zones en
+  fractions) et `<jeu>-*.webp`, copiés dans `public/data/maps/` et `public/img/maps/` (précache).
+  Sans carte exploitable (Rouge/Bleu, Jaune, Soleil/Lune, Épée/Bouclier hors Isolarmure, Écarlate/Violet, Z-A) :
+  plan schématique en grille (`layout`, liaisons réciproques), toujours accessible via « Plan ».
 - Pages : `src/pages/world/` (`/monde/objets`, `/monde/dresseurs`, `/monde/carte?lieu=…`), logique `src/world/world.ts`
   (`useWorldGame` : jeu sélectionné s'il est couvert). Codes 05.7 à 05.9 ; l'onglet Plus reste actif.
 
@@ -193,6 +200,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - `npm run meta` — instantané de la méta Champions (Smogon, Limitless)
 - `npm run pokepedia` — instantané des descriptions françaises (Poképédia)
 - `npm run world` — instantané des lieux, objets, Pokémon sauvages et dresseurs (Poképédia)
+- `npm run maps` — cartes des jeux et zones cliquables (Poképédia)
 - `npm run dev` — serveur de dev
 - `npm test` — tests (Vitest)
 - `npm run build` — vérification TypeScript + build de production

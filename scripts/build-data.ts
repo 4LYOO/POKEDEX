@@ -862,6 +862,16 @@ function main() {
   write('report.json', report)
   // Méta compétitive figée (scripts/build-meta.ts) : copiée telle quelle
   // et monde des jeux (scripts/build-world.ts : lieux, objets, Pokémon sauvages, dresseurs)
+  // Cartes des jeux (scripts/build-maps.ts) : zones en JSON, images dans public/img/maps
+  const mapsDir = join(ROOT, 'data/maps')
+  if (existsSync(mapsDir)) {
+    const imgDir = join(ROOT, 'public/img/maps')
+    mkdirSync(imgDir, { recursive: true })
+    for (const f of readdirSync(mapsDir)) {
+      if (f.endsWith('.json')) write(`maps/${f}`, JSON.parse(readFileSync(join(mapsDir, f), 'utf8')))
+      else if (f.endsWith('.webp')) writeFileSync(join(imgDir, f), readFileSync(join(mapsDir, f)))
+    }
+  }
   for (const dir of ['meta', 'world']) {
     const src = join(ROOT, 'data', dir)
     if (existsSync(src))
