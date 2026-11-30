@@ -177,7 +177,7 @@ function RulesNote({ rules, gameKey }: { rules: GameRules; gameKey: string }) {
   if (gameKey === 'all') return <p className={tm.rules}>Aucune restriction : tous les Pokémon, attaques du jeu le plus récent.</p>
   const missing = [!rules.abilities && 'talents', !rules.items && 'objets tenus', !rules.natures && 'natures'].filter(Boolean)
   const extra = [rules.tera && 'Téracristal', rules.mega && 'Méga-Évolution', rules.gmax && 'Gigamax'].filter(Boolean)
-  const training = { ev: 'EV et IV', statexp: 'DV et stat exp', av: 'AV', effort: "niveaux d'effort" }[rules.training]
+  const training = { ev: 'EV et IV', statexp: 'DV et stat exp', av: 'AV', effort: "niveaux d'effort", sp: 'points de stats (66, 32 par stat), niveau 50' }[rules.training]
   return (
     <p className={tm.rules}>
       {missing.length > 0 && `Pas de ${missing.join(', ')} dans ce jeu. `}

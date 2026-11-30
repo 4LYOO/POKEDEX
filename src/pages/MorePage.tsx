@@ -6,6 +6,7 @@ import styles from './pages.module.css'
 type Item = { label: string; to?: string; step?: number }
 
 const GROUPS: { title: string; items: Item[] }[] = [
+  { title: 'Types', items: [{ label: 'Types et table des types', to: '/types' }] },
   {
     title: 'Index',
     items: [

@@ -10,7 +10,11 @@ export type GameRules = {
   gender: boolean
   shiny: boolean
   /** Système d'entraînement */
-  training: 'ev' | 'statexp' | 'av' | 'effort'
+  training: 'ev' | 'statexp' | 'av' | 'effort' | 'sp'
+  /** Niveau imposé (Champions : 50) */
+  fixedLevel: number | null
+  /** IV imposés au maximum (Champions) */
+  fixedIvs: boolean
   /** Valeurs individuelles : IV 0-31 ou DV 0-15 (Gén. 1-2) */
   ivMax: number
   tera: boolean
@@ -21,13 +25,14 @@ export type GameRules = {
 }
 
 const TERA = new Set(['scarlet-violet', 'the-teal-mask', 'the-indigo-disk'])
-const MEGA = new Set(['x-y', 'omega-ruby-alpha-sapphire', 'sun-moon', 'ultra-sun-ultra-moon', 'lets-go-pikachu-lets-go-eevee', 'legends-za', 'mega-dimension'])
+const MEGA = new Set(['champions', 'x-y', 'omega-ruby-alpha-sapphire', 'sun-moon', 'ultra-sun-ultra-moon', 'lets-go-pikachu-lets-go-eevee', 'legends-za', 'mega-dimension'])
 const GMAX = new Set(['sword-shield', 'the-isle-of-armor', 'the-crown-tundra'])
 
 export function gameRules(gameKey: string, gen: number): GameRules {
   const lgpe = gameKey === 'lets-go-pikachu-lets-go-eevee'
   const pla = gameKey === 'legends-arceus'
   const all = gameKey === 'all'
+  const champions = gameKey === 'champions'
   return {
     gen,
     abilities: gen >= 3 && !lgpe && !pla,
@@ -35,7 +40,9 @@ export function gameRules(gameKey: string, gen: number): GameRules {
     natures: gen >= 3,
     gender: gen >= 2,
     shiny: gen >= 2,
-    training: gen <= 2 ? 'statexp' : lgpe ? 'av' : pla ? 'effort' : 'ev',
+    training: gen <= 2 ? 'statexp' : lgpe ? 'av' : pla ? 'effort' : champions ? 'sp' : 'ev',
+    fixedLevel: champions ? 50 : null,
+    fixedIvs: champions,
     ivMax: gen <= 2 ? 15 : 31,
     tera: all || TERA.has(gameKey),
     mega: all || MEGA.has(gameKey),
@@ -48,9 +55,16 @@ export const EV_TOTAL = 510
 export const EV_MAX = 252
 export const STATEXP_MAX = 65535
 export const AV_MAX = 200
+/** Pokémon Champions : points de stats (66 au total, 32 par stat) */
+export const SP_TOTAL = 66
+export const SP_MAX = 32
 
 /** Bornes de l'entraînement par stat. */
-export const trainingMax = (r: GameRules) => (r.training === 'statexp' ? STATEXP_MAX : r.training === 'av' ? AV_MAX : EV_MAX)
+export const trainingMax = (r: GameRules) =>
+  r.training === 'statexp' ? STATEXP_MAX : r.training === 'av' ? AV_MAX : r.training === 'sp' ? SP_MAX : EV_MAX
+
+/** Total autorisé (EV 510, points de stats 66), null si pas de limite globale. */
+export const trainingTotal = (r: GameRules) => (r.training === 'ev' ? EV_TOTAL : r.training === 'sp' ? SP_TOTAL : null)
 
 /**
  * Fixe une valeur d'EV en respectant 252 par stat et 510 au total (la valeur est réduite si besoin).
@@ -59,9 +73,10 @@ export const trainingMax = (r: GameRules) => (r.training === 'statexp' ? STATEXP
 export function setTraining(values: number[], index: number, value: number, r: GameRules): number[] {
   const next = [...values]
   let v = Math.max(0, Math.min(trainingMax(r), Math.round(value)))
-  if (r.training === 'ev') {
+  const total = trainingTotal(r)
+  if (total !== null) {
     const others = values.reduce((a, b, i) => (i === index ? a : a + b), 0)
-    v = Math.min(v, EV_TOTAL - others)
+    v = Math.min(v, total - others)
   }
   next[index] = v
   return next
@@ -89,6 +104,15 @@ export function finalStats(o: {
 }): number[] | null {
   const { base, level, evs, ivs, nature, rules } = o
   if (rules.training === 'effort') return null
+  if (rules.training === 'sp') {
+    // Pokémon Champions (niveau 50, IV au maximum) : formule de Pokémon Showdown (mod « champions »)
+    return base.map((b, i) => {
+      if (i === 0) return b + evs[0] + 75
+      const stat = b + evs[i] + 20
+      const m = natureMultiplier(nature, i)
+      return m > 1 ? Math.floor((stat * 110) / 100) : m < 1 ? Math.floor((stat * 90) / 100) : stat
+    })
+  }
   return base.map((b, i) => {
     const hp = i === 0
     if (rules.training === 'av') {
@@ -107,6 +131,16 @@ export const EV_PRESETS: { label: string; evs: number[] }[] = [
   { label: '252 PV / 252 SpA / 4 SpD', evs: [252, 0, 0, 252, 4, 0] },
   { label: '252 PV / 252 Déf / 4 SpD', evs: [252, 0, 252, 0, 4, 0] },
   { label: '252 PV / 252 SpD / 4 Déf', evs: [252, 0, 4, 0, 252, 0] },
+]
+
+/** Préréglages de points de stats (Champions). */
+export const SP_PRESETS: { label: string; evs: number[] }[] = [
+  { label: '32 Atq / 32 Vit / 2 PV', evs: [2, 32, 0, 0, 0, 32] },
+  { label: '32 SpA / 32 Vit / 2 PV', evs: [2, 0, 0, 32, 0, 32] },
+  { label: '32 PV / 32 Atq / 2 SpD', evs: [32, 32, 0, 0, 2, 0] },
+  { label: '32 PV / 32 SpA / 2 SpD', evs: [32, 0, 0, 32, 2, 0] },
+  { label: '32 PV / 32 Déf / 2 SpD', evs: [32, 0, 32, 0, 2, 0] },
+  { label: '32 PV / 32 SpD / 2 Déf', evs: [32, 0, 2, 0, 32, 0] },
 ]
 
 export const IV_PRESETS: { label: string; ivs: (max: number) => number[] }[] = [

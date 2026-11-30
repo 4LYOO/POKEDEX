@@ -38,16 +38,18 @@ export function exportShowdown(core: Core, members: Member[], L: Lookups, rules:
       if (item) head += ` @ ${item}`
       const lines = [head]
       if (rules.abilities && m.ability !== null) lines.push(`Ability: ${core.abilityNames[m.ability]?.en ?? ''}`)
-      if (m.level !== 100) lines.push(`Level: ${m.level}`)
+      const level = rules.fixedLevel ?? m.level
+      if (level !== 100) lines.push(`Level: ${level}`)
       if (rules.shiny && m.shiny) lines.push('Shiny: Yes')
       if (rules.tera && m.tera !== null) lines.push(`Tera Type: ${core.types.find((t) => t.id === m.tera)?.n.en}`)
-      if (rules.training === 'ev') {
+      // Champions : Showdown note les points de stats sur la ligne « EVs »
+      if (rules.training === 'ev' || rules.training === 'sp') {
         const evs = m.evs.map((v, i) => (v ? `${v} ${STAT_KEYS[i]}` : null)).filter(Boolean)
         if (evs.length) lines.push(`EVs: ${evs.join(' / ')}`)
       }
       const nature = rules.natures ? core.natures.find((n) => n.id === m.nature) : undefined
       if (nature) lines.push(`${nature.n.en} Nature`)
-      if (rules.ivMax === 31) {
+      if (rules.ivMax === 31 && !rules.fixedIvs) {
         const ivs = m.ivs.map((v, i) => (v !== 31 ? `${v} ${STAT_KEYS[i]}` : null)).filter(Boolean)
         if (ivs.length) lines.push(`IVs: ${ivs.join(' / ')}`)
       }
@@ -170,6 +172,7 @@ export function importShowdown(core: Core, text: string, L: Lookups, rules: Game
         if (id) m.nature = id
       }
     }
+    if (rules.training === 'sp') m.evs = m.evs.map((v) => Math.min(v, 32))
     while (m.moves.length < 4) m.moves.push(null)
     members.push(m)
   }

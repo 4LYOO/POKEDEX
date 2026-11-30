@@ -13,6 +13,8 @@
  * Usage : node scripts/build-data.ts
  * Aucune donnée n'est inventée : un manque reste un manque et il est signalé.
  */
+import { buildChampions, ensureShowdown } from './showdown.ts'
+import { buildPkhexEncounters, ensurePkhex, EXTRA_CONDITIONS, EXTRA_METHODS, type PkhexResult } from './pkhex.ts'
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -320,8 +322,8 @@ function main() {
     moveMethods: Object.fromEntries(names('pokemon_move_method_prose', 'pokemon_move_method_id')),
     damageClasses: Object.fromEntries(names('move_damage_class_prose', 'move_damage_class_id', 'name')),
     targets: Object.fromEntries(names('move_target_prose', 'move_target_id')),
-    encounterMethods: Object.fromEntries(names('encounter_method_prose', 'encounter_method_id')),
-    encounterConditions: Object.fromEntries(names('encounter_condition_value_prose', 'encounter_condition_value_id')),
+    encounterMethods: { ...Object.fromEntries(names('encounter_method_prose', 'encounter_method_id')), ...EXTRA_METHODS },
+    encounterConditions: { ...Object.fromEntries(names('encounter_condition_value_prose', 'encounter_condition_value_id')), ...EXTRA_CONDITIONS },
     evolutionTriggers: Object.fromEntries(names('evolution_trigger_prose', 'evolution_trigger_id')),
   }
 
@@ -659,6 +661,32 @@ function main() {
     for (const [pid, list] of Object.entries(entries as Record<string, number[][]>)) byVg.set(Number(pid), list)
     learn.set(int(vg.id), byVg)
   }
+  // --- Pokémon Champions : données Showdown (règlements, objets, attaques) et learnsets manquants
+  const championsVg = versionGroupsRaw.find((r) => r.identifier === 'champions')
+  let champions: ReturnType<typeof buildChampions> | null = null
+  if (championsVg && SOURCE.showdown) {
+    const date = ensureShowdown(SOURCE.showdown)
+    const vg = int(championsVg.id)
+    const byVg = learn.get(vg) ?? new Map<number, number[][]>()
+    const dexSpecies = pokedexes.find((d) => d.key === 'champions')?.e?.map(([sp]: number[]) => sp) ?? []
+    const defaultVariety = new Map(pokemon.filter((p) => p.def).map((p) => [p.sp, p.id]))
+    champions = buildChampions(SOURCE.showdown.commit, date, {
+      pokemon,
+      moves,
+      items,
+      abilities,
+      dexPokemon: dexSpecies.map((sp: number) => defaultVariety.get(sp)).filter(Boolean),
+      learned: new Set([...byVg].filter(([, l]) => l.length).map(([pid]) => pid)),
+    })
+    for (const [pid, list] of Object.entries(champions.extraLearnsets)) byVg.set(Number(pid), list)
+    learn.set(vg, byVg)
+    write('champions.json', champions.data)
+    console.log(
+      `Champions (Showdown ${SOURCE.showdown.commit.slice(0, 7)}) : ${champions.data.regulations.map((r) => `${r.key} ${r.pokemon.length} Pokémon`).join(', ')}, ` +
+        `${champions.data.items.length} objets, ${champions.data.moveChanges.length} attaques modifiées, ` +
+        `${Object.keys(champions.extraLearnsets).length} learnsets ajoutés, ${champions.data.unmatched.length} non reconnus`,
+    )
+  }
   let learnBytes = 0
   for (const [vg, byVg] of learn) {
     const machines: Record<number, string> = {}
@@ -723,6 +751,35 @@ function main() {
     byV.set(pid, byP)
     encounters.set(v, byV)
   }
+  // Jeux récents absents de PokéAPI : tables de rencontre extraites des jeux (PKHeX)
+  let pkhex: PkhexResult | null = null
+  if (SOURCE.pkhex) {
+    ensurePkhex(SOURCE.pkhex)
+    const formIndex = new Map<string, number>()
+    const speciesOfPokemon = new Map(pokemon.map((p) => [p.id, p.sp]))
+    for (const r of table('pokemon_forms')) {
+      const sp = speciesOfPokemon.get(int(r.pokemon_id))
+      const k = `${sp}:${int(r.form_order) - 1}`
+      if (sp && !formIndex.has(k)) formIndex.set(k, int(r.pokemon_id))
+    }
+    const defaultOf = new Map(pokemon.filter((p) => p.def).map((p) => [p.sp, p.id]))
+    const regionIds = new Set(regionKey.values())
+    pkhex = buildPkhexEncounters(SOURCE.pkhex.commit, {
+      // Formes 30 et plus : « forme quelconque » dans PKHeX (motifs de Prismillon, couleurs de Météno)
+      pokemonOf: (sp, form) => formIndex.get(`${sp}:${form}`) ?? (form === 0 || form >= 30 ? (defaultOf.get(sp) ?? null) : null),
+      regionOf: (k) => (regionIds.has(k) ? k : null),
+    })
+    const versionId = new Map(versions.map((v) => [v.key, v.id]))
+    const added: string[] = []
+    for (const [vk, byP] of pkhex.byVersion) {
+      const vid = versionId.get(vk)
+      // N'ajoute rien là où PokéAPI a déjà des lieux
+      if (vid === undefined || encounters.has(vid)) continue
+      encounters.set(vid, new Map([...byP].map(([pid, list]) => [pid, new Map(list.map((t, i) => [String(i), t]))])))
+      added.push(vk)
+    }
+    console.log(`Lieux (PKHeX ${SOURCE.pkhex.commit.slice(0, 7)}) : ${added.join(', ')}${pkhex.unknown.length ? ` — formes non reconnues : ${pkhex.unknown.join(', ')}` : ''}`)
+  }
   let encounterBytes = 0
   const versionKey = new Map(versions.map((v) => [v.id, v.key]))
   for (const [v, byV] of encounters) {
@@ -731,15 +788,21 @@ function main() {
       Object.fromEntries([...byV].map(([pid, m]) => [pid, [...m.values()]])),
     )
   }
-  const areas = Object.fromEntries(
-    table('location_areas').map((r) => [int(r.id), compact({ l: int(r.location_id), n: areaNames.get(int(r.id))?.en ? areaNames.get(int(r.id)) : null })]),
-  )
-  const locations = Object.fromEntries(
-    table('locations').map((r) => [
-      int(r.id),
-      compact({ n: locationNames.get(int(r.id)) ?? { fr: r.identifier, en: r.identifier }, r: r.region_id ? regionKey.get(int(r.region_id)) : null }),
-    ]),
-  )
+  const areas = {
+    ...Object.fromEntries(
+      table('location_areas').map((r) => [int(r.id), compact({ l: int(r.location_id), n: areaNames.get(int(r.id))?.en ? areaNames.get(int(r.id)) : null })]),
+    ),
+    ...(pkhex?.areas ?? {}),
+  }
+  const locations = {
+    ...Object.fromEntries(
+      table('locations').map((r) => [
+        int(r.id),
+        compact({ n: locationNames.get(int(r.id)) ?? { fr: r.identifier, en: r.identifier }, r: r.region_id ? regionKey.get(int(r.region_id)) : null }),
+      ]),
+    ),
+    ...Object.fromEntries(Object.entries(pkhex?.locations ?? {}).map(([id, l]) => [id, compact(l)])),
+  }
 
   // --- Index à la demande
   const movesBytes = write('moves.json', moves)
@@ -748,7 +811,7 @@ function main() {
   const locationsBytes = write('locations.json', { areas, locations })
 
   // --- Rapport des données manquantes
-  const report = buildReport({ games, pokedexes, species, pokemon, learn, flavor, encounters, versions })
+  const report = buildReport({ games, pokedexes, species, pokemon, learn, flavor, encounters, versions, pkhex })
 
   // --- Fichier principal
   const builtAt = new Date().toISOString()
@@ -866,9 +929,10 @@ type ReportInput = {
   flavor: Map<number, Map<number, [string, string]>>
   encounters: Map<number, Map<number, unknown>>
   versions: { id: number; key: string; vg: number; n: Names }[]
+  pkhex: PkhexResult | null
 }
 
-function buildReport({ games, pokedexes, species, pokemon, learn, flavor, encounters, versions }: ReportInput) {
+function buildReport({ games, pokedexes, species, pokemon, learn, flavor, encounters, versions, pkhex }: ReportInput) {
   const varietiesOf = new Map<number, number[]>()
   for (const p of pokemon) varietiesOf.set(p.sp, [...(varietiesOf.get(p.sp) ?? []), p.id])
   const speciesName = new Map(species.map((s) => [s.id, s.n.fr]))
@@ -903,6 +967,9 @@ function buildReport({ games, pokedexes, species, pokemon, learn, flavor, encoun
       flavorMissing: noFlavor.length,
       flavorEnglishOnly: flavorEnOnly.length,
       noEncounters: !hasEncounters,
+      // Lieux issus de PKHeX : pas de taux, versions parfois confondues
+      encounterSource: hasEncounters && vs.some((v) => pkhex?.byVersion.has(v.key)) ? 'pkhex' : 'pokeapi',
+      encounterVersionsMerged: !!pkhex?.merged.includes(g.key),
     }
   })
 }
@@ -916,6 +983,10 @@ function reportMarkdown(report: ReturnType<typeof buildReport>, meta: { builtAt:
     `Contenu : ${meta.counts.species} espèces, ${meta.counts.pokemon} Pokémon (variétés), ${meta.counts.forms} formes, ${meta.counts.moves} attaques, ${meta.counts.abilities} talents, ${meta.counts.items} objets.`,
     '',
     'Les manques se corrigent dans `data/overrides/` (voir le README de ce dossier). Rien n\'est inventé.',
+    '',
+    'Sources complémentaires (commits figés dans `data/source.json`) :',
+    `- Pokémon Showdown (${SOURCE.showdown?.commit?.slice(0, 7) ?? '—'}) : Pokémon Champions (règlements, objets, attaques modifiées, attaques des Pokémon absents de PokéAPI).`,
+    `- PKHeX (${SOURCE.pkhex?.commit?.slice(0, 7) ?? '—'}) : lieux de capture de Diamant Étincelant / Perle Scintillante, Légendes Arceus, Écarlate / Violet (versions confondues) et Légendes Z-A, sans taux d'apparition.`,
     '',
     '## Par jeu',
     '',

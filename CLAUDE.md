@@ -13,6 +13,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - [x] Étape 7 — Analyse d'équipe, import/export Showdown
 - [x] Étape 8 — Suivi de capture, comparateur, favoris, index
 - [x] Étape 9 — Réglages, sauvegarde, hors ligne complet, finitions
+- [x] Détails 1 — barre réductible, onglet Champions, Types dans Plus, lieux des jeux récents (0.10.0)
 
 ## Règles du projet
 - Interface 100 % en français ; nom anglais en secondaire (classe `.en`). **Aucun émoji** dans l'UI.
@@ -33,6 +34,9 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - Ambiance « appareil Pokédex » (classes globales) : `.hud` (repères d'angle sur un panneau `.glass`),
   `.readout` (libellé d'affichage en chasse fixe), `.led` (voyant, `data-color` blue/green), `.display` (écran intégré),
   grille et faisceau de balayage (`.app-scan`, traverse tout l'écran — l'utilisateur y tient) en fond, titres d'écran `PageTitle` (« Module 02 »…), jauges segmentées.
+- Barre d'onglets : se réduit en bulle (icône Pokédex, en bas à droite) quand on descend, se rouvre en remontant,
+  en haut de page, au changement de page ou au toucher (`useCollapsedOnScroll` dans `TabBar.tsx`).
+- Onglets : Pokédex, Équipes, Suivi, Champions, Plus. Types et la table des types sont en tête de Plus (`/types`).
 - Fusionner dans `main` à la fin de chaque étape validée (demande de l'utilisateur).
 - Mises à jour PWA : `src/state/update.tsx` (mode « prompt » : vérification au retour au premier plan et toutes les
   30 min ; installation silencieuse si trouvée pendant l'ouverture, sinon bandeau `UpdateToast` ; bouton dans Réglages).
@@ -136,6 +140,19 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
   image convertie en WebP (pas d'animation pour ces jeux).
 - Sauvegarde complète : `src/state/fullBackup.ts` (format `pokedex-sauvegarde` : réglages, équipes, captures,
   favoris, comparateur ; la restauration remplace tout puis recharge).
+
+## Champions et sources complémentaires
+- `scripts/showdown.ts` : Pokémon Showdown (commit figé `showdown` dans `data/source.json`), fichiers **lus comme du
+  texte** (ne jamais exécuter de code tiers). Produit `public/data/champions.json` (règlements M-C/M-B et Pokémon
+  autorisés, objets, attaques modifiées, talents inédits) et complète les learnsets de Champions absents de PokéAPI.
+- `ChampionsPage` (`/champions`) : règlement en vigueur, règles (Flat Rules VGC), mécaniques, Pokémon, attaques, objets.
+- Team Builder Champions : `training: 'sp'` (66 points, 32 par stat), niveau 50 et IV imposés (`fixedLevel`,
+  `fixedIvs`), formule de Showdown (PV = base + PS + 75 ; autres = ⌊(base + PS + 20) × nature⌋), Méga sans Téracristal.
+- `scripts/pkhex.ts` : lieux de DEPS, Légendes Arceus, Écarlate/Violet (+ DLC, découpés par identifiant de lieu) et
+  Z-A depuis les tables `.pkl` de PKHeX (commit `pkhex`). Pas de taux ; Écarlate et Violet confondus (signalé sur la
+  fiche via `encounterSource` / `encounterVersionsMerged` du rapport). Lieux et méthodes ajoutés avec des identifiants
+  ≥ 100000 (lieux), ≥ 900 (méthodes), 9001 (Baron).
+- Réseau de l'environnement de dev : seul GitHub est joignable (Bulbapedia, Poképédia, Serebii, Smogon bloqués).
 
 ## Commandes
 - `npm run data` — génère données + images + médias (sprites par jeu, animations, cris ; long la 1re fois)

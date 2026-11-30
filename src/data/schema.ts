@@ -143,4 +143,8 @@ export type GameReport = {
   flavorMissing: number
   flavorEnglishOnly: number
   noEncounters: boolean
+  /** Origine des lieux : PokéAPI, ou tables extraites des jeux (PKHeX, sans taux) */
+  encounterSource?: 'pokeapi' | 'pkhex'
+  /** Les deux versions partagent une seule table (Écarlate / Violet) */
+  encounterVersionsMerged?: boolean
 }

@@ -11,5 +11,15 @@
   "cries": {
     "repo": "https://github.com/PokeAPI/cries.git",
     "commit": "b3a9044bb839b5e3152aaa536c7b463a0fcf0140"
+  },
+  "showdown": {
+    "repo": "https://github.com/smogon/pokemon-showdown.git",
+    "commit": "51d66c4096cbc62343fd76d075810e5bf269a8d1",
+    "comment": "Pokémon Champions : règlements, objets, attaques modifiées, attaques apprises manquantes (fichiers lus comme du texte)"
+  },
+  "pkhex": {
+    "repo": "https://github.com/kwsch/PKHeX.git",
+    "commit": "ab1e177f18e2f998c89568114b358044744eeb10",
+    "comment": "Lieux de capture de DEPS, Légendes Arceus, Écarlate/Violet et Légendes Z-A (tables extraites des jeux, lues comme données)"
   }
 }

@@ -10,6 +10,7 @@ import { DEFAULT_FILTERS } from '../data/filter'
 import { useBallTransition } from '../components/BallTransition'
 import { BallLoader } from '../components/BallLoader'
 import { PageTitle } from '../components/ui/PageTitle'
+import { IconBack } from '../components/icons'
 import { TypeChip } from '../components/ui/TypeChip'
 import { TypeMatrix } from '../components/types/TypeMatrix'
 import { TypePicker } from '../components/types/TypePicker'
@@ -69,7 +70,10 @@ export function TypesPage() {
 
   return (
     <>
-      <PageTitle code="04">Types</PageTitle>
+      <button className={`glass ${styles.iconButton}`} onClick={() => navigate('/plus')} aria-label="Retour">
+        <IconBack />
+      </button>
+      <PageTitle code="05.0">Types</PageTitle>
 
       <div className={styles.toolbar}>
         <div className={px.segment} role="radiogroup" aria-label="Génération" style={{ flex: 1, marginBottom: 0 }}>

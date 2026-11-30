@@ -200,9 +200,7 @@ export function LocationsSection({ core, p, s, ctx }: Props) {
   }, [core, s, report])
   const [localGame, setLocalGame] = useState<string | null>(null)
   const game = ctx.game ?? core.games.find((g) => g.key === (localGame ?? withData[0]?.key)) ?? null
-  const versions = (ctx.game ? ctx.games : game ? [game] : []).flatMap((g) => g.versions)
   const locations = useDataFile<LocationsFile>('locations.json')
-  const files = versions.map((v) => `encounters/${v.key}.json`)
 
   const header = !ctx.game && game && withData.length > 0 && <GamePicker games={withData} value={game.key} onChange={setLocalGame} />
   const gameReport = report?.find((r) => r.key === game?.key)
@@ -210,11 +208,29 @@ export function LocationsSection({ core, p, s, ctx }: Props) {
   if (gameReport?.noEncounters)
     return <Missing>{`Lieux de capture non disponibles pour ${game.n.fr} (données manquantes dans PokéAPI).`}</Missing>
 
+  // Jeux dont les versions partagent une table (Écarlate / Violet) : un seul bloc par jeu
+  const gamesShown = ctx.game ? ctx.games : [game]
+  const blocks = gamesShown.flatMap((g) => {
+    const r = report?.find((x) => x.key === g.key)
+    if (r?.encounterVersionsMerged && g.versions.length > 0)
+      return [{ id: g.versions[0].id, file: `encounters/${g.versions[0].key}.json`, name: g.versions.map((v) => v.n.fr).join(' et ') }]
+    return g.versions.map((v) => ({ id: v.id, file: `encounters/${v.key}.json`, name: v.n.fr }))
+  })
+  const fromGames = gamesShown.map((g) => report?.find((x) => x.key === g.key)).filter(Boolean) as GameReport[]
+
   return (
     <>
       {header}
-      {versions.map((v, i) => (
-        <VersionEncounters key={v.id} file={files[i]} versionName={v.n.fr} p={p} core={core} locations={locations} />
+      {fromGames.some((r) => r.encounterSource === 'pkhex') && (
+        <p className={styles.missing}>
+          Lieux tirés des tables de rencontre extraites des jeux (PKHeX) : les taux d’apparition ne sont pas connus
+          {fromGames.some((r) => r.encounterVersionsMerged)
+            ? '. Écarlate et Violet n’y sont pas distingués : certains Pokémon n’apparaissent que dans l’une des deux versions.'
+            : '.'}
+        </p>
+      )}
+      {blocks.map((b) => (
+        <VersionEncounters key={b.id} file={b.file} versionName={b.name} p={p} core={core} locations={locations} />
       ))}
     </>
   )
@@ -247,7 +263,7 @@ function VersionEncounters({
         <ul className={styles.encounters}>
           {list
             .slice()
-            .sort((a, b) => b[4] - a[4])
+            .sort((a, b) => b[4] - a[4] || a[2] - b[2])
             .map(([area, method, min, max, rarity, ...conditions], i) => {
               const a = locations?.areas[area]
               const loc = a ? locations?.locations[a.l]?.n.fr : undefined

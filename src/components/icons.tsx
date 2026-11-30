@@ -41,6 +41,13 @@ export const IconTypes = (p: P) => (
     <path d="M12 12l8-4.6M12 12v9.2M12 12L4 7.4" />
   </svg>
 )
+export const IconTrophy = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M7 4h10v5a5 5 0 0 1-10 0z" />
+    <path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.6M17 6h2.5a2.5 2.5 0 0 1-2.6 3.6" />
+    <path d="M12 14v3.5M8.5 20.5h7M9.5 20.5l.6-3h3.8l.6 3" />
+  </svg>
+)
 export const IconMore = (p: P) => (
   <svg {...base(p)}>
     <circle cx="5.5" cy="12" r="1.4" fill="currentColor" />

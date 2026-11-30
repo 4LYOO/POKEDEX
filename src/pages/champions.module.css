@@ -1,0 +1,252 @@
+/* ---------- Règlement en vigueur ---------- */
+.hero {
+  position: relative;
+  padding: var(--s-5);
+  border-radius: var(--r-lg);
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgba(255, 196, 60, 0.16), transparent 60%),
+    radial-gradient(80% 120% at 0% 100%, rgba(220, 10, 45, 0.14), transparent 60%),
+    var(--glass-bg);
+}
+.hero :global(.readout) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.reg {
+  margin: var(--s-2) 0 0;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.format {
+  margin: 2px 0 var(--s-4);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-3);
+}
+.counters {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s-2);
+}
+.counters span {
+  display: flex;
+  flex-direction: column;
+  padding: var(--s-3);
+  border-radius: var(--r-md);
+  font-size: 12px;
+  color: var(--text-2);
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.counters strong {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  color: var(--text-1);
+}
+.note,
+.hint {
+  margin: var(--s-3) 0 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.hint {
+  color: var(--text-3);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+}
+.actions > * {
+  flex: 1 1 150px;
+}
+.secondary {
+  min-height: var(--tap);
+  padding: 0 var(--s-4);
+  border-radius: var(--r-pill);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+/* ---------- Règles et mécaniques ---------- */
+.rules {
+  margin: 0;
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--r-lg);
+}
+.rules > div {
+  display: grid;
+  grid-template-columns: minmax(110px, 38%) 1fr;
+  gap: var(--s-3);
+  padding: 10px 0;
+}
+.rules > div + div {
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.rules dt {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+.rules dd {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+
+/* ---------- Pokémon autorisés ---------- */
+.search {
+  width: 100%;
+  min-height: var(--tap);
+  margin-bottom: var(--s-3);
+  padding: 0 var(--s-4);
+  border: 0;
+  border-radius: var(--r-pill);
+  font: inherit;
+  color: var(--text-1);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+}
+.mon {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 10px 6px;
+  border-radius: var(--r-md);
+  text-align: center;
+}
+.mon:active {
+  transform: scale(0.97);
+}
+.monImg {
+  position: relative;
+  width: 64px;
+  height: 64px;
+}
+.monImg img {
+  position: absolute;
+  inset: 0;
+  width: 64px;
+  height: 64px;
+  margin: auto;
+  object-fit: contain;
+}
+.monName {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.monTypes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+}
+.badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-bright);
+  box-shadow: inset 0 0 0 1px rgba(255, 70, 96, 0.5);
+}
+.muted {
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+/* ---------- Attaques modifiées ---------- */
+.table {
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-lg);
+}
+.row {
+  display: grid;
+  grid-template-columns: 1fr 70px 82px 56px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0 var(--s-1);
+  text-align: left;
+  font-size: 13.5px;
+}
+.row + .row {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.row[data-head] {
+  min-height: 32px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+}
+.moveName {
+  font-weight: 600;
+}
+.change {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+.change s {
+  color: var(--text-3);
+}
+
+/* ---------- Talents et objets ---------- */
+.desc {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-radius: var(--r-lg);
+}
+.items p {
+  margin: 0;
+}
+.itemGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  color: var(--text-2);
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+.source {
+  margin: var(--s-5) var(--s-2) 0;
+  font-size: 12px;
+  color: var(--text-3);
+}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { IconMore, IconPokedex, IconTeams, IconTracker, IconTypes } from './icons'
+import { IconMore, IconPokedex, IconTeams, IconTracker, IconTrophy } from './icons'
 import { useBallTransition } from './BallTransition'
 import styles from './layout.module.css'
 
@@ -8,12 +8,40 @@ export const TABS = [
   { path: '/pokedex', label: 'Pokédex', Icon: IconPokedex },
   { path: '/equipes', label: 'Équipes', Icon: IconTeams },
   { path: '/suivi', label: 'Suivi', Icon: IconTracker },
-  { path: '/types', label: 'Types', Icon: IconTypes },
+  { path: '/champions', label: 'Champions', Icon: IconTrophy },
   { path: '/plus', label: 'Plus', Icon: IconMore },
 ]
 
 const PAD = 4
 const DRAG_THRESHOLD = 6
+const COLLAPSE_AFTER = 120 // px défilés avant de pouvoir réduire la barre
+const SCROLL_DELTA = 24 // px de défilement continu pour réduire / rouvrir
+
+/** Réduit la barre en bulle quand on descend, la rouvre quand on remonte ou en haut de page. */
+function useCollapsedOnScroll(pathname: string) {
+  const [collapsed, setCollapsed] = useState(false)
+  useEffect(() => setCollapsed(false), [pathname])
+  useEffect(() => {
+    let last = window.scrollY
+    let anchor = last
+    let dir = 0
+    const onScroll = () => {
+      const y = window.scrollY
+      const d = Math.sign(y - last)
+      if (d !== 0 && d !== dir) {
+        dir = d
+        anchor = last
+      }
+      last = y
+      if (y < COLLAPSE_AFTER) setCollapsed(false)
+      else if (dir > 0 && y - anchor > SCROLL_DELTA) setCollapsed(true)
+      else if (dir < 0 && anchor - y > SCROLL_DELTA) setCollapsed(false)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+  return [collapsed, setCollapsed] as const
+}
 
 /**
  * Barre d'onglets en verre. Une lentille de verre marque l'onglet actif ;
@@ -27,6 +55,7 @@ export function TabBar() {
   const drag = useRef<{ startX: number; pointerId: number; active: boolean } | null>(null)
   const [dragX, setDragX] = useState<number | null>(null)
   const [barWidth, setBarWidth] = useState(0)
+  const [collapsed, setCollapsed] = useCollapsedOnScroll(pathname)
 
   useEffect(() => {
     const el = barRef.current
@@ -36,8 +65,8 @@ export function TabBar() {
     return () => ro.disconnect()
   }, [])
 
-  // Les sous-pages de « Plus » (comparateur, index, favoris) gardent l'onglet Plus actif
-  const MORE_PAGES = ['/comparer', '/index', '/favoris']
+  // Les sous-pages de « Plus » (types, comparateur, index, favoris) gardent l'onglet Plus actif
+  const MORE_PAGES = ['/types', '/comparer', '/index', '/favoris']
   const activeIndex = MORE_PAGES.some((x) => pathname.startsWith(x)) ? TABS.length - 1 : Math.max(0, TABS.findIndex((t) => pathname.startsWith(t.path)))
   const slot = barWidth ? (barWidth - PAD * 2) / TABS.length : 0
   const lensX = dragX ?? PAD + activeIndex * slot
@@ -59,6 +88,7 @@ export function TabBar() {
   }
 
   const onPointerDown = (e: PointerEvent<HTMLElement>) => {
+    if (collapsed) return
     drag.current = { startX: e.clientX, pointerId: e.pointerId, active: false }
   }
   const onPointerMove = (e: PointerEvent<HTMLElement>) => {
@@ -80,10 +110,22 @@ export function TabBar() {
   }
 
   return (
+    <>
+    <button
+      className={styles.bubble}
+      data-visible={collapsed || undefined}
+      onClick={() => setCollapsed(false)}
+      aria-label="Afficher les onglets"
+      tabIndex={collapsed ? 0 : -1}
+      aria-hidden={!collapsed}
+    >
+      <IconPokedex size={26} />
+    </button>
     <nav
       ref={barRef}
       className={styles.tabbar}
       aria-label="Navigation principale"
+      data-collapsed={collapsed || undefined}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerEnd}
@@ -105,6 +147,8 @@ export function TabBar() {
             className={styles.tab}
             data-active={i === hoverIndex || undefined}
             aria-current={active ? 'page' : undefined}
+            tabIndex={collapsed ? -1 : undefined}
+            aria-hidden={collapsed || undefined}
             onClick={() => {
               // Un glissement se termine par un clic sur la barre, pas sur un bouton
               if (dragX === null) go(i)
@@ -116,5 +160,6 @@ export function TabBar() {
         )
       })}
     </nav>
+    </>
   )
 }
