@@ -392,3 +392,28 @@
   object-fit: contain;
   image-rendering: pixelated;
 }
+
+/* Cartes complètes (Galar, Paldea…) : lieux repérés par un point toujours visible */
+.zone[data-pin] {
+  min-width: 10px;
+  min-height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 60, 90, 0.9);
+  box-shadow:
+    0 0 0 2px #fff,
+    0 1px 4px rgba(0, 0, 0, 0.5);
+}
+.zone[data-pin][data-selected] {
+  background: #fff;
+  box-shadow:
+    0 0 0 3px var(--accent-bright),
+    0 0 14px 4px var(--accent-glow);
+}
+.zone[data-pin]:not([data-minor]) {
+  z-index: 2;
+}
+.zone[data-pin][data-minor] {
+  min-width: 7px;
+  min-height: 7px;
+  background: rgba(255, 196, 60, 0.95);
+}

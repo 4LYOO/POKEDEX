@@ -395,6 +395,9 @@ async function main() {
         console.log(`    carte ${width}×${height} : ${[...tally].map(([r, n]) => `${r} ${n}`).join(', ')}`)
       }
     }
+    // Cartes complètes recalées : elles remplacent les cartes reconstituées par médiane
+    const registered = await registeredMaps(game, places)
+    if (registered?.length) maps.splice(0, maps.length, ...registered)
     // Rouge/Bleu et Jaune : positions exactes de la décompilation
     if ((game === 'red-blue' || game === 'yellow') && !maps.length) {
       const m = await gen1Map(game, all, places)
@@ -406,6 +409,127 @@ async function main() {
     summary.push(`${game} : ${maps.map((m) => `${m.region || '?'} ${m.w}×${m.h} (${m.zones.length} lieux)`).join(', ') || 'aucune carte'}`)
     console.log(summary.at(-1))
   }
+}
+
+// ---------------------------------------------------------------- Cartes complètes recalées (Galar, Paldea, Unys 2)
+
+/**
+ * Cartes complètes du jeu (Pokéarth de Serebii) sur lesquelles les captures de Poképédia ont été recalées par
+ * scripts/register_maps.py (OpenCV) : data/maps/registered/<code>.json donne, pour chaque capture, la carte et le point
+ * du lieu (centre de la capture, ou pointe du curseur dans Épée/Bouclier). Unys (Noir 2/Blanc 2) : zones de la carte
+ * cliquable de Pokéarth (titres anglais, rattachés aux lieux par les noms de PokéAPI).
+ */
+/** `base` : image source (index des cartes du recalage) ; `crop` : découpe [x0, y0, x1, y1] en fractions, pour
+ * séparer des régions dessinées sur une même image sans répétition (Galar, Couronneige ; Isolarmure sans la côte de Galar). */
+const REGISTERED: Record<string, { code: string; bases: string[]; maps: { base: number; region: string; crop?: number[] }[] }> = {
+  'scarlet-violet': {
+    code: 'EV',
+    bases: ['paldea.webp', 'kitakami.webp', 'terarium.webp'],
+    maps: [
+      { base: 0, region: 'Paldea' },
+      { base: 1, region: 'Kitakami' },
+      { base: 2, region: 'Institut Myrtille (Terarium)' },
+    ],
+  },
+  'sword-shield': {
+    code: 'EB',
+    bases: ['galar.webp', 'isleofarmor.webp'],
+    maps: [
+      { base: 0, region: 'Galar', crop: [0, 0, 0.56, 0.72] },
+      { base: 0, region: 'Couronneige', crop: [0, 0.72, 0.56, 1] },
+      { base: 1, region: 'Isolarmure', crop: [0.2, 0, 0.82, 1] },
+    ],
+  },
+}
+const REG = join(ROOT, 'data/maps/registered')
+const PIN = 0.022 // côté de la zone tactile autour d'un point (fraction de la largeur)
+
+async function registeredMaps(game: string, places: { id: string; name: string }[]) {
+  const ids = new Set(places.map((p) => p.id))
+  const conf = REGISTERED[game]
+  if (conf) {
+    const data = JSON.parse(readFileSync(join(REG, `${conf.code}.json`), 'utf8')) as { zones: { slug: string; base: number; x: number; y: number; inliers: number }[] }
+    const out = []
+    for (const m of conf.maps) {
+      const bi = m.base
+      const src = join(REG, conf.bases[bi])
+      const full = await sharp(src).metadata()
+      const [cx0, cy0, cx1, cy1] = m.crop ?? [0, 0, 1, 1]
+      const area = { left: Math.round(cx0 * full.width!), top: Math.round(cy0 * full.height!), width: Math.round((cx1 - cx0) * full.width!), height: Math.round((cy1 - cy0) * full.height!) }
+      const file = `${game}-${slug(m.region)}.webp`
+      await sharp(src).extract(area).webp({ quality: 88 }).toFile(join(OUT, file))
+      const meta = { width: area.width, height: area.height }
+      const inCrop = (z: { x: number; y: number }) => z.x >= cx0 && z.x <= cx1 && z.y >= cy0 && z.y <= cy1
+      // Lieu de la capture : page du lieu, sinon page dont le nom commence la capture (chaînes de boutiques :
+      // « Café des Flots Centre 1 Mesaledo » → Café des Flots, un repère par magasin) ou l'inverse (« Lac Cristallin »)
+      const sorted = [...ids].sort((a, b) => b.length - a.length)
+      const resolveSlug = (slugName: string) =>
+        ids.has(slugName) ? { id: slugName, chain: false } : (() => {
+          const prefix = sorted.find((id) => slugName.startsWith(`${id}-`))
+          if (prefix) return { id: prefix, chain: true }
+          const longer = sorted.filter((id) => id.startsWith(`${slugName}-`))
+          return longer.length === 1 ? { id: longer[0], chain: false } : null
+        })()
+      const best = new Map<string, { x: number; y: number; inliers: number; id: string; minor: boolean }>()
+      for (const z of data.zones) {
+        if (z.base !== bi || !inCrop(z)) continue
+        const r = resolveSlug(z.slug)
+        if (!r) continue
+        const key = r.chain ? z.slug : r.id
+        const local = { x: (z.x - cx0) / (cx1 - cx0), y: (z.y - cy0) / (cy1 - cy0) }
+        if ((best.get(key)?.inliers ?? 0) < z.inliers) best.set(key, { ...z, ...local, id: r.id, minor: r.chain })
+      }
+      const ratio = meta.width! / meta.height!
+      const zones = [...best.values()].map((z) => ({
+        id: z.id,
+        ...(z.minor ? { minor: true } : {}),
+        box: [z.x - PIN / 2, z.y - (PIN * ratio) / 2, PIN, PIN * ratio].map((v) => Math.round(v * 10000) / 10000),
+      }))
+      if (zones.length) out.push({ file, w: meta.width, h: meta.height, region: m.region, pins: true, zones })
+    }
+    return out
+  }
+  if (game === 'black-2-white-2') {
+    const data = JSON.parse(readFileSync(join(REG, 'unova-b2w2.json'), 'utf8')) as { width: number; height: number; areas: { title: string; coords: number[] }[] }
+    const locs = JSON.parse(readFileSync(join(ROOT, 'public/data/locations.json'), 'utf8')).locations as Record<string, { n: { fr: string; en: string }; r?: string }>
+    const frOf = new Map(Object.values(locs).filter((l) => l.r === 'unova').map((l) => [loose(l.n.en), l.n.fr]))
+    const placeOf = new Map(places.map((p) => [loose(p.name), p.id]))
+    const zones: { id: string; box: number[] }[] = []
+    const unknown: string[] = []
+    for (const a of data.areas) {
+      const fr = UNOVA_FR[a.title] ?? frOf.get(loose(a.title))
+      const id = (fr && placeOf.get(loose(fr))) ?? placeOf.get(loose(a.title)) ?? null
+      if (!id) {
+        unknown.push(a.title)
+        continue
+      }
+      const xs = a.coords.filter((_, i) => i % 2 === 0)
+      const ys = a.coords.filter((_, i) => i % 2 === 1)
+      const box = [Math.min(...xs) / data.width, Math.min(...ys) / data.height, (Math.max(...xs) - Math.min(...xs) + 1) / data.width, (Math.max(...ys) - Math.min(...ys) + 1) / data.height]
+      // Plusieurs zones pour un même lieu (Route 23…) : boîte englobante
+      const prev = zones.find((z) => z.id === id)
+      if (prev) {
+        const x0 = Math.min(prev.box[0], box[0])
+        const y0 = Math.min(prev.box[1], box[1])
+        prev.box = [x0, y0, Math.max(prev.box[0] + prev.box[2], box[0] + box[2]) - x0, Math.max(prev.box[1] + prev.box[3], box[1] + box[3]) - y0]
+      } else zones.push({ id, box })
+    }
+    const file = `${game}-unova.webp`
+    writeFileSync(join(OUT, file), readFileSync(join(REG, 'unova-b2w2.webp')))
+    console.log(`  ${game} : zones de Pokéarth non rattachées : ${unknown.join(', ') || 'aucune'}`)
+    return [{ file, w: data.width, h: data.height, region: 'Unys', zones: zones.map((z) => ({ id: z.id, box: z.box.map((v) => Math.round(v * 10000) / 10000) })) }]
+  }
+  return null
+}
+
+/** Noms anglais de Pokéarth dont la traduction n'est pas dans PokéAPI telle quelle. */
+const UNOVA_FR: Record<string, string> = {
+  PWT: 'Pokémon World Tournament',
+  'Pokémon League': 'Ligue Pokémon',
+  "N's Castle": 'Palais de N',
+  'Plasma Frigate': 'Frégate Plasma',
+  'Floccesy Town': 'Pavonnay',
+  'Liberty Island': 'Île Liberté',
 }
 
 /** Jeux sans carte exploitable qui partagent la carte d'un autre jeu (mêmes îles d'Alola). */

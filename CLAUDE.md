@@ -19,6 +19,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - [x] Détails 4 — Plus : objets des jeux, dresseurs importants, carte interactive (0.13.0)
 - [x] Détails 5 — vraies cartes des jeux avec zones cliquables (0.14.0)
 - [x] Détails 6 — sprites des dresseurs, cartes Gén. 1 et Soleil/Lune, vérification globale (0.15.0)
+- [x] Détails 7 — cartes de Galar, Paldea et Unys (Noir 2/Blanc 2) (0.16.0)
 
 ## Règles du projet
 - Interface 100 % en français ; nom anglais en secondaire (classe `.en`). **Aucun émoji** dans l'UI.
@@ -194,8 +195,14 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
   Rouge/Bleu/Jaune : carte = médiane des images RBJ, positions exactes de la décompilation pokered
   (`town_map_entries.asm`, commit `pokered` dans `data/source.json`), 8 px par case, origine (16, 0) mesurée.
   Soleil/Lune reprend les cartes d'Ultra-Soleil/Ultra-Lune (`SHARED_MAPS`).
-  Sans carte exploitable (Épée/Bouclier hors Isolarmure, Écarlate/Violet, Z-A : captures recentrées, zooms variables) :
-  plan schématique en grille (`layout`, liaisons réciproques), toujours accessible via « Plan ».
+  Galar, Paldea, Unys 2 (`REGISTERED` / `registeredMaps`) : cartes complètes du jeu de Serebii Pokéarth (Galar :
+  `pokearth/galar.jpg`, découpée en Galar et Couronneige ; Isolarmure : `swordshield/isleofarmormap.jpg` ; Paldea,
+  Kitakami, Terarium : tuiles Leaflet `pokearth/<région>/map/tile_2-x-y.png` assemblées). Les captures de Poképédia y
+  sont recalées par `scripts/register_maps.py` (Python + OpenCV, SIFT + RANSAC ; outil de dev, résultat versionné dans
+  `data/maps/registered/<code>.json`) : centre de la capture (Écarlate/Violet) ou pointe du curseur rouge (Épée/Bouclier,
+  modèle `cursor-EB.png`). Repères ronds (`pins`) ; boutiques en chaîne = repères secondaires (`minor`), visibles au zoom
+  ≥ 2. Unys (Noir 2/Blanc 2) : zones de la carte cliquable de Pokéarth (`unova-b2w2.json`, titres anglais → PokéAPI).
+  Sans carte : Z-A (plan schématique en grille, `layout`, liaisons réciproques), toujours accessible via « Plan ».
 - Dresseurs : rôle par équipe d'après son titre (`teamRole` : Maître, Conseil 4, Rival, Champion/Doyen/Capitaine),
   jeux d'une équipe = titre de section, ligne `;{{jeu|…}}` ou paramètre `jeu=` du tableau. Sprites « Sprite <d-sprite>
   <jeu>.png » téléchargés en WebP (≤ 160 px) dans `data/trainers/`, copiés dans `public/img/trainers/` (précache).

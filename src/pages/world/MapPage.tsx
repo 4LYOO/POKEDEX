@@ -46,7 +46,8 @@ export function MapPage() {
   const offMap = places.filter((p) => !p.xy).sort((a, b) => a.name.localeCompare(b.name, 'fr'))
   const cols = Math.max(1, ...onMap.map((p) => p.xy![0] + 1))
   const rows = Math.max(1, ...onMap.map((p) => p.xy![1] + 1))
-  const zoneIds = new Set(currentMap?.zones.map((z) => z.id))
+  // Lieux placés sur au moins une des cartes du jeu (Galar, Couronneige, Isolarmure…)
+  const zoneIds = new Set((gameMaps ?? []).flatMap((m) => m.zones.map((z) => z.id)))
   const listed = (currentMap ? places.filter((p) => !zoneIds.has(p.id)) : offMap).sort((a, b) => a.name.localeCompare(b.name, 'fr'))
   const center = (p: Place) => [(p.xy![0] + 0.5) * CELL_X, (p.xy![1] + 0.5) * CELL_Y] as const
 
@@ -180,7 +181,7 @@ export function MapPage() {
           {listed.length > 0 && (
             <>
               <h2 className={styles.sectionTitle}>
-                {currentMap ? 'Lieux absents de cette carte' : 'Autres lieux'} ({listed.length})
+                {currentMap ? 'Lieux absents des cartes' : 'Autres lieux'} ({listed.length})
               </h2>
               <div className={w.chips}>
                 {listed.map((p) => (
@@ -205,7 +206,7 @@ export function MapPage() {
   )
 }
 
-type GameMapData = { file: string; w: number; h: number; region: string; zones: { id: string; box: number[] }[] }
+type GameMapData = { file: string; w: number; h: number; region: string; pins?: boolean; zones: { id: string; box: number[]; minor?: boolean }[] }
 type GameMaps = { maps: GameMapData[] }
 
 /** Nom d'une carte : région, numérotée si plusieurs cartes portent le même nom (îles d'Alola…). */
@@ -231,7 +232,7 @@ function GameMap({
   return (
     <>
       <div className={w.mapTools}>
-        <span className={w.legend}>Touchez un lieu de la carte</span>
+        <span className={w.legend}>{map.zones.some((z) => z.minor) && zoom < 2 ? 'Zoomez pour voir les boutiques' : 'Touchez un lieu de la carte'}</span>
         <span className={w.zoom}>
           <button className="glass" onClick={() => setZoom((z) => Math.max(1, z - 0.5))} aria-label="Dézoomer">
             −
@@ -245,11 +246,14 @@ function GameMap({
         <div className={w.gameMap} style={{ width: `${zoom * 100}%`, aspectRatio: `${map.w} / ${map.h}` }}>
           <img src={`${import.meta.env.BASE_URL}img/maps/${map.file}`} alt={`Carte : ${map.region}`} draggable={false} />
           {map.zones
-            .filter((z) => byId.has(z.id))
-            .map((z) => (
+            // Boutiques et autres repères secondaires : seulement en zoomant (ou s'ils sont sélectionnés)
+            .filter((z) => byId.has(z.id) && (!z.minor || zoom >= 2 || z.id === selectedId))
+            .map((z, i) => (
               <button
-                key={z.id}
+                key={`${z.id}-${i}`}
                 className={w.zone}
+                data-pin={map.pins || undefined}
+                data-minor={z.minor || undefined}
                 data-selected={z.id === selectedId || undefined}
                 style={{ left: `${z.box[0] * 100}%`, top: `${z.box[1] * 100}%`, width: `${z.box[2] * 100}%`, height: `${z.box[3] * 100}%` }}
                 onClick={() => onSelect(z.id)}
