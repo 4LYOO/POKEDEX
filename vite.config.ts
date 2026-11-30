@@ -38,7 +38,8 @@ export default defineConfig({
       },
       workbox: {
         // Installé d'office : l'appli, les données principales et les miniatures de liste
-        globPatterns: ['*.{html,svg,png,ico,webmanifest}', 'assets/**/*.{js,css,woff2}', 'data/*.json', 'img/thumb/*.webp'],
+        // Toutes les données (attaques par jeu, descriptions, lieux : ≈ 1,7 Mo compressés) pour un hors ligne complet
+        globPatterns: ['*.{html,svg,png,ico,webmanifest}', 'assets/**/*.{js,css,woff2}', 'data/**/*.json', 'img/thumb/*.webp'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: 'index.html',
         clientsClaim: true,
@@ -53,7 +54,7 @@ export default defineConfig({
           {
             urlPattern: ({ url }) => /\/img\/(art|shiny|v|a|form)\//.test(url.pathname),
             handler: 'CacheFirst',
-            options: { cacheName: 'pokedex-images', expiration: { maxEntries: 8000 } },
+            options: { cacheName: 'pokedex-images', expiration: { maxEntries: 40000 } },
           },
           {
             // Cris : mis en cache à la première écoute (lecture par plages acceptée)

@@ -14,6 +14,9 @@ export type Settings = {
   shinyAll: boolean
   showSpinOffs: boolean
   listView: 'grid' | 'list'
+  theme: 'dark' | 'light' | 'auto'
+  /** Jeu choisi à l'ouverture : 'last' = le dernier utilisé */
+  defaultGame: string
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -26,6 +29,8 @@ export const DEFAULT_SETTINGS: Settings = {
   shinyAll: false,
   showSpinOffs: true,
   listView: 'grid',
+  theme: 'dark',
+  defaultGame: 'last',
 }
 
 type Ctx = {
@@ -47,6 +52,11 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         const loaded: Partial<Settings> = {}
         for (const row of rows) {
           if (row.key in DEFAULT_SETTINGS) (loaded as Record<string, unknown>)[row.key] = row.value
+        }
+        // Jeu par défaut : appliqué une fois, à l'ouverture
+        if (loaded.defaultGame && loaded.defaultGame !== 'last') {
+          loaded.gameId = loaded.defaultGame
+          loaded.version = ''
         }
         setSettings((s) => ({ ...s, ...loaded }))
       })
@@ -87,4 +97,20 @@ export function readBootSetting(key: 'ballAnimations' | 'clickSound'): boolean {
   } catch {
     return DEFAULT_SETTINGS[key]
   }
+}
+
+/** Applique le thème (clair, sombre, automatique) à la page. */
+export function useThemeEffect(theme: Settings['theme']) {
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: light)')
+    const apply = () => {
+      const light = theme === 'light' || (theme === 'auto' && mq.matches)
+      document.documentElement.dataset.theme = light ? 'light' : 'dark'
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#eef0f5' : '#000000')
+      document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', light ? 'light' : 'dark')
+    }
+    apply()
+    mq.addEventListener('change', apply)
+    return () => mq.removeEventListener('change', apply)
+  }, [theme])
 }

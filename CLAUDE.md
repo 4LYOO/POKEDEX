@@ -12,7 +12,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - [x] Étape 6 — Team Builder
 - [x] Étape 7 — Analyse d'équipe, import/export Showdown
 - [x] Étape 8 — Suivi de capture, comparateur, favoris, index
-- [ ] Étape 9 — Réglages, sauvegarde, hors ligne complet, finitions
+- [x] Étape 9 — Réglages, sauvegarde, hors ligne complet, finitions
 
 ## Règles du projet
 - Interface 100 % en français ; nom anglais en secondaire (classe `.en`). **Aucun émoji** dans l'UI.
@@ -123,6 +123,19 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - Comparateur : `src/state/compare.tsx` (3 max, localStorage), `ComparePage` (`/comparer`).
 - Index : `src/pages/IndexPages.tsx` (`/index/attaques|talents|objets[/:id]`, qui peut l'apprendre / l'avoir), `/favoris`.
 - Réglage `shinyAll` : `PokemonImage` et `useListSprite` passent en shiny partout.
+
+## Réglages, hors ligne, sauvegarde (étape 9)
+- Réglages `theme` (`dark` par défaut, `light`, `auto`) appliqué par `useThemeEffect` (`data-theme` sur `<html>`) ;
+  surcharges claires dans `tokens.css` et `global.css` (préfixer par `:root[data-theme='light']` pour l'emporter sur
+  les modules). Les écrans `.display` et l'écran de la fiche restent sombres.
+- `defaultGame` (`last` = dernier jeu utilisé) appliqué au chargement.
+- Hors ligne : `src/state/offline.ts` (paquets Artworks, Artworks shiny, sprites du jeu choisi, cris ; rangés dans
+  les caches runtime du service worker `pokedex-images` / `pokedex-audio`). Tailles issues des manifestes
+  (`images.json`, `media.json` → `bytes`). UI : `src/components/settings/SettingsSections.tsx`.
+- Ultra-Soleil/Ultra-Lune et Let's Go n'ont que des GIF énormes : `staticExt: ['gif']` dans build-media → première
+  image convertie en WebP (pas d'animation pour ces jeux).
+- Sauvegarde complète : `src/state/fullBackup.ts` (format `pokedex-sauvegarde` : réglages, équipes, captures,
+  favoris, comparateur ; la restauration remplace tout puis recharge).
 
 ## Commandes
 - `npm run data` — génère données + images + médias (sprites par jeu, animations, cris ; long la 1re fois)

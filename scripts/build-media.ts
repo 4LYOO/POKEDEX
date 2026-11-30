@@ -33,7 +33,7 @@ const CONCURRENCY = 24
  * Jeux de sprites. `vgs` : groupes de versions qui affichent ce jeu de sprites.
  * `pixel` : sprites en pixels (agrandis sans lissage dans l'appli).
  */
-type SpriteSet = { key: string; label: string; dir: string; shiny?: string; anim?: string; animShiny?: string; vgs: string[]; pixel: boolean }
+type SpriteSet = { key: string; label: string; dir: string; shiny?: string; anim?: string; animShiny?: string; staticExt?: string[]; vgs: string[]; pixel: boolean }
 const V = 'versions'
 const SETS: SpriteSet[] = [
   { key: 'red-blue', label: 'Rouge / Bleu', dir: `${V}/generation-i/red-blue/transparent`, vgs: ['red-blue'], pixel: true },
@@ -68,8 +68,9 @@ const SETS: SpriteSet[] = [
   },
   { key: 'x-y', label: 'X / Y', dir: `${V}/generation-vi/x-y`, shiny: `${V}/generation-vi/x-y/shiny`, vgs: ['x-y'], pixel: false },
   { key: 'omega-ruby-alpha-sapphire', label: 'Rubis Oméga / Saphir Alpha', dir: `${V}/generation-vi/omega-ruby-alpha-sapphire`, shiny: `${V}/generation-vi/omega-ruby-alpha-sapphire/shiny`, vgs: ['omega-ruby-alpha-sapphire'], pixel: false },
-  { key: 'ultra-sun-ultra-moon', label: 'Soleil / Lune, Ultra-Soleil / Ultra-Lune', dir: `${V}/generation-vii/ultra-sun-ultra-moon`, shiny: `${V}/generation-vii/ultra-sun-ultra-moon/shiny`, vgs: ['sun-moon', 'ultra-sun-ultra-moon'], pixel: false },
-  { key: 'lets-go-pikachu-lets-go-eevee', label: "Let's Go Pikachu / Évoli", dir: `${V}/generation-vii/lets-go-pikachu-lets-go-eevee`, shiny: `${V}/generation-vii/lets-go-pikachu-lets-go-eevee/shiny`, vgs: ['lets-go-pikachu-lets-go-eevee'], pixel: false },
+  // Ces deux jeux n'ont que de très lourds GIF animés (plus de 2 Mo chacun) : on garde la première image, en WebP
+  { key: 'ultra-sun-ultra-moon', label: 'Soleil / Lune, Ultra-Soleil / Ultra-Lune', dir: `${V}/generation-vii/ultra-sun-ultra-moon`, shiny: `${V}/generation-vii/ultra-sun-ultra-moon/shiny`, staticExt: ['gif'], vgs: ['sun-moon', 'ultra-sun-ultra-moon'], pixel: false },
+  { key: 'lets-go-pikachu-lets-go-eevee', label: "Let's Go Pikachu / Évoli", dir: `${V}/generation-vii/lets-go-pikachu-lets-go-eevee`, shiny: `${V}/generation-vii/lets-go-pikachu-lets-go-eevee/shiny`, staticExt: ['gif'], vgs: ['lets-go-pikachu-lets-go-eevee'], pixel: false },
   { key: 'sword-shield', label: 'Épée / Bouclier', dir: `${V}/generation-viii/sword-shield`, shiny: `${V}/generation-viii/sword-shield/shiny`, vgs: ['sword-shield', 'the-isle-of-armor', 'the-crown-tundra'], pixel: false },
   { key: 'brilliant-diamond-shining-pearl', label: 'Diamant Étincelant / Perle Scintillante', dir: `${V}/generation-viii/brilliant-diamond-shining-pearl`, shiny: `${V}/generation-viii/brilliant-diamond-shining-pearl/shiny`, vgs: ['brilliant-diamond-shining-pearl'], pixel: false },
   { key: 'legends-arceus', label: 'Légendes Pokémon : Arceus', dir: `${V}/generation-viii/legends-arceus`, shiny: `${V}/generation-viii/legends-arceus/shiny`, vgs: ['legends-arceus'], pixel: false },
@@ -183,10 +184,10 @@ async function main() {
   const extOf = (dir: string, id: number, ext: string[]) => ext.find((e) => sprites.has(`sprites/pokemon/${dir}/${id}.${e}`))!
 
   const manifest: {
-    sets: { key: string; label: string; vgs: string[]; pixel: boolean; animExt?: string; front: number[]; shiny: number[]; anim: number[]; animShiny: number[] }[]
+    sets: { key: string; label: string; vgs: string[]; pixel: boolean; animExt?: string; front: number[]; shiny: number[]; anim: number[]; animShiny: number[]; bytes?: number }[]
     forms: number[]
     formsShiny: number[]
-    cries: { latest: number[]; legacy: number[] }
+    cries: { latest: number[]; legacy: number[]; bytes?: number }
   } = { sets: [], forms: [], formsShiny: [], cries: { latest: [], legacy: [] } }
 
   const jobs: Job[] = []
@@ -204,8 +205,8 @@ async function main() {
       }
     }
     if (set.dir) {
-      add(set.dir, `v/${set.key}`, set.pixel ? 'pixel' : 'render', entry.front, STATIC)
-      add(set.shiny, `v/${set.key}/s`, set.pixel ? 'pixel' : 'render', entry.shiny, STATIC)
+      add(set.dir, `v/${set.key}`, set.pixel ? 'pixel' : 'render', entry.front, set.staticExt ?? STATIC)
+      add(set.shiny, `v/${set.key}/s`, set.pixel ? 'pixel' : 'render', entry.shiny, set.staticExt ?? STATIC)
     }
     add(set.anim, `a/${set.key}`, 'copy', entry.anim, ['gif', 'png'])
     add(set.animShiny, `a/${set.key}/s`, 'copy', entry.animShiny, ['gif', 'png'])
@@ -251,6 +252,18 @@ async function main() {
   manifest.formsShiny = manifest.formsShiny.filter((id) => exists(join(IMG, 'form/s', `${id}.webp`)))
   manifest.cries.latest = manifest.cries.latest.filter((id) => exists(join(AUDIO, 'latest', `${id}.m4a`)))
   manifest.cries.legacy = manifest.cries.legacy.filter((id) => exists(join(AUDIO, 'legacy', `${id}.m4a`)))
+  // Poids réels, pour annoncer la taille d'un téléchargement hors ligne
+  const size = (p: string) => (existsSync(p) ? statSync(p).size : 0)
+  for (const set of manifest.sets) {
+    set.bytes =
+      set.front.reduce((n, id) => n + size(join(IMG, `v/${set.key}`, `${id}.webp`)), 0) +
+      set.shiny.reduce((n, id) => n + size(join(IMG, `v/${set.key}/s`, `${id}.webp`)), 0) +
+      set.anim.reduce((n, id) => n + size(join(IMG, `a/${set.key}`, `${id}.${set.animExt}`)), 0) +
+      set.animShiny.reduce((n, id) => n + size(join(IMG, `a/${set.key}/s`, `${id}.${set.animExt}`)), 0)
+  }
+  manifest.cries.bytes =
+    manifest.cries.latest.reduce((n, id) => n + size(join(AUDIO, 'latest', `${id}.m4a`)), 0) +
+    manifest.cries.legacy.reduce((n, id) => n + size(join(AUDIO, 'legacy', `${id}.m4a`)), 0)
   writeFileSync(join(ROOT, 'public/data/media.json'), JSON.stringify(manifest))
 
   const count = manifest.sets.reduce((n, s) => n + s.front.length + s.shiny.length + s.anim.length + s.animShiny.length, 0)

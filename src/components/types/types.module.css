@@ -274,3 +274,9 @@
   font-size: 13px;
   color: var(--text-2);
 }
+
+/* Thème clair : texte dans la couleur du type, assombrie, pour rester lisible sur la tuile pâle */
+:global(:root[data-theme='light']) .typeTile {
+  color: color-mix(in srgb, var(--t) 55%, #111);
+  text-shadow: none;
+}

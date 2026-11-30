@@ -15,12 +15,14 @@ export type SpriteSet = {
   shiny: number[]
   anim: number[]
   animShiny: number[]
+  /** Poids total des fichiers (octets) */
+  bytes?: number
 }
 export type Media = {
   sets: SpriteSet[]
   forms: number[]
   formsShiny: number[]
-  cries: { latest: number[]; legacy: number[] }
+  cries: { latest: number[]; legacy: number[]; bytes?: number }
 }
 
 /** Manifeste des médias (sprites par jeu, animations, formes, cris), chargé à la demande. */

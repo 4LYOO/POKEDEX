@@ -70,6 +70,10 @@
   box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.5), 0 0 8px var(--accent-glow);
 }
 .screen {
+  /* L'écran du Pokédex reste sombre, quel que soit le thème */
+  --text-1: rgba(255, 255, 255, 0.96);
+  --text-2: rgba(255, 255, 255, 0.7);
+  --text-3: rgba(255, 255, 255, 0.5);
   position: relative;
   overflow: hidden;
   aspect-ratio: 1.15;

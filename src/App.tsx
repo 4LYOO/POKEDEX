@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
-import { readBootSetting, SettingsProvider, useSettings } from './state/settings'
+import { readBootSetting, SettingsProvider, useSettings, useThemeEffect } from './state/settings'
 import { DataProvider, useData } from './data/store'
 import { UpdateProvider } from './state/update'
 import { UpdateToast } from './components/UpdateToast'
@@ -38,7 +38,8 @@ function DevBall() {
 }
 
 function Shell() {
-  const { ready: settingsReady } = useSettings()
+  const { ready: settingsReady, settings } = useSettings()
+  useThemeEffect(settings.theme)
   const { core, error } = useData()
   // L'ouverture du Pokédex attend les réglages et les données (ou une erreur, affichée ensuite).
   // Sécurité : elle ne reste jamais bloquée plus de 6 s (la page affiche alors son propre chargement).

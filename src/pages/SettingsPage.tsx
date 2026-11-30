@@ -8,6 +8,7 @@ import { IconBack } from '../components/icons'
 import { playClick, unlockAudio } from '../audio/click'
 import { useBallTransition } from '../components/BallTransition'
 import { DataReport } from '../components/DataReport'
+import { BackupSection, OfflineSection, ThemeAndGame } from '../components/settings/SettingsSections'
 import { useData } from '../data/store'
 import { useUpdate, type UpdateStatus } from '../state/update'
 import { PageTitle } from '../components/ui/PageTitle'
@@ -50,6 +51,15 @@ export function SettingsPage({ onReplaySplash }: { onReplaySplash: () => void })
           onChange={(v) => update('showSpinOffs', v)}
         />
       </div>
+
+      <h2 className={styles.sectionTitle}>Thème et jeu</h2>
+      <ThemeAndGame />
+
+      <h2 className={styles.sectionTitle}>Hors ligne</h2>
+      <OfflineSection />
+
+      <h2 className={styles.sectionTitle}>Données personnelles</h2>
+      <BackupSection />
 
       <h2 className={styles.sectionTitle}>Animations</h2>
       <div className={`glass hud ${styles.group}`}>
