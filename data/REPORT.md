@@ -1,6 +1,6 @@
 # Rapport des données manquantes
 
-Généré le 30/11/2026 10:56:03 à partir de PokéAPI (commit de6760b).
+Généré le 30/11/2026 11:12:14 à partir de PokéAPI (commit de6760b).
 
 Contenu : 1025 espèces, 1351 Pokémon (variétés), 1579 formes, 920 attaques, 314 talents, 481 objets.
 
@@ -8,6 +8,7 @@ Les manques se corrigent dans `data/overrides/` (voir le README de ce dossier). 
 
 Sources complémentaires (commits figés dans `data/source.json`) :
 - Pokémon Showdown (51d66c4) : Pokémon Champions (règlements, objets, attaques modifiées, attaques des Pokémon absents de PokéAPI).
+- Poképédia (www.pokepedia.fr, CC BY-NC-SA) : descriptions du Pokédex en français absentes de PokéAPI (instantané `data/pokepedia/flavor.json`).
 - PKHeX (ab1e177) : lieux de capture de Diamant Étincelant / Perle Scintillante, Légendes Arceus, Écarlate / Violet (versions confondues) et Légendes Z-A, sans taux d'apparition.
 
 ## Par jeu
@@ -16,20 +17,20 @@ Sources complémentaires (commits figés dans `data/source.json`) :
 |---|---:|---:|---:|---:|---|
 | Rouge / Vert *(Japon)* | 151 | 0 | 151 | 0 | oui |
 | Bleu *(Japon)* | 151 | 0 | 151 | 0 | oui |
-| Rouge / Bleu | 151 | 0 | 0 | 151 | oui |
-| Jaune | 151 | 0 | 0 | 151 | oui |
-| Or / Argent | 251 | 0 | 0 | 251 | oui |
-| Cristal | 251 | 0 | 0 | 251 | oui |
-| Rubis / Saphir | 202 | 0 | 0 | 202 | oui |
-| Émeraude | 202 | 0 | 0 | 202 | oui |
+| Rouge / Bleu | 151 | 0 | 0 | 0 | oui |
+| Jaune | 151 | 0 | 0 | 0 | oui |
+| Or / Argent | 251 | 0 | 0 | 0 | oui |
+| Cristal | 251 | 0 | 0 | 0 | oui |
+| Rubis / Saphir | 202 | 0 | 0 | 0 | oui |
+| Émeraude | 202 | 0 | 0 | 0 | oui |
 | Colosseum *(hors série)* | — | 0 | 0 | 0 | oui |
 | XD *(hors série)* | — | 0 | 0 | 0 | oui |
-| Rouge Feu / Vert Feuille | 151 | 0 | 0 | 151 | oui |
-| Diamant / Perle | 151 | 0 | 0 | 151 | oui |
-| Platine | 210 | 0 | 0 | 210 | oui |
-| Or HeartGold / Argent SoulSilver | 256 | 0 | 0 | 256 | oui |
+| Rouge Feu / Vert Feuille | 151 | 0 | 0 | 0 | oui |
+| Diamant / Perle | 151 | 0 | 0 | 2 | oui |
+| Platine | 210 | 0 | 0 | 0 | oui |
+| Or HeartGold / Argent SoulSilver | 256 | 0 | 0 | 0 | oui |
 | Noir / Blanc | 156 | 0 | 0 | 0 | oui |
-| Noir 2 / Blanc 2 | 301 | 0 | 0 | 301 | oui |
+| Noir 2 / Blanc 2 | 301 | 0 | 0 | 3 | oui |
 | X / Y | 457 | 0 | 0 | 0 | oui |
 | Rubis Oméga / Saphir Alpha | 211 | 0 | 0 | 0 | oui |
 | Soleil / Lune | 302 | 0 | 0 | 0 | oui |
@@ -39,19 +40,16 @@ Sources complémentaires (commits figés dans `data/source.json`) :
 | L’île solitaire de l’Armure *(DLC)* | 211 | 0 | 0 | 0 | oui |
 | Les terres enneigées de la Couronne *(DLC)* | 210 | 0 | 0 | 0 | oui |
 | Diamant Étincelant / Perle Scintillante | 151 | 0 | 0 | 0 | oui |
-| Légendes : Arceus | 242 | 0 | 1 | 0 | oui |
+| Légendes : Arceus | 242 | 0 | 0 | 0 | oui |
 | Écarlate / Violet | 664 | 0 | 0 | 0 | oui |
 | Le Masque Turquoise *(DLC)* | 200 | 0 | 0 | 0 | oui |
 | Le Disque Indigo *(DLC)* | 243 | 0 | 0 | 0 | oui |
-| Légendes : Z-A | 364 | 0 | 132 | 0 | oui |
-| Méga-Dimension *(DLC)* | 132 | 0 | 132 | 0 | oui |
+| Légendes : Z-A | 364 | 0 | 0 | 0 | oui |
+| Méga-Dimension *(DLC)* | 132 | 0 | 0 | 0 | oui |
 | Champions *(hors série)* | 231 | 0 | 231 | 0 | **aucun** |
 
 ## Points d'attention
 
 - Rouge / Vert : 151 Pokémon sans description du Pokédex.
 - Bleu : 151 Pokémon sans description du Pokédex.
-- Légendes : Arceus : 1 Pokémon sans description du Pokédex.
-- Légendes : Z-A : 132 Pokémon sans description du Pokédex.
-- Méga-Dimension : 132 Pokémon sans description du Pokédex.
 - Champions : 231 Pokémon sans description du Pokédex.

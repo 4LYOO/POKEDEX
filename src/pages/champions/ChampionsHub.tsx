@@ -51,7 +51,8 @@ export function ChampionsHub() {
       title: 'Mes stats',
       detail: myMatches.length ? `${wins} V – ${myMatches.length - wins} D · ${pct(wins / myMatches.length)} de victoires` : 'Noter ses combats, suivre sa progression',
     },
-    { to: '/champions/reglement', code: '04.5', title: 'Règlement', detail: 'Règles, mécaniques, Pokémon et objets autorisés' },
+    { to: '/champions/reglement', code: '04.5', title: 'Règlement', detail: 'Règles, mécaniques, attaques modifiées, objets' },
+    { to: '/champions/autorises', code: '04.6', title: 'Pokémon autorisés', detail: 'Liste du règlement en vigueur, nouveautés et Méga' },
   ]
 
   return (

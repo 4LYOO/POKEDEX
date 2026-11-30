@@ -92,6 +92,7 @@ function Shell() {
           <Route path="/champions/pokemon/:id" element={<MetaPokemonPage />} />
           <Route path="/champions/stats" element={<StatsPage />} />
           <Route path="/champions/reglement" element={<ChampionsRulesPage />} />
+          <Route path="/champions/autorises" element={<ChampionsRulesPage mode="roster" />} />
           <Route path="/types" element={<TypesPage />} />
           <Route path="/types/:key" element={<TypeDetailPage />} />
           <Route path="/plus" element={<MorePage />} />

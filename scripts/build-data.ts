@@ -13,7 +13,7 @@
  * Usage : node scripts/build-data.ts
  * Aucune donnée n'est inventée : un manque reste un manque et il est signalé.
  */
-import { buildChampions, ensureShowdown } from './showdown.ts'
+import { buildChampions, ensureShowdown, missingAbilities, toId } from './showdown.ts'
 import { buildPkhexEncounters, ensurePkhex, EXTRA_CONDITIONS, EXTRA_METHODS, type PkhexResult } from './pkhex.ts'
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -679,6 +679,11 @@ function main() {
       learned: new Set([...byVg].filter(([, l]) => l.length).map(([pid]) => pid)),
     })
     for (const [pid, list] of Object.entries(champions.extraLearnsets)) byVg.set(Number(pid), list)
+    // Talents absents de PokéAPI (Méga récentes) : Pokédex de Showdown
+    const abilityByName = new Map(abilities.map((a) => [toId(a.n.en), a.id]))
+    const filled = missingAbilities(pokemon, (n) => abilityByName.get(toId(n)) ?? null)
+    for (const p of pokemon) if (filled.has(p.key)) p.a = filled.get(p.key)
+    if (filled.size) console.log(`Talents complétés depuis Showdown : ${[...filled.keys()].join(', ')}`)
     learn.set(vg, byVg)
     write('champions.json', champions.data)
     console.log(
@@ -709,6 +714,24 @@ function main() {
     const prev = m.get(v)
     if (!prev || (lang === FR && prev[0] !== 'fr')) m.set(v, [lang === FR ? 'fr' : 'en', clean(r.flavor_text)])
     flavor.set(sp, m)
+  }
+  // Textes français relevés sur Poképédia (scripts/build-pokepedia.ts), là où PokéAPI n'en a pas
+  const pokepediaFile = join(ROOT, 'data/pokepedia/flavor.json')
+  let pokepediaCount = 0
+  if (existsSync(pokepediaFile)) {
+    const versionIdByKey = new Map(versions.map((v) => [v.key, v.id]))
+    const { entries } = JSON.parse(readFileSync(pokepediaFile, 'utf8')) as { entries: Record<string, Record<string, string>> }
+    for (const [sp, byVersion] of Object.entries(entries)) {
+      const m = flavor.get(Number(sp)) ?? new Map<number, [string, string]>()
+      for (const [vk, text] of Object.entries(byVersion)) {
+        const v = versionIdByKey.get(vk)
+        if (v === undefined || m.get(v)?.[0] === 'fr') continue
+        m.set(v, ['fr', text])
+        pokepediaCount++
+      }
+      flavor.set(Number(sp), m)
+    }
+    console.log(`Descriptions françaises ajoutées depuis Poképédia : ${pokepediaCount}`)
   }
   const chunks = new Map<number, Record<number, [number, string, string][]>>()
   for (const [sp, m] of flavor) {
@@ -990,6 +1013,7 @@ function reportMarkdown(report: ReturnType<typeof buildReport>, meta: { builtAt:
     '',
     'Sources complémentaires (commits figés dans `data/source.json`) :',
     `- Pokémon Showdown (${SOURCE.showdown?.commit?.slice(0, 7) ?? '—'}) : Pokémon Champions (règlements, objets, attaques modifiées, attaques des Pokémon absents de PokéAPI).`,
+    '- Poképédia (www.pokepedia.fr, CC BY-NC-SA) : descriptions du Pokédex en français absentes de PokéAPI (instantané `data/pokepedia/flavor.json`).',
     `- PKHeX (${SOURCE.pkhex?.commit?.slice(0, 7) ?? '—'}) : lieux de capture de Diamant Étincelant / Perle Scintillante, Légendes Arceus, Écarlate / Violet (versions confondues) et Légendes Z-A, sans taux d'apparition.`,
     '',
     '## Par jeu',

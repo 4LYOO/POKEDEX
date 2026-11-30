@@ -14,6 +14,7 @@ import { PageTitle } from '../components/ui/PageTitle'
 import { TypeChip } from '../components/ui/TypeChip'
 import styles from './pages.module.css'
 import { BackTo } from '../champions/ui'
+import { IconChevronRight } from '../components/icons'
 import px from '../components/pokedex/pokedex.module.css'
 import ch from './champions.module.css'
 
@@ -53,8 +54,8 @@ const MECHANICS = [
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 const fmtValue = (v: number | null, kind: 'p' | 'a' | 'pp') => (v === null ? (kind === 'a' ? 'Toujours' : '—') : kind === 'a' ? `${v} %` : String(v))
 
-/** Onglet Pokémon Champions : règlement en vigueur, règles, mécaniques, Pokémon, attaques et objets. */
-export function ChampionsRulesPage() {
+/** Règlement de Champions (module 04.5) ; avec mode « roster », liste des Pokémon autorisés (module 04.6). */
+export function ChampionsRulesPage({ mode = 'rules' }: { mode?: 'rules' | 'roster' }) {
   const { core } = useData()
   const data = useDataFile<ChampionsData>('champions.json')
   const items = useDataFile<ItemEntry[]>('items.json')
@@ -122,11 +123,54 @@ export function ChampionsRulesPage() {
     update('version', '')
   }
 
+  if (mode === 'roster')
+    return (
+      <>
+        <BackTo to="/champions" />
+        <PageTitle code="04.6">Pokémon autorisés</PageTitle>
+        <p className={styles.subtitle}>
+          {current.label} : {speciesCount} espèces, {megaCount} Méga-Évolutions
+          {previous && newSpecies > 0 ? `, ${newSpecies} nouvelles espèces depuis le règlement ${previous.key}` : ''}.
+        </p>
+      <div className={px.segment} role="radiogroup" aria-label="Pokémon affichés">
+        {(
+          [
+            ['all', `Tous (${roster.length})`],
+            ['new', `Nouveaux (${roster.filter((r) => r.isNew).length})`],
+            ['mega', `Méga (${megaCount})`],
+          ] as const
+        ).map(([v, label]) => (
+          <button key={v} role="radio" aria-checked={view === v} onClick={() => setView(v)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <input className={ch.search} placeholder="Rechercher (nom ou numéro)" value={q} onChange={(e) => setQ(e.target.value)} autoCorrect="off" spellCheck={false} />
+      <div className={ch.grid}>
+        {shown.map(({ p, name, isNew, mega }) => (
+          <button key={p.id} className={`glass ${ch.mon}`} onClick={() => navigate(`/pokemon/${p.id}`)}>
+            <span className={ch.monImg}>
+              <PokemonImage id={p.id} kind="thumb" />
+            </span>
+            <span className={ch.monName}>{name.fr}</span>
+            <span className={ch.monTypes}>
+              {p.t.map((t) => (
+                <TypeChip key={t} type={typeKey(t)} size="sm" />
+              ))}
+            </span>
+            {(isNew || mega) && <span className={ch.badge}>{mega ? 'Méga' : 'Nouveau'}</span>}
+          </button>
+        ))}
+        {shown.length === 0 && <p className={ch.muted}>Aucun Pokémon ne correspond.</p>}
+      </div>
+      </>
+    )
+
   return (
     <>
       <BackTo to="/champions" />
       <PageTitle code="04.5">Règlement</PageTitle>
-      <p className={styles.subtitle}>Règlement en vigueur, règles du format, mécaniques et Pokémon autorisés.</p>
+      <p className={styles.subtitle}>Règlement en vigueur, règles du format, mécaniques, attaques et objets.</p>
 
       <section className={`glass hud ${ch.hero}`}>
         <span className="readout">
@@ -195,36 +239,14 @@ export function ChampionsRulesPage() {
       </dl>
 
       <h2 className={styles.sectionTitle}>Pokémon autorisés</h2>
-      <div className={px.segment} role="radiogroup" aria-label="Pokémon affichés">
-        {(
-          [
-            ['all', `Tous (${roster.length})`],
-            ['new', `Nouveaux (${roster.filter((r) => r.isNew).length})`],
-            ['mega', `Méga (${megaCount})`],
-          ] as const
-        ).map(([v, label]) => (
-          <button key={v} role="radio" aria-checked={view === v} onClick={() => setView(v)}>
-            {label}
-          </button>
-        ))}
-      </div>
-      <input className={ch.search} placeholder="Rechercher (nom ou numéro)" value={q} onChange={(e) => setQ(e.target.value)} autoCorrect="off" spellCheck={false} />
-      <div className={ch.grid}>
-        {shown.map(({ p, name, isNew, mega }) => (
-          <button key={p.id} className={`glass ${ch.mon}`} onClick={() => navigate(`/pokemon/${p.id}`)}>
-            <span className={ch.monImg}>
-              <PokemonImage id={p.id} kind="thumb" />
-            </span>
-            <span className={ch.monName}>{name.fr}</span>
-            <span className={ch.monTypes}>
-              {p.t.map((t) => (
-                <TypeChip key={t} type={typeKey(t)} size="sm" />
-              ))}
-            </span>
-            {(isNew || mega) && <span className={ch.badge}>{mega ? 'Méga' : 'Nouveau'}</span>}
-          </button>
-        ))}
-        {shown.length === 0 && <p className={ch.muted}>Aucun Pokémon ne correspond.</p>}
+      <div className={`glass hud ${styles.group}`}>
+        <button className={styles.menuRow} onClick={() => navigate('/champions/autorises')}>
+          <span>
+            {roster.length} Pokémon et formes, dont {megaCount} Méga-Évolutions
+            <span className={ch.desc}>Module 04.6 : liste complète, nouveautés du règlement, recherche</span>
+          </span>
+          <IconChevronRight />
+        </button>
       </div>
 
       {data.moveChanges.length > 0 && (

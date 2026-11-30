@@ -15,6 +15,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - [x] Étape 9 — Réglages, sauvegarde, hors ligne complet, finitions
 - [x] Détails 1 — barre réductible, onglet Champions, Types dans Plus, lieux des jeux récents (0.10.0)
 - [x] Détails 2 — Champions compétitif : team builder guidé, tier lists, méta et tournois, mes stats (0.11.0)
+- [x] Détails 3 — module 04.6 Pokémon autorisés, descriptions FR (Poképédia), talents des Méga récentes (0.12.0)
 
 ## Règles du projet
 - Interface 100 % en français ; nom anglais en secondaire (classe `.en`). **Aucun émoji** dans l'UI.
@@ -160,15 +161,25 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
   Coup Critique (refusé) : l'appli propose seulement un lien vers le site.
 - Onglet Champions = hub (`src/pages/champions/`) : Team Builder (`/champions/equipes`), Tier list (Pokémon par
   usage, cœurs d'équipe), Méta et tournois (`/champions/tournois/:id`, import d'équipe), fiche méta
-  (`/champions/pokemon/:id`), Mes stats (journal `matches`, Dexie v4), Règlement (`ChampionsRulesPage`).
+  (`/champions/pokemon/:id`), Mes stats (journal `matches`, Dexie v4), Règlement (`ChampionsRulesPage`), Pokémon
+  autorisés (`/champions/autorises`, même composant en `mode="roster"`, module 04.6).
   Logique testée dans `src/champions/` (`meta.ts`, `sets.ts`, `stats.ts`). Format retenu : `useChampionsFormat()`.
 - Équipe Champions : `team.format` (double 4v4 / simple 3v3), `ChampionsPanel` (conseils, usage, vitesses, partenaires)
   dans `TeamPage`, `MetaSets` (sets de la méta applicables) dans `MemberPage`. L'onglet Champions reste actif.
 - Réseau de l'environnement de dev « POKEDEX » : GitHub, Poképédia, Coup Critique, Smogon, Limitless, Pikalytics,
   PokeTools, MunchStats, Bulbapedia, Serebii.
 
+## Descriptions françaises (Poképédia)
+- `scripts/build-pokepedia.ts` (`npm run pokepedia`, après `npm run data:json`) : API MediaWiki de Poképédia, lots de
+  50 pages, 1 requête/s, cache `.cache/pokepedia`. Sous-pages `<Nom>/Génération N` (Gén. 1-5) et page principale
+  (Légendes Arceus, Z-A). Table des codes `{{Jeu|…}}` → versions dans `CODES`. Instantané versionné
+  `data/pokepedia/flavor.json`, fusionné par build-data seulement là où PokéAPI n'a pas de texte français.
+- Talents vides dans PokéAPI (Méga récentes) : complétés depuis le Pokédex de Showdown (`missingAbilities`).
+
 ## Commandes
 - `npm run data` — génère données + images + médias (sprites par jeu, animations, cris ; long la 1re fois)
+- `npm run meta` — instantané de la méta Champions (Smogon, Limitless)
+- `npm run pokepedia` — instantané des descriptions françaises (Poképédia)
 - `npm run dev` — serveur de dev
 - `npm test` — tests (Vitest)
 - `npm run build` — vérification TypeScript + build de production

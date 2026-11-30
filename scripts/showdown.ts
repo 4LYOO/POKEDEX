@@ -264,3 +264,26 @@ export function buildChampions(commit: string, date: string, input: ChampionsInp
   }
   return { data, extraLearnsets }
 }
+
+/**
+ * Talents des Pokémon que PokéAPI laisse vides (Méga récentes), d'après le Pokédex de Showdown.
+ * Format de l'appli : [[id], [id, 1]] (1 = talent caché).
+ */
+export function missingAbilities(pokemon: { key: string; a?: unknown[] }[], abilityId: (name: string) => number | null): Map<string, ([number] | [number, 1])[]> {
+  const text = readFileSync(join(DIR, 'data/pokedex.ts'), 'utf8')
+  const out = new Map<string, ([number] | [number, 1])[]>()
+  for (const p of pokemon) {
+    if (p.a?.length) continue
+    const e = entries(text).find((x) => x.id === toId(p.key))
+    const line = e?.body.match(/^\t\tabilities: \{(.*)\},$/m)?.[1]
+    if (!line) continue
+    const list = [...line.matchAll(/(\w+): "([^"]+)"/g)]
+      .map(([, slot, name]) => {
+        const id = abilityId(name)
+        return id === null ? null : slot === 'H' ? ([id, 1] as [number, 1]) : ([id] as [number])
+      })
+      .filter((x): x is [number] | [number, 1] => x !== null)
+    if (list.length) out.set(p.key, list)
+  }
+  return out
+}
