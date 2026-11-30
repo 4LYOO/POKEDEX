@@ -1,0 +1,97 @@
+import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useDataFile, useMovesIndex } from '../../data/hooks'
+import { ROLE_LABELS, useTrainers, useWorldGame, type Trainer } from '../../world/world'
+import { BackTo } from '../../champions/ui'
+import { BallLoader } from '../../components/BallLoader'
+import { PokemonImage } from '../../components/pokedex/PokemonImage'
+import { PageTitle } from '../../components/ui/PageTitle'
+import { WorldGamePicker, WorldSource } from './WorldUi'
+import styles from '../pages.module.css'
+import px from '../../components/pokedex/pokedex.module.css'
+import w from './world.module.css'
+
+type Named = { id: number; n: { fr: string } }
+const ROLES: Trainer['role'][] = ['gym', 'elite', 'champion', 'rival']
+
+/** Dresseurs importants d'un jeu (Champions d'Arène, Conseil 4, Maîtres, rivaux) et leurs équipes. */
+export function TrainersPage() {
+  const [game, setGame] = useWorldGame()
+  const data = useTrainers()
+  const items = useDataFile<Named[]>('items.json')
+  const abilities = useDataFile<Named[]>('abilities.json')
+  const moves = useMovesIndex(true)
+  const navigate = useNavigate()
+  const [role, setRole] = useState<Trainer['role'] | 'all'>('all')
+
+  const list = useMemo(
+    () =>
+      (data?.trainers ?? [])
+        .map((t) => ({ ...t, teams: t.teams.filter((team) => team.g.includes(game)) }))
+        .filter((t) => t.teams.length && (role === 'all' || t.role === role)),
+    [data, game, role],
+  )
+  const label = (list: Named[] | null | undefined, v: number | string | undefined) =>
+    v === undefined ? null : typeof v === 'string' ? v : (list?.find((x) => x.id === v)?.n.fr ?? '…')
+
+  return (
+    <>
+      <BackTo to="/plus" />
+      <PageTitle code="05.8">Dresseurs</PageTitle>
+      <p className={styles.subtitle}>Champions d’Arène, Conseil 4, Maîtres et rivaux, avec leurs équipes.</p>
+      <WorldGamePicker value={game} onChange={setGame} />
+      <div className={px.segment} role="radiogroup" aria-label="Catégorie" data-noswipe>
+        <button role="radio" aria-checked={role === 'all'} onClick={() => setRole('all')}>
+          Tous
+        </button>
+        {ROLES.map((r) => (
+          <button key={r} role="radio" aria-checked={role === r} onClick={() => setRole(r)}>
+            {ROLE_LABELS[r].split(' ')[0]}
+          </button>
+        ))}
+      </div>
+
+      {data === null ? (
+        <BallLoader label="Chargement…" />
+      ) : list.length === 0 ? (
+        <p className={w.muted}>Aucun dresseur répertorié pour ce jeu dans cette catégorie.</p>
+      ) : (
+        ROLES.filter((r) => list.some((t) => t.role === r)).map((r) => (
+          <section key={r}>
+            <h2 className={styles.sectionTitle}>{ROLE_LABELS[r]}</h2>
+            {list
+              .filter((t) => t.role === r)
+              .map((t) => (
+                <div key={t.id} className={`glass hud ${w.trainer}`}>
+                  <h3 className={w.trainerName}>{t.name}</h3>
+                  {t.teams.map((team, i) => (
+                    <div key={i} className={w.team}>
+                      {(team.label || t.teams.length > 1) && <span className="readout">{team.label ?? `Équipe ${i + 1}`}</span>}
+                      <div className={w.party}>
+                        {team.party.map((m, k) => (
+                          <button key={k} className={w.member} onClick={() => m.p && navigate(`/pokemon/${m.p}`)} disabled={!m.p}>
+                            <span className={w.memberImg}>{m.p ? <PokemonImage id={m.p} kind="thumb" /> : null}</span>
+                            <span className={w.memberText}>
+                              <strong>
+                                {m.n}
+                                {m.lv ? <small> N. {m.lv}</small> : null}
+                              </strong>
+                              {(m.item !== undefined || m.ab !== undefined) && (
+                                <small>{[label(items, m.item), label(abilities, m.ab)].filter(Boolean).join(' · ')}</small>
+                              )}
+                              {m.mv.length > 0 && <small className={w.moves}>{m.mv.map((x) => (typeof x === 'string' ? x : (moves?.find((y) => y.id === x)?.n.fr ?? '…'))).join(', ')}</small>}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ))}
+          </section>
+        ))
+      )}
+      <WorldSource />
+    </>
+  )
+}

@@ -16,6 +16,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - [x] Détails 1 — barre réductible, onglet Champions, Types dans Plus, lieux des jeux récents (0.10.0)
 - [x] Détails 2 — Champions compétitif : team builder guidé, tier lists, méta et tournois, mes stats (0.11.0)
 - [x] Détails 3 — module 04.6 Pokémon autorisés, descriptions FR (Poképédia), talents des Méga récentes (0.12.0)
+- [x] Détails 4 — Plus : objets des jeux, dresseurs importants, carte interactive (0.13.0)
 
 ## Règles du projet
 - Interface 100 % en français ; nom anglais en secondaire (classe `.en`). **Aucun émoji** dans l'UI.
@@ -176,10 +177,22 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
   `data/pokepedia/flavor.json`, fusionné par build-data seulement là où PokéAPI n'a pas de texte français.
 - Talents vides dans PokéAPI (Méga récentes) : complétés depuis le Pokédex de Showdown (`missingAbilities`).
 
+## Monde des jeux (Plus : objets, dresseurs, carte)
+- `scripts/build-world.ts` (`npm run world`, après `npm run data:json`) : Poképédia, catégories « Lieu de Pokémon … »
+  par jeu (versions sœurs fusionnées : Cristal/Or-Argent, Platine/DP…), infobox (sorties nord/sud/est/ouest),
+  objets (le titre de section `{{jeu|…}}` prime sur `jeu=` du modèle), Pokémon sauvages (`#invoke:Tableau Pokémon`,
+  niveaux et taux), équipes des catégories Champion d'Arène / Membre du Conseil 4 (Maîtres d'après la profession) /
+  Rival. Instantanés versionnés `data/world/<jeu>.json` et `trainers.json`, copiés dans `public/data/world/`.
+- Carte : plan schématique en grille calculé au build (`layout`, liaisons rendues réciproques) ; pas de carte
+  officielle ni de coordonnées réelles. Lieux sans liaison listés sous la carte.
+- Pages : `src/pages/world/` (`/monde/objets`, `/monde/dresseurs`, `/monde/carte?lieu=…`), logique `src/world/world.ts`
+  (`useWorldGame` : jeu sélectionné s'il est couvert). Codes 05.7 à 05.9 ; l'onglet Plus reste actif.
+
 ## Commandes
 - `npm run data` — génère données + images + médias (sprites par jeu, animations, cris ; long la 1re fois)
 - `npm run meta` — instantané de la méta Champions (Smogon, Limitless)
 - `npm run pokepedia` — instantané des descriptions françaises (Poképédia)
+- `npm run world` — instantané des lieux, objets, Pokémon sauvages et dresseurs (Poképédia)
 - `npm run dev` — serveur de dev
 - `npm test` — tests (Vitest)
 - `npm run build` — vérification TypeScript + build de production

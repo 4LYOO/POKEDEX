@@ -111,7 +111,7 @@ export function parseDescriptions(wikitext: string): Record<string, string> {
 
 type Page = { title: string; missing?: boolean; revisions?: { slots: { main: { content: string } } }[] }
 
-async function fetchPages(titles: string[]): Promise<Map<string, string>> {
+export async function fetchPages(titles: string[]): Promise<Map<string, string>> {
   const out = new Map<string, string>()
   mkdirSync(CACHE, { recursive: true })
   const todo: string[] = []

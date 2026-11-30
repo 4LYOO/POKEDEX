@@ -861,9 +861,12 @@ function main() {
   })
   write('report.json', report)
   // Méta compétitive figée (scripts/build-meta.ts) : copiée telle quelle
-  const metaDir = join(ROOT, 'data/meta')
-  if (existsSync(metaDir))
-    for (const f of readdirSync(metaDir).filter((x) => x.endsWith('.json'))) write(`meta/${f}`, JSON.parse(readFileSync(join(metaDir, f), 'utf8')))
+  // et monde des jeux (scripts/build-world.ts : lieux, objets, Pokémon sauvages, dresseurs)
+  for (const dir of ['meta', 'world']) {
+    const src = join(ROOT, 'data', dir)
+    if (existsSync(src))
+      for (const f of readdirSync(src).filter((x) => x.endsWith('.json'))) write(`${dir}/${f}`, JSON.parse(readFileSync(join(src, f), 'utf8')))
+  }
   writeFileSync(join(ROOT, 'data/REPORT.md'), reportMarkdown(report, meta))
 
   const kb = (n: number) => `${(n / 1024).toFixed(0)} Ko`
@@ -1013,7 +1016,7 @@ function reportMarkdown(report: ReturnType<typeof buildReport>, meta: { builtAt:
     '',
     'Sources complémentaires (commits figés dans `data/source.json`) :',
     `- Pokémon Showdown (${SOURCE.showdown?.commit?.slice(0, 7) ?? '—'}) : Pokémon Champions (règlements, objets, attaques modifiées, attaques des Pokémon absents de PokéAPI).`,
-    '- Poképédia (www.pokepedia.fr, CC BY-NC-SA) : descriptions du Pokédex en français absentes de PokéAPI (instantané `data/pokepedia/flavor.json`).',
+    '- Poképédia (www.pokepedia.fr, CC BY-NC-SA) : descriptions du Pokédex en français absentes de PokéAPI (instantané `data/pokepedia/flavor.json`) ; lieux, objets, Pokémon sauvages et dresseurs importants (`data/world/`).',
     `- PKHeX (${SOURCE.pkhex?.commit?.slice(0, 7) ?? '—'}) : lieux de capture de Diamant Étincelant / Perle Scintillante, Légendes Arceus, Écarlate / Violet (versions confondues) et Légendes Z-A, sans taux d'apparition.`,
     '',
     '## Par jeu',

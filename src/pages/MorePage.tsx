@@ -6,7 +6,15 @@ import styles from './pages.module.css'
 type Item = { label: string; to?: string; step?: number }
 
 const GROUPS: { title: string; items: Item[] }[] = [
-  { title: 'Types', items: [{ label: 'Types et table des types', to: '/types' }] },
+  {
+    title: 'Types et monde',
+    items: [
+      { label: 'Types et table des types', to: '/types' },
+      { label: 'Objets des jeux et où les trouver', to: '/monde/objets' },
+      { label: 'Dresseurs importants et leurs équipes', to: '/monde/dresseurs' },
+      { label: 'Carte interactive', to: '/monde/carte' },
+    ],
+  },
   {
     title: 'Index',
     items: [

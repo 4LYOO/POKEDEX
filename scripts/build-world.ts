@@ -1,0 +1,532 @@
+/**
+ * « Monde » des jeux, relevé sur Poképédia (www.pokepedia.fr, CC BY-NC-SA) via son API MediaWiki :
+ * - lieux de chaque jeu (catégories « Lieu de Pokémon … ») : sorties (pour la carte), objets, Pokémon sauvages et taux ;
+ * - dresseurs importants (Champions d'Arène, Conseil 4 et Maîtres, rivaux) et leurs équipes par jeu.
+ *
+ * Instantanés versionnés dans data/world/ (copiés dans public/data/world/ par build-data).
+ * Usage : node scripts/build-world.ts (après npm run data:json). Requêtes groupées par 50 pages, 1 par seconde.
+ */
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { cleanWikitext, fetchPages } from './build-pokepedia.ts'
+
+const ROOT = process.cwd()
+const OUT = join(ROOT, 'data/world')
+const API = 'https://www.pokepedia.fr/api.php'
+const UA = 'pokedex-pwa-data-build/1.0 (instantané de données, usage personnel)'
+
+/** Jeux (groupes de versions PokéAPI) et catégorie Poképédia de leurs lieux. */
+export const GAME_CATEGORIES: [string, string][] = [
+  ['red-blue', 'Lieu de Pokémon Rouge et Bleu'],
+  ['yellow', 'Lieu de Pokémon Jaune'],
+  ['gold-silver', 'Lieu de Pokémon Or et Argent'],
+  ['crystal', 'Lieu de Pokémon Cristal'],
+  ['ruby-sapphire', 'Lieu de Pokémon Rubis et Saphir'],
+  ['emerald', 'Lieu de Pokémon Émeraude'],
+  ['firered-leafgreen', 'Lieu de Pokémon Rouge Feu et Vert Feuille'],
+  ['diamond-pearl', 'Lieu de Pokémon Diamant et Perle'],
+  ['platinum', 'Lieu de Pokémon Platine'],
+  ['heartgold-soulsilver', 'Lieu de Pokémon Or HeartGold et Argent SoulSilver'],
+  ['black-white', 'Lieu de Pokémon Noir et Blanc'],
+  ['black-2-white-2', 'Lieu de Pokémon Noir 2 et Blanc 2'],
+  ['x-y', 'Lieu de Pokémon X et Y'],
+  ['omega-ruby-alpha-sapphire', 'Lieu de Pokémon Rubis Oméga et Saphir Alpha'],
+  ['sun-moon', 'Lieu de Pokémon Soleil et Lune'],
+  ['ultra-sun-ultra-moon', 'Lieu de Pokémon Ultra-Soleil et Ultra-Lune'],
+  ['lets-go-pikachu-lets-go-eevee', "Lieu de Pokémon : Let's Go, Pikachu et Let's Go, Évoli"],
+  ['sword-shield', 'Lieu de Pokémon Épée et Bouclier'],
+  ['brilliant-diamond-shining-pearl', 'Lieu de Pokémon Diamant Étincelant et Perle Scintillante'],
+  ['legends-arceus', 'Lieu de Légendes Pokémon : Arceus'],
+  ['scarlet-violet', 'Lieu de Pokémon Écarlate et Violet'],
+  ['legends-za', 'Lieu de Légendes Pokémon : Z-A'],
+]
+
+const TRAINER_CATEGORIES: [string, string][] = [
+  ['gym', "Champion d'Arène"],
+  ['elite', 'Membre du Conseil 4'],
+  ['rival', 'Rival'],
+]
+
+/** Codes de jeux de Poképédia → groupes de versions (clé normalisée : sans accents, majuscules). */
+const CODE_MAP: Record<string, string[]> = {
+  RB: ['red-blue'], R: ['red-blue'], B: ['red-blue'], RBJ: ['red-blue', 'yellow'], J: ['yellow'],
+  OA: ['gold-silver'], O: ['gold-silver'], A: ['gold-silver'], C: ['crystal'], OAC: ['gold-silver', 'crystal'],
+  RS: ['ruby-sapphire'], RU: ['ruby-sapphire'], SA: ['ruby-sapphire'], E: ['emerald'], EM: ['emerald'], RSE: ['ruby-sapphire', 'emerald'],
+  RFVF: ['firered-leafgreen'], RF: ['firered-leafgreen'], VF: ['firered-leafgreen'],
+  DP: ['diamond-pearl'], D: ['diamond-pearl'], P: ['diamond-pearl'], PT: ['platinum'], DPP: ['diamond-pearl', 'platinum'], DPPT: ['diamond-pearl', 'platinum'],
+  HGSS: ['heartgold-soulsilver'], HG: ['heartgold-soulsilver'], SS: ['heartgold-soulsilver'],
+  NB: ['black-white'], N: ['black-white'], NO: ['black-white'], BL: ['black-white'],
+  N2B2: ['black-2-white-2'], NO2: ['black-2-white-2'], BL2: ['black-2-white-2'], N2: ['black-2-white-2'], B2: ['black-2-white-2'],
+  XY: ['x-y'], X: ['x-y'], Y: ['x-y'], ROSA: ['omega-ruby-alpha-sapphire'], RO: ['omega-ruby-alpha-sapphire'],
+  SL: ['sun-moon'], S: ['sun-moon'], L: ['sun-moon'], USUL: ['ultra-sun-ultra-moon'], US: ['ultra-sun-ultra-moon'], UL: ['ultra-sun-ultra-moon'],
+  LGPE: ['lets-go-pikachu-lets-go-eevee'], LGP: ['lets-go-pikachu-lets-go-eevee'], LGE: ['lets-go-pikachu-lets-go-eevee'],
+  EB: ['sword-shield'], EP: ['sword-shield'], BO: ['sword-shield'],
+  DEPS: ['brilliant-diamond-shining-pearl'], DE: ['brilliant-diamond-shining-pearl'], PS: ['brilliant-diamond-shining-pearl'],
+  LPA: ['legends-arceus'], EV: ['scarlet-violet'], EC: ['scarlet-violet'], VI: ['scarlet-violet'], LPZA: ['legends-za'],
+}
+const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().trim()
+export function gamesOf(code: string): string[] {
+  const c = norm(code)
+  if (CODE_MAP[c]) return CODE_MAP[c]
+  // Codes combinés (« SLUSUL », « NBN2B2 ») : découpage glouton en codes connus
+  const out: string[] = []
+  let rest = c
+  while (rest) {
+    const k = Object.keys(CODE_MAP)
+      .filter((x) => x.length > 1 && rest.startsWith(x))
+      .sort((a, b) => b.length - a.length)[0]
+    if (!k) return out.length ? [...new Set(out)] : []
+    out.push(...CODE_MAP[k])
+    rest = rest.slice(k.length)
+  }
+  return [...new Set(out)]
+}
+
+// ---------------------------------------------------------------- Analyse du wikitexte
+
+/** Paramètres « | clé=valeur » d'un modèle (premier niveau seulement). */
+export function templateParams(body: string): Record<string, string> {
+  const out: Record<string, string> = {}
+  let depth = 0
+  let cur = ''
+  const parts: string[] = []
+  for (let i = 0; i < body.length; i++) {
+    const two = body.slice(i, i + 2)
+    if (two === '{{' || two === '[[') {
+      depth++
+      cur += two
+      i++
+      continue
+    }
+    if (two === '}}' || two === ']]') {
+      depth--
+      cur += two
+      i++
+      continue
+    }
+    if (body[i] === '|' && depth === 0) {
+      parts.push(cur)
+      cur = ''
+      continue
+    }
+    cur += body[i]
+  }
+  parts.push(cur)
+  for (const p of parts) {
+    const eq = p.indexOf('=')
+    if (eq > 0) out[p.slice(0, eq).trim()] = p.slice(eq + 1).replace(/<!--[\s\S]*?-->/g, '').trim()
+  }
+  return out
+}
+
+/** Contenu d'un modèle {{Nom …}} à partir de sa position (gère l'imbrication). */
+function templateAt(text: string, start: number): string {
+  let depth = 0
+  for (let i = start; i < text.length - 1; i++) {
+    if (text.startsWith('{{', i)) {
+      depth++
+      i++
+    } else if (text.startsWith('}}', i)) {
+      depth--
+      i++
+      if (depth === 0) return text.slice(start + 2, i - 1)
+    }
+  }
+  return text.slice(start + 2)
+}
+
+/** Section de niveau 2 dont le titre correspond (jusqu'à la section suivante de même niveau). */
+function section(text: string, title: RegExp): string {
+  const lines = text.split('\n')
+  const i = lines.findIndex((l) => /^==[^=]/.test(l) && title.test(l))
+  if (i < 0) return ''
+  const j = lines.findIndex((l, k) => k > i && /^==[^=]/.test(l))
+  return lines.slice(i + 1, j < 0 ? undefined : j).join('\n')
+}
+
+const links = (s: string) => [...s.matchAll(/\[\[([^\]|#]+)(?:[^\]]*)\]\]/g)].map((m) => m[1].trim())
+
+export type RawItem = { name: string; games: string[]; qty: number; how: string; kind: string }
+export type RawWild = { games: string[]; method: string; name: string; form: string | null; levels: string | null; rate: string | null; note: string | null }
+
+/** Noms abrégés des anciens jeux → nom actuel. */
+const ITEM_ALIASES: Record<string, string> = {
+  'Morc. Étoile': "Morceau d'Étoile",
+  'Pouss.Étoile': 'Poussière Étoile',
+  'Écaille Cœur': 'Écaillecœur',
+}
+
+/** Objets d'une page de lieu : lignes « | {{Objet|Nom|jeu=…}} » suivies de la description. */
+export function parseItems(text: string): RawItem[] {
+  const sec = section(text, /Objet/)
+  const lines = sec.split('\n')
+  const out: RawItem[] = []
+  let kind = ''
+  let headingGames: string[] = []
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i]
+    const h = l.match(/^=+\s*(.*?)\s*=+$/)
+    if (h) {
+      const jeuH = h[1].match(/\{\{jeu\|([^}|]+)/i)
+      if (jeuH) headingGames = gamesOf(jeuH[1])
+      else if (/génération/i.test(h[1])) headingGames = []
+      kind = cleanWikitext(h[1])
+      continue
+    }
+    const jeu = l.match(/^;\s*\{\{jeu\|([^}|]+)/i)
+    if (jeu) headingGames = gamesOf(jeu[1])
+    const head = l.match(/^!\s*(?:[^|]*\|)?\s*(.+)$/)
+    if (head && !/^!\s*$/.test(l) && !/Obtention|Localisation/.test(l)) kind = cleanWikitext(head[1])
+    const it = l.match(/^\|\s*\{\{Objet\|([^}]*)\}\}\s*(?:×\s*(\d+))?/)
+    if (!it) continue
+    const params = it[1].split('|')
+    const name = ITEM_ALIASES[params[0].trim()] ?? params[0].trim()
+    const jeuParam = params.find((p) => p.startsWith('jeu='))?.slice(4)
+    // Le titre de section ({{jeu|RBJ}}) prime : le paramètre jeu= du modèle désigne surtout l'image
+    const games = headingGames.length ? headingGames : jeuParam ? gamesOf(jeuParam) : []
+    const next = lines[i + 1] ?? ''
+    const how = next.startsWith('|') && !/^\|\s*(-|\}|\{\{Objet)/.test(next) ? cleanWikitext(next.slice(1)) : ''
+    if (games.length) out.push({ name, games, qty: Number(it[2] ?? 1), how, kind })
+  }
+  return out
+}
+
+/** Pokémon sauvages : blocs {{#invoke:Tableau Pokémon|sauvage|jeu=…| méthode / « Nom / niveau(..) taux(..) » }}. */
+export function parseWild(text: string): RawWild[] {
+  const out: RawWild[] = []
+  for (const m of text.matchAll(/\{\{#invoke:Tableau Pokémon\|sauvage\|/g)) {
+    const body = templateAt(text, m.index!)
+    const jeu = body.match(/jeu=([^|\n]+)/)?.[1] ?? ''
+    const games = gamesOf(jeu)
+    if (!games.length) continue
+    let method = ''
+    for (const raw of body.split('\n').slice(1)) {
+      const line = raw.trim()
+      if (!line || line.startsWith('}}')) continue
+      if (!line.includes('/')) {
+        method = cleanWikitext(line)
+        continue
+      }
+      const [head, ...segs] = line.split('/').map((x) => x.trim())
+      const form = head.match(/forme\(([^)]*)\)/)?.[1] ?? null
+      const name = cleanWikitext(head.replace(/forme\([^)]*\)/, '').replace(/\w+\([^)]*\)/g, ''))
+      const seg = segs.join(' / ')
+      const levels = seg.match(/niveau\(([^)]*)\)/)?.[1] ?? null
+      const rates = [...seg.matchAll(/taux(?:-([a-z]+))?\(([^)]*)\)/g)].map(([, when, v]) => {
+        const [val, ver] = v.split(',').map((x) => x.trim())
+        return { when: when ?? '', val: cleanWikitext(val), ver: ver ?? null }
+      })
+      const rate = rates.length ? rates.map((r) => (r.when ? `${r.val} (${r.when})` : r.val)).join(', ') : null
+      const note = rates.find((r) => r.ver)?.ver ?? null
+      if (name) out.push({ games, method, name, form, levels, rate: rate === '-' ? null : rate, note })
+    }
+  }
+  return out
+}
+
+/** Infobox du lieu : type, région, sorties. */
+export function parseInfobox(text: string) {
+  const m = text.match(/\{\{Infobox (Route|Ville|Lieu|Bâtiment|Grotte|Zone|Village)?/i)
+  if (!m) return null
+  const p = templateParams(templateAt(text, m.index!).replace(/^Infobox[^|]*/, ''))
+  const exits: Record<'n' | 's' | 'e' | 'w', string[]> = { n: [], s: [], e: [], w: [] }
+  for (const [k, v] of Object.entries(p)) {
+    const dir = k.match(/^(?:sortie)?(nord|sud|est|ouest)$/)?.[1]
+    if (!dir) continue
+    const key = ({ nord: 'n', sud: 's', est: 'e', ouest: 'w' } as const)[dir as 'nord']
+    exits[key].push(...links(v))
+  }
+  const kind = (m[1] ?? 'Lieu').toLowerCase()
+  return { kind, region: cleanWikitext(p['région'] ?? ''), exits, inside: links(p['enclave'] ?? '') }
+}
+
+export type RawTeam = { games: string[]; label: string; title: string; party: { name: string; level: number | null; item: string | null; ability: string | null; moves: string[]; gender: string | null }[] }
+
+/** Équipes d'un personnage : titres {{Jeu|…}} puis modèles {{Tableau Dresseur …}}. */
+export function parseTeams(text: string): RawTeam[] {
+  const sec = section(text, /Dans les jeux vidéo/)
+  const out: RawTeam[] = []
+  let games: string[] = []
+  let label = ''
+  let level4 = 0
+  const lines = sec.split('\n')
+  let offset = 0
+  for (const line of lines) {
+    const h = line.match(/^(=+)\s*(.*?)\s*=+$/)
+    if (h) {
+      const lv = h[1].length
+      const jeu = h[2].match(/\{\{jeu\|([^}|]+)/i)
+      if (jeu) {
+        games = gamesOf(jeu[1])
+        level4 = lv
+        label = ''
+      } else if (lv > level4 && level4) label = cleanWikitext(h[2])
+      else if (lv <= level4) {
+        games = []
+        level4 = 0
+      }
+    }
+    const idx = line.indexOf('{{Tableau Dresseur')
+    if (idx >= 0 && games.length) {
+      const body = templateAt(sec, offset + idx)
+      const p = templateParams(body.replace(/^Tableau Dresseur/, ''))
+      const party: RawTeam['party'] = []
+      for (let k = 1; k <= 6; k++) {
+        const name = p[`p${k}-nom`]
+        if (!name) continue
+        party.push({
+          name: cleanWikitext(name),
+          level: Number(p[`p${k}-niveau`]) || null,
+          item: p[`p${k}-objet`] ? cleanWikitext(p[`p${k}-objet`]) : null,
+          ability: p[`p${k}-talent`] ? cleanWikitext(p[`p${k}-talent`]) : null,
+          moves: [1, 2, 3, 4].map((n) => p[`p${k}-capacité${n}`]).filter(Boolean).map((x) => cleanWikitext(x!)),
+          gender: p[`p${k}-sexe`] ?? null,
+        })
+      }
+      if (party.length) out.push({ games, label, title: cleanWikitext((p['d-nom'] ?? '').replace(/<br\s*\/?>/g, ' · ')), party })
+    }
+    offset += line.length + 1
+  }
+  return out
+}
+
+// ---------------------------------------------------------------- Carte schématique
+
+/** Disposition en grille d'après les sorties nord/sud/est/ouest (parcours en largeur, cases libres les plus proches). */
+export function layout(nodes: string[], oneWay: Map<string, Record<'n' | 's' | 'e' | 'w', string[]>>): Map<string, [number, number]> {
+  // Liaisons réciproques : « A au nord de B » implique « B au sud de A » (souvent noté d'un seul côté)
+  const OPP = { n: 's', s: 'n', e: 'w', w: 'e' } as const
+  const exits = new Map<string, Record<'n' | 's' | 'e' | 'w', string[]>>()
+  const get = (k: string) => exits.get(k) ?? (exits.set(k, { n: [], s: [], e: [], w: [] }), exits.get(k)!)
+  for (const [a, dirs] of oneWay)
+    for (const [d, list] of Object.entries(dirs) as ['n' | 's' | 'e' | 'w', string[]][])
+      for (const b of list) {
+        if (!get(a)[d].includes(b)) get(a)[d].push(b)
+        if (!Object.values(get(b)).flat().includes(a)) get(b)[OPP[d]].push(a)
+      }
+  const pos = new Map<string, [number, number]>()
+  const used = new Set<string>()
+  const DIR = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] } as const
+  const set = new Set(nodes)
+  const degree = (n: string) => Object.values(exits.get(n) ?? {}).flat().filter((x) => set.has(x)).length
+  const free = (x: number, y: number) => !used.has(`${x},${y}`)
+  const place = (n: string, x: number, y: number) => {
+    pos.set(n, [x, y])
+    used.add(`${x},${y}`)
+  }
+  let offsetX = 0
+  const pending = [...nodes].sort((a, b) => degree(b) - degree(a))
+  for (const root of pending) {
+    if (pos.has(root) || degree(root) === 0) continue
+    place(root, offsetX, 0)
+    const queue = [root]
+    let maxX = offsetX
+    while (queue.length) {
+      const cur = queue.shift()!
+      const [cx, cy] = pos.get(cur)!
+      for (const [d, list] of Object.entries(exits.get(cur) ?? {}) as ['n' | 's' | 'e' | 'w', string[]][]) {
+        for (const nb of list) {
+          if (!set.has(nb) || pos.has(nb)) continue
+          const [dx, dy] = DIR[d]
+          let x = cx + dx
+          let y = cy + dy
+          for (let step = 0; step < 4 && !free(x, y); step++) {
+            x += dx
+            y += dy
+          }
+          if (!free(x, y)) {
+            // Case libre la plus proche
+            search: for (let r = 1; r < 8; r++)
+              for (let ox = -r; ox <= r; ox++)
+                for (let oy = -r; oy <= r; oy++)
+                  if (free(cx + dx + ox, cy + dy + oy)) {
+                    x = cx + dx + ox
+                    y = cy + dy + oy
+                    break search
+                  }
+          }
+          place(nb, x, y)
+          maxX = Math.max(maxX, x)
+          queue.push(nb)
+        }
+      }
+    }
+    offsetX = maxX + 3 // composante suivante à droite
+  }
+  // Normalisation (coordonnées positives)
+  const xs = [...pos.values()].map((p) => p[0])
+  const ys = [...pos.values()].map((p) => p[1])
+  const minX = Math.min(0, ...xs)
+  const minY = Math.min(0, ...ys)
+  for (const [k, [x, y]] of pos) pos.set(k, [x - minX, y - minY])
+  return pos
+}
+
+// ---------------------------------------------------------------- Téléchargement
+
+async function categoryMembers(category: string): Promise<string[]> {
+  const out: string[] = []
+  let cont: string | undefined
+  do {
+    const params = new URLSearchParams({ action: 'query', list: 'categorymembers', cmtitle: `Catégorie:${category}`, cmlimit: '500', cmnamespace: '0', format: 'json', formatversion: '2' })
+    if (cont) params.set('cmcontinue', cont)
+    const res = await fetch(`${API}?${params}`, { headers: { 'User-Agent': UA } })
+    const json = (await res.json()) as { query: { categorymembers: { title: string }[] }; continue?: { cmcontinue: string } }
+    out.push(...json.query.categorymembers.map((m) => m.title))
+    cont = json.continue?.cmcontinue
+    await new Promise((r) => setTimeout(r, 1000))
+  } while (cont)
+  return out
+}
+
+// ---------------------------------------------------------------- Assemblage
+
+type Core = {
+  species: { id: number; n: { fr: string } }[]
+  pokemon: { id: number; sp: number; def?: boolean; n?: { fr: string }; fn?: { fr: string } }[]
+}
+
+const slug = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+
+async function main() {
+  const read = (f: string) => JSON.parse(readFileSync(join(ROOT, 'public/data', f), 'utf8'))
+  const core = read('core.json') as Core
+  const items = read('items.json') as { id: number; n: { fr: string } }[]
+  const moves = read('moves.json') as { id: number; n: { fr: string } }[]
+  const abilities = read('abilities.json') as { id: number; n: { fr: string } }[]
+  const key = (s: string) => slug(s).replace(/-/g, '')
+  const itemId = new Map(items.map((i) => [key(i.n.fr), i.id]))
+  const moveId = new Map(moves.map((m) => [key(m.n.fr), m.id]))
+  const abilityId = new Map(abilities.map((a) => [key(a.n.fr), a.id]))
+  const speciesId = new Map(core.species.map((s) => [key(s.n.fr), s.id]))
+  const pokemonId = (name: string, form: string | null): number | null => {
+    const sp = speciesId.get(key(name))
+    if (!sp) return null
+    const varieties = core.pokemon.filter((p) => p.sp === sp)
+    if (form) {
+      const f = key(form)
+      const v = varieties.find((p) => key(p.fn?.fr ?? p.n?.fr ?? '').includes(f))
+      if (v) return v.id
+    }
+    return varieties.find((p) => p.def)?.id ?? varieties[0]?.id ?? null
+  }
+  const unknown = new Map<string, number>()
+  const miss = (k: string) => unknown.set(k, (unknown.get(k) ?? 0) + 1)
+
+  // --- Lieux par jeu
+  const perGame = new Map<string, string[]>()
+  for (const [game, cat] of GAME_CATEGORIES) perGame.set(game, await categoryMembers(cat))
+  // Versions sœurs : mêmes lieux (Cristal ↔ Or/Argent, Platine ↔ Diamant/Perle…)
+  const SIBLINGS: [string, string][] = [
+    ['crystal', 'gold-silver'],
+    ['yellow', 'red-blue'],
+    ['emerald', 'ruby-sapphire'],
+    ['platinum', 'diamond-pearl'],
+    ['ultra-sun-ultra-moon', 'sun-moon'],
+    ['black-2-white-2', 'black-white'],
+  ]
+  for (const [a, b] of SIBLINGS) {
+    const union = [...new Set([...perGame.get(a)!, ...perGame.get(b)!])]
+    perGame.set(a, union)
+    perGame.set(b, union)
+  }
+  const allPlaces = [...new Set([...perGame.values()].flat())]
+  console.log(`Lieux : ${allPlaces.length} pages`)
+  const content = await fetchPages(allPlaces)
+
+  mkdirSync(OUT, { recursive: true })
+  for (const [game, titles] of perGame) {
+    const places = titles
+      .map((title) => {
+        const text = content.get(title)
+        if (!text) return null
+        const info = parseInfobox(text)
+        const itemsHere = parseItems(text)
+          .filter((x) => x.games.includes(game))
+          .map((x) => {
+            const id = itemId.get(key(x.name)) ?? null
+            if (id === null) miss(`objet:${x.name}`)
+            return { n: x.name, id, q: x.qty > 1 ? x.qty : undefined, how: x.how || undefined, k: x.kind || undefined }
+          })
+        const wildHere = parseWild(text).filter((x) => x.games.includes(game))
+        const byMethod = new Map<string, { p: number | null; n: string; lv?: string; r?: string; v?: string }[]>()
+        for (const w of wildHere) {
+          const p = pokemonId(w.name, w.form)
+          if (p === null) miss(`pokémon:${w.name}`)
+          const list = byMethod.get(w.method) ?? []
+          list.push({ p, n: w.name + (w.form ? ` (${w.form})` : ''), lv: w.levels ?? undefined, r: w.rate ?? undefined, v: w.note ?? undefined })
+          byMethod.set(w.method, list)
+        }
+        return {
+          id: slug(title),
+          name: title.replace(/\s*\([^)]*\)$/, ''),
+          page: title,
+          kind: info?.kind ?? 'lieu',
+          region: info?.region || undefined,
+          exits: info?.exits,
+          inside: info?.inside,
+          items: itemsHere,
+          wild: [...byMethod].map(([method, list]) => ({ m: method, list })),
+        }
+      })
+      .filter((x): x is NonNullable<typeof x> => x !== null)
+    // Carte schématique : sorties vers des lieux du même jeu
+    const titleSet = new Set(places.map((p) => p.page))
+    const exits = new Map(places.map((p) => [p.page, p.exits ?? { n: [], s: [], e: [], w: [] }]))
+    const pos = layout([...titleSet], exits)
+    const idOf = new Map(places.map((p) => [p.page, p.id]))
+    const out = places.map((p) => ({
+      ...p,
+      exits: p.exits ? Object.fromEntries(Object.entries(p.exits).map(([d, l]) => [d, l.filter((t) => titleSet.has(t)).map((t) => idOf.get(t))]).filter(([, l]) => (l as string[]).length)) : undefined,
+      inside: p.inside?.filter((t) => titleSet.has(t)).map((t) => idOf.get(t)),
+      xy: pos.get(p.page),
+      page: undefined,
+    }))
+    writeFileSync(join(OUT, `${game}.json`), JSON.stringify({ game, places: out }))
+    console.log(`  ${game} : ${out.length} lieux, ${out.filter((p) => p.xy).length} sur la carte, ${out.reduce((a, p) => a + p.items.length, 0)} objets`)
+  }
+
+  // --- Dresseurs importants
+  const trainers: { id: string; name: string; role: string; teams: unknown[] }[] = []
+  const rolePages = new Map<string, string>()
+  for (const [role, cat] of TRAINER_CATEGORIES) for (const t of await categoryMembers(cat)) if (!rolePages.has(t)) rolePages.set(t, role)
+  const tContent = await fetchPages([...rolePages.keys()])
+  for (const [title, role] of rolePages) {
+    const text = tContent.get(title)
+    if (!text) continue
+    const profession = cleanWikitext(text.match(/\|\s*profession\s*=([^\n]*)/)?.[1] ?? '')
+    const teams = parseTeams(text).map((t) => ({
+      g: t.games,
+      label: t.label || undefined,
+      title: t.title || undefined,
+      party: t.party.map((m) => {
+        const p = pokemonId(m.name, null)
+        if (p === null) miss(`pokémon:${m.name}`)
+        return {
+          p,
+          n: m.name,
+          lv: m.level ?? undefined,
+          item: m.item ? (itemId.get(key(m.item)) ?? m.item) : undefined,
+          ab: m.ability ? (abilityId.get(key(m.ability)) ?? m.ability) : undefined,
+          mv: m.moves.map((x) => moveId.get(key(x)) ?? x),
+        }
+      }),
+    }))
+    if (!teams.length) continue
+    const finalRole = role === 'elite' && /Maître/.test(profession) ? 'champion' : role
+    trainers.push({ id: slug(title), name: title.replace(/\s*\([^)]*\)$/, ''), role: finalRole, teams })
+  }
+  writeFileSync(join(OUT, 'trainers.json'), JSON.stringify({ source: 'Poképédia (www.pokepedia.fr), CC BY-NC-SA', fetchedAt: new Date().toISOString().slice(0, 10), trainers }))
+  console.log(`Dresseurs : ${trainers.length}, ${trainers.reduce((a, t) => a + t.teams.length, 0)} équipes`)
+  const top = [...unknown].sort((a, b) => b[1] - a[1]).slice(0, 25)
+  if (top.length) console.log('Non reconnus (extrait) :', top.map(([k, n]) => `${k}×${n}`).join(' · '))
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) await main()

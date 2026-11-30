@@ -67,7 +67,7 @@ export function TabBar() {
   }, [])
 
   // Les sous-pages de « Plus » (types, comparateur, index, favoris) gardent l'onglet Plus actif
-  const MORE_PAGES = ['/types', '/comparer', '/index', '/favoris']
+  const MORE_PAGES = ['/types', '/monde', '/comparer', '/index', '/favoris']
   // Une équipe Champions s'édite sous /equipes mais appartient à l'onglet Champions
   const teamId = pathname.match(/^\/equipes\/([^/]+)/)?.[1]
   const team = useTeam(teamId)

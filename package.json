@@ -1,7 +1,7 @@
 {
   "name": "pokedex",
   "private": true,
-  "version": "0.12.0",
+  "version": "0.13.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -14,7 +14,8 @@
     "test": "vitest run",
     "data:media": "NODE_USE_ENV_PROXY=1 node scripts/build-media.ts",
     "meta": "NODE_USE_ENV_PROXY=1 node scripts/build-meta.ts",
-    "pokepedia": "NODE_USE_ENV_PROXY=1 node scripts/build-pokepedia.ts"
+    "pokepedia": "NODE_USE_ENV_PROXY=1 node scripts/build-pokepedia.ts",
+    "world": "NODE_USE_ENV_PROXY=1 node scripts/build-world.ts"
   },
   "dependencies": {
     "@tanstack/react-virtual": "^3.14.29",

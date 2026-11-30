@@ -27,6 +27,9 @@ import { TierListPage } from './pages/champions/TierListPage'
 import { MetaPage, TournamentPage } from './pages/champions/MetaPage'
 import { MetaPokemonPage } from './pages/champions/MetaPokemonPage'
 import { StatsPage } from './pages/champions/StatsPage'
+import { ItemsWorldPage } from './pages/world/ItemsWorldPage'
+import { TrainersPage } from './pages/world/TrainersPage'
+import { MapPage } from './pages/world/MapPage'
 import { TypeDetailPage } from './pages/TypeDetailPage'
 import { MorePage } from './pages/MorePage'
 import { ComparePage } from './pages/ComparePage'
@@ -94,6 +97,9 @@ function Shell() {
           <Route path="/champions/reglement" element={<ChampionsRulesPage />} />
           <Route path="/champions/autorises" element={<ChampionsRulesPage mode="roster" />} />
           <Route path="/types" element={<TypesPage />} />
+          <Route path="/monde/objets" element={<ItemsWorldPage />} />
+          <Route path="/monde/dresseurs" element={<TrainersPage />} />
+          <Route path="/monde/carte" element={<MapPage />} />
           <Route path="/types/:key" element={<TypeDetailPage />} />
           <Route path="/plus" element={<MorePage />} />
           <Route path="/comparer" element={<ComparePage />} />

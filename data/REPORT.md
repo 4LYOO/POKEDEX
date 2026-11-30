@@ -1,6 +1,6 @@
 # Rapport des données manquantes
 
-Généré le 30/11/2026 11:12:14 à partir de PokéAPI (commit de6760b).
+Généré le 30/11/2026 17:58:28 à partir de PokéAPI (commit de6760b).
 
 Contenu : 1025 espèces, 1351 Pokémon (variétés), 1579 formes, 920 attaques, 314 talents, 481 objets.
 
@@ -8,7 +8,7 @@ Les manques se corrigent dans `data/overrides/` (voir le README de ce dossier). 
 
 Sources complémentaires (commits figés dans `data/source.json`) :
 - Pokémon Showdown (51d66c4) : Pokémon Champions (règlements, objets, attaques modifiées, attaques des Pokémon absents de PokéAPI).
-- Poképédia (www.pokepedia.fr, CC BY-NC-SA) : descriptions du Pokédex en français absentes de PokéAPI (instantané `data/pokepedia/flavor.json`).
+- Poképédia (www.pokepedia.fr, CC BY-NC-SA) : descriptions du Pokédex en français absentes de PokéAPI (instantané `data/pokepedia/flavor.json`) ; lieux, objets, Pokémon sauvages et dresseurs importants (`data/world/`).
 - PKHeX (ab1e177) : lieux de capture de Diamant Étincelant / Perle Scintillante, Légendes Arceus, Écarlate / Violet (versions confondues) et Légendes Z-A, sans taux d'apparition.
 
 ## Par jeu
