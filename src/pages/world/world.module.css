@@ -324,46 +324,6 @@
   image-rendering: pixelated;
   user-select: none;
 }
-.zone {
-  position: absolute;
-  min-width: 14px;
-  min-height: 14px;
-  border-radius: 4px;
-  background: transparent;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0);
-  transition: box-shadow 160ms, background 160ms;
-}
-/* Zone tactile élargie autour des petits lieux */
-.zone::after {
-  content: '';
-  position: absolute;
-  inset: -8px;
-}
-.zone:hover,
-.zone:focus-visible {
-  background: rgba(255, 255, 255, 0.18);
-  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.8);
-}
-.zone[data-selected] {
-  z-index: 2;
-  background: rgba(255, 60, 90, 0.28);
-  box-shadow:
-    inset 0 0 0 2px #fff,
-    0 0 0 2px var(--accent-bright),
-    0 0 14px 3px var(--accent-glow);
-  animation: zonePulse 1.4s ease-in-out infinite;
-}
-@keyframes zonePulse {
-  50% {
-    background: rgba(255, 60, 90, 0.1);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .zone[data-selected] {
-    animation: none;
-  }
-}
-
 /* Sprite du dresseur à côté de son nom */
 .trainerHead {
   display: flex;
@@ -393,27 +353,74 @@
   image-rendering: pixelated;
 }
 
-/* Cartes complètes (Galar, Paldea…) : lieux repérés par un point toujours visible */
-.zone[data-pin] {
-  min-width: 10px;
-  min-height: 10px;
+/* Zones dessinées sur la carte : contour discret, lieu choisi surligné */
+.gameMap {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.gameMap img {
+  image-rendering: auto;
+}
+.gameMap[data-pixel] img {
+  image-rendering: pixelated;
+}
+.zoneLayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.zoneShape {
+  fill: rgba(255, 255, 255, 0);
+  stroke: rgba(255, 255, 255, 0.32);
+  stroke-width: 1;
+}
+.zoneShape[data-selected] {
+  fill: rgba(255, 60, 90, 0.42);
+  stroke: #fff;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 3px var(--accent-bright));
+  animation: zonePulse 1.4s ease-in-out infinite;
+}
+@keyframes zonePulse {
+  50% {
+    fill: rgba(255, 60, 90, 0.16);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zoneShape[data-selected] {
+    animation: none;
+  }
+}
+
+/* Cartes complètes (Galar, Paldea…) : lieux repérés par un point centré sur leur position */
+.pin {
+  position: absolute;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  background: rgba(255, 60, 90, 0.9);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background: rgba(255, 60, 90, 0.92);
   box-shadow:
     0 0 0 2px #fff,
     0 1px 4px rgba(0, 0, 0, 0.5);
 }
-.zone[data-pin][data-selected] {
+.pin[data-selected] {
+  z-index: 2;
+  width: 16px;
+  height: 16px;
   background: #fff;
   box-shadow:
     0 0 0 3px var(--accent-bright),
     0 0 14px 4px var(--accent-glow);
 }
-.zone[data-pin]:not([data-minor]) {
-  z-index: 2;
-}
-.zone[data-pin][data-minor] {
-  min-width: 7px;
-  min-height: 7px;
-  background: rgba(255, 196, 60, 0.95);
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

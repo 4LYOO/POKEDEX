@@ -1,0 +1,669 @@
+{
+ "source": "Serebii Pokéarth (www.serebii.net/pokearth/kalos/)",
+ "width": 320,
+ "height": 210,
+ "areas": [
+  {
+   "title": "Route 1",
+   "href": "/pokearth/kalos/route1.shtml",
+   "shape": "rect",
+   "coords": [
+    210,
+    163,
+    213,
+    173
+   ]
+  },
+  {
+   "title": "Route 2",
+   "href": "/pokearth/kalos/route2.shtml",
+   "shape": "rect",
+   "coords": [
+    209,
+    140,
+    214,
+    150
+   ]
+  },
+  {
+   "title": "Route 3",
+   "href": "/pokearth/kalos/route3.shtml",
+   "shape": "poly",
+   "coords": [
+    203,
+    124,
+    200,
+    124,
+    206,
+    132,
+    209,
+    131
+   ]
+  },
+  {
+   "title": "Route 4",
+   "href": "/pokearth/kalos/route4.shtml",
+   "shape": "poly",
+   "coords": [
+    176,
+    90,
+    173,
+    90,
+    190,
+    114,
+    193,
+    114
+   ]
+  },
+  {
+   "title": "Route 5",
+   "href": "/pokearth/kalos/route5.shtml",
+   "shape": "poly",
+   "coords": [
+    137,
+    115,
+    133,
+    115,
+    154,
+    89,
+    157,
+    92
+   ]
+  },
+  {
+   "title": "Route 6",
+   "href": "/pokearth/kalos/route6.shtml",
+   "shape": "poly",
+   "coords": [
+    100,
+    95,
+    97,
+    98,
+    123,
+    117,
+    127,
+    115
+   ]
+  },
+  {
+   "title": "Route 7",
+   "href": "/pokearth/kalos/route7.shtml",
+   "shape": "rect",
+   "coords": [
+    76,
+    118,
+    124,
+    123
+   ]
+  },
+  {
+   "title": "Route 8",
+   "href": "/pokearth/kalos/route8.shtml",
+   "shape": "poly",
+   "coords": [
+    60,
+    126,
+    55,
+    127,
+    66,
+    155,
+    70,
+    153
+   ]
+  },
+  {
+   "title": "Route 9",
+   "href": "/pokearth/kalos/route9.shtml",
+   "shape": "rect",
+   "coords": [
+    78,
+    156,
+    109,
+    162
+   ]
+  },
+  {
+   "title": "Route 10",
+   "href": "/pokearth/kalos/route10.shtml",
+   "shape": "poly",
+   "coords": [
+    36,
+    103,
+    32,
+    106,
+    49,
+    118,
+    51,
+    115
+   ]
+  },
+  {
+   "title": "Route 11",
+   "href": "/pokearth/kalos/route11.shtml",
+   "shape": "poly",
+   "coords": [
+    37,
+    88,
+    33,
+    87,
+    30,
+    93,
+    34,
+    95
+   ]
+  },
+  {
+   "title": "Route 12",
+   "href": "/pokearth/kalos/route12.shtml",
+   "shape": "poly",
+   "coords": [
+    103,
+    67,
+    99,
+    61,
+    53,
+    72,
+    57,
+    76
+   ]
+  },
+  {
+   "title": "Route 13",
+   "href": "/pokearth/kalos/route13.shtml",
+   "shape": "poly",
+   "coords": [
+    117,
+    62,
+    115,
+    67,
+    149,
+    76,
+    152,
+    72
+   ]
+  },
+  {
+   "title": "Route 14",
+   "href": "/pokearth/kalos/route14.shtml",
+   "shape": "rect",
+   "coords": [
+    162,
+    30,
+    168,
+    63
+   ]
+  },
+  {
+   "title": "Route 15",
+   "href": "/pokearth/kalos/route15.shtml",
+   "shape": "poly",
+   "coords": [
+    171,
+    25,
+    169,
+    30,
+    212,
+    60,
+    215,
+    58
+   ]
+  },
+  {
+   "title": "Route 16",
+   "href": "/pokearth/kalos/route16.shtml",
+   "shape": "poly",
+   "coords": [
+    213,
+    68,
+    209,
+    63,
+    179,
+    72,
+    181,
+    77
+   ]
+  },
+  {
+   "title": "Route 17",
+   "href": "/pokearth/kalos/route17.shtml",
+   "shape": "poly",
+   "coords": [
+    226,
+    62,
+    224,
+    68,
+    273,
+    81,
+    275,
+    76
+   ]
+  },
+  {
+   "title": "Route 18",
+   "href": "/pokearth/kalos/route18.shtml",
+   "shape": "poly",
+   "coords": [
+    287,
+    83,
+    285,
+    86,
+    292,
+    92,
+    294,
+    90
+   ]
+  },
+  {
+   "title": "Route 19",
+   "href": "/pokearth/kalos/route19.shtml",
+   "shape": "poly",
+   "coords": [
+    294,
+    103,
+    290,
+    98,
+    275,
+    112,
+    278,
+    115
+   ]
+  },
+  {
+   "title": "Route 20",
+   "href": "/pokearth/kalos/route20.shtml",
+   "shape": "poly",
+   "coords": [
+    270,
+    124,
+    266,
+    123,
+    258,
+    153,
+    262,
+    154
+   ]
+  },
+  {
+   "title": "Route 21",
+   "href": "/pokearth/kalos/route21.shtml",
+   "shape": "rect",
+   "coords": [
+    241,
+    114,
+    264,
+    119
+   ]
+  },
+  {
+   "title": "Route 22",
+   "href": "/pokearth/kalos/route22.shtml",
+   "shape": "poly",
+   "coords": [
+    229,
+    119,
+    229,
+    113,
+    202,
+    116,
+    204,
+    121
+   ]
+  },
+  {
+   "title": "Ambrette Town",
+   "href": "/pokearth/kalos/ambrettetown.shtml",
+   "shape": "rect",
+   "coords": [
+    65,
+    152,
+    79,
+    166
+   ]
+  },
+  {
+   "title": "Anistar City",
+   "href": "/pokearth/kalos/anistarcity.shtml",
+   "shape": "rect",
+   "coords": [
+    274,
+    73,
+    288,
+    87
+   ]
+  },
+  {
+   "title": "Aquacorde Town",
+   "href": "/pokearth/kalos/aquacordetown.shtml",
+   "shape": "rect",
+   "coords": [
+    205,
+    150,
+    219,
+    164
+   ]
+  },
+  {
+   "title": "Azure Bay",
+   "href": "/pokearth/kalos/azurebay.shtml",
+   "shape": "poly",
+   "coords": [
+    88,
+    41,
+    84,
+    45,
+    102,
+    58,
+    105,
+    54
+   ]
+  },
+  {
+   "title": "Camphrier Town",
+   "href": "/pokearth/kalos/camphriertown.shtml",
+   "shape": "rect",
+   "coords": [
+    124,
+    114,
+    138,
+    128
+   ]
+  },
+  {
+   "title": "Chamber of Empitness",
+   "href": "/pokearth/kalos/chamberofemptiness.shtml",
+   "shape": "rect",
+   "coords": [
+    216,
+    120,
+    227,
+    131
+   ]
+  },
+  {
+   "title": "Connecting Cave",
+   "href": "/pokearth/kalos/connectingcave.shtml",
+   "shape": "rect",
+   "coords": [
+    65,
+    115,
+    76,
+    126
+   ]
+  },
+  {
+   "title": "Couriway Town",
+   "href": "/pokearth/kalos/couriwaytown.shtml",
+   "shape": "rect",
+   "coords": [
+    291,
+    89,
+    305,
+    103
+   ]
+  },
+  {
+   "title": "Coumarine City",
+   "href": "/pokearth/kalos/coumarinecity.shtml",
+   "shape": "rect",
+   "coords": [
+    103,
+    56,
+    117,
+    70
+   ]
+  },
+  {
+   "title": "Cyllage City",
+   "href": "/pokearth/kalos/cyllagecity.shtml",
+   "shape": "rect",
+   "coords": [
+    49,
+    113,
+    63,
+    127
+   ]
+  },
+  {
+   "title": "Dendemille Town",
+   "href": "/pokearth/kalos/dendemilletown.shtml",
+   "shape": "rect",
+   "coords": [
+    212,
+    56,
+    226,
+    70
+   ]
+  },
+  {
+   "title": "Frost Cavern",
+   "href": "/pokearth/kalos/frostcavern.shtml",
+   "shape": "rect",
+   "coords": [
+    226,
+    62,
+    238,
+    74
+   ]
+  },
+  {
+   "title": "Geosenge Town",
+   "href": "/pokearth/kalos/geosengetown.shtml",
+   "shape": "rect",
+   "coords": [
+    22,
+    93,
+    36,
+    107
+   ]
+  },
+  {
+   "title": "Glittering Cave",
+   "href": "/pokearth/kalos/glitteringcave.shtml",
+   "shape": "rect",
+   "coords": [
+    111,
+    153,
+    122,
+    164
+   ]
+  },
+  {
+   "title": "Kalos Power Plant",
+   "href": "/pokearth/kalos/kalospowerplant.shtml",
+   "shape": "rect",
+   "coords": [
+    116,
+    79,
+    128,
+    91
+   ]
+  },
+  {
+   "title": "Kiloude City",
+   "href": "/pokearth/kalos/kiloudecity.shtml",
+   "shape": "rect",
+   "coords": [
+    233,
+    187,
+    247,
+    201
+   ]
+  },
+  {
+   "title": "Laverre City",
+   "href": "/pokearth/kalos/laverrecity.shtml",
+   "shape": "rect",
+   "coords": [
+    158,
+    17,
+    172,
+    31
+   ]
+  },
+  {
+   "title": "Lost Hotel",
+   "href": "/pokearth/kalos/losthotel.shtml",
+   "shape": "rect",
+   "coords": [
+    185,
+    49,
+    197,
+    61
+   ]
+  },
+  {
+   "title": "Lumiose City",
+   "href": "/pokearth/kalos/lumiosecity.shtml",
+   "shape": "rect",
+   "coords": [
+    150,
+    63,
+    182,
+    93
+   ]
+  },
+  {
+   "title": "Parfum Palace",
+   "href": "/pokearth/kalos/parfumpalace.shtml",
+   "shape": "rect",
+   "coords": [
+    89,
+    88,
+    101,
+    100
+   ]
+  },
+  {
+   "title": "Poke Ball Factory",
+   "href": "/pokearth/kalos/pokeballfactory.shtml",
+   "shape": "rect",
+   "coords": [
+    159,
+    6,
+    170,
+    17
+   ]
+  },
+  {
+   "title": "Pokemon League",
+   "href": "/pokearth/kalos/pokemonleague.shtml",
+   "shape": "rect",
+   "coords": [
+    228,
+    84,
+    240,
+    96
+   ]
+  },
+  {
+   "title": "Pokemon Village",
+   "href": "/pokearth/kalos/pokemonvillage.shtml",
+   "shape": "rect",
+   "coords": [
+    253,
+    153,
+    264,
+    164
+   ]
+  },
+  {
+   "title": "Reflection Cave",
+   "href": "/pokearth/kalos/reflectioncave.shtml",
+   "shape": "rect",
+   "coords": [
+    35,
+    78,
+    47,
+    90
+   ]
+  },
+  {
+   "title": "Santalune City",
+   "href": "/pokearth/kalos/santalunecity.shtml",
+   "shape": "rect",
+   "coords": [
+    192,
+    112,
+    204,
+    124
+   ]
+  },
+  {
+   "title": "Santalune Forest",
+   "href": "/pokearth/kalos/santaluneforest.shtml",
+   "shape": "rect",
+   "coords": [
+    206,
+    130,
+    217,
+    141
+   ]
+  },
+  {
+   "title": "Sea Spirit's Den",
+   "href": "/pokearth/kalos/seaspirit'sden.shtml",
+   "shape": "rect",
+   "coords": [
+    75,
+    33,
+    86,
+    44
+   ]
+  },
+  {
+   "title": "Shalour City",
+   "href": "/pokearth/kalos/shalourcity.shtml",
+   "shape": "rect",
+   "coords": [
+    41,
+    69,
+    54,
+    83
+   ]
+  },
+  {
+   "title": "Snowbelle City",
+   "href": "/pokearth/kalos/snowbellecity.shtml",
+   "shape": "rect",
+   "coords": [
+    264,
+    110,
+    278,
+    124
+   ]
+  },
+  {
+   "title": "Terminus Cave",
+   "href": "/pokearth/kalos/terminuscave.shtml",
+   "shape": "rect",
+   "coords": [
+    302,
+    73,
+    313,
+    84
+   ]
+  },
+  {
+   "title": "Vaniville Town",
+   "href": "/pokearth/kalos/vanivilletown.shtml",
+   "shape": "rect",
+   "coords": [
+    205,
+    174,
+    219,
+    188
+   ]
+  },
+  {
+   "title": "Victory Road",
+   "href": "/pokearth/kalos/victoryroad.shtml",
+   "shape": "rect",
+   "coords": [
+    229,
+    98,
+    241,
+    121
+   ]
+  }
+ ]
+}

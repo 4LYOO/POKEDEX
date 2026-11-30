@@ -26,10 +26,5 @@
     "month": "2026-10",
     "cutoff": 1760,
     "comment": "Statistiques d'utilisation de Champions (www.smogon.com/stats) ; changer le mois puis lancer « npm run meta »"
-  },
-  "pokered": {
-    "repo": "https://github.com/pret/pokered",
-    "commit": "1982c0c7c5fee5ce28c6e3406cca1f4dc6b2b9c7",
-    "comment": "Positions des lieux sur la carte de Rouge/Bleu/Jaune (data/maps/town_map_entries.asm)"
   }
 }

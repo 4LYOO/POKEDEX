@@ -20,6 +20,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - [x] Détails 5 — vraies cartes des jeux avec zones cliquables (0.14.0)
 - [x] Détails 6 — sprites des dresseurs, cartes Gén. 1 et Soleil/Lune, vérification globale (0.15.0)
 - [x] Détails 7 — cartes de Galar, Paldea et Unys (Noir 2/Blanc 2) (0.16.0)
+- [x] Détails 8 — cartes précises : zones dessinées, une carte par jeu, tout lieu de la carte touchable (0.17.0)
 
 ## Règles du projet
 - Interface 100 % en français ; nom anglais en secondaire (classe `.en`). **Aucun émoji** dans l'UI.
@@ -186,22 +187,28 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
   objets (le titre de section `{{jeu|…}}` prime sur `jeu=` du modèle), Pokémon sauvages (`#invoke:Tableau Pokémon`,
   niveaux et taux), équipes des catégories Champion d'Arène / Membre du Conseil 4 (Maîtres d'après la profession) /
   Rival. Instantanés versionnés `data/world/<jeu>.json` et `trainers.json`, copiés dans `public/data/world/`.
-- Cartes des jeux : `scripts/build-maps.ts` (`npm run maps`, après `npm run world`). Images « Localisation … » de
-  Poképédia (inventaire `allimages` + images citées par l'infobox, ex. « Carte Route 201.gif ») ; par jeu et par
-  taille, regroupement par ressemblance (`clusters`, ex. Johto/Kanto de même taille), médiane pixel par pixel = carte
-  sans surlignage, différence = zone du lieu (plus grande tache, hors pixels « bruyants » de l'interface). Cartes
-  écartées si mal alignées (captures > 400 px) ou trop peu de zones. Instantanés `data/maps/<jeu>.json` (zones en
-  fractions) et `<jeu>-*.webp`, copiés dans `public/data/maps/` et `public/img/maps/` (précache).
-  Rouge/Bleu/Jaune : carte = médiane des images RBJ, positions exactes de la décompilation pokered
-  (`town_map_entries.asm`, commit `pokered` dans `data/source.json`), 8 px par case, origine (16, 0) mesurée.
-  Soleil/Lune reprend les cartes d'Ultra-Soleil/Ultra-Lune (`SHARED_MAPS`).
-  Galar, Paldea, Unys 2 (`REGISTERED` / `registeredMaps`) : cartes complètes du jeu de Serebii Pokéarth (Galar :
-  `pokearth/galar.jpg`, découpée en Galar et Couronneige ; Isolarmure : `swordshield/isleofarmormap.jpg` ; Paldea,
-  Kitakami, Terarium : tuiles Leaflet `pokearth/<région>/map/tile_2-x-y.png` assemblées). Les captures de Poképédia y
-  sont recalées par `scripts/register_maps.py` (Python + OpenCV, SIFT + RANSAC ; outil de dev, résultat versionné dans
-  `data/maps/registered/<code>.json`) : centre de la capture (Écarlate/Violet) ou pointe du curseur rouge (Épée/Bouclier,
-  modèle `cursor-EB.png`). Repères ronds (`pins`) ; boutiques en chaîne = repères secondaires (`minor`), visibles au zoom
-  ≥ 2. Unys (Noir 2/Blanc 2) : zones de la carte cliquable de Pokéarth (`unova-b2w2.json`, titres anglais → PokéAPI).
+- Cartes des jeux : `scripts/build-maps.ts` (`npm run maps`, après `npm run world` ; `-- --captures` télécharge les
+  captures « Localisation … » de Poképédia dans `.cache/maps` pour les outils Python). **Une seule carte par jeu**
+  (Écarlate/Violet : Paldea, Kitakami, Terarium). Sorties `data/maps/<jeu>.json` (zones en fractions : `box`, `poly`
+  facultatif, `round` pour un cercle) et images partagées `region-*.webp` / `<jeu>-*.webp`, copiées dans
+  `public/data/maps/` et `public/img/maps/` (précache).
+  - Kanto → Kalos (`POKEARTH`) : cartes de Serebii Pokéarth et leurs zones `<area>` dessinées à la main, instantanées
+    dans `data/maps/pokearth/<région>.{webp,json}`. Kanto sans Sevii pour RBJ/LGPE (`crop`), Johto + Kanto côte à côte
+    (`at`) pour OAC/HGSS. Titres anglais → lieux par `peResolver` (nom anglais de l'infobox `en`, nom français,
+    « Route N » → « Chenal N », `PE_ALIAS`, `PE_FALLBACK`) ; erreurs de Pokéarth corrigées dans `PE_FIX`.
+  - Alola : `scripts/alola_map.py` — captures USUL = APNG à 2 images (le contour jaune clignote : lire toutes les
+    images, Pillow), médiane par île, contour du lieu → polygone ; 4 écrans d'île assemblés en 2 × 2. Hisui :
+    `scripts/hisui_map.py` (trait vert des captures LPA, Rusti-Cité relevée à la main). Résultats versionnés dans
+    `data/maps/registered/{alola,hisui}.{webp,json}` (format Pokéarth).
+  - Galar, Paldea (`REGISTERED` / `registeredMaps`) : cartes complètes de Pokéarth, captures recalées par
+    `scripts/register_maps.py` (OpenCV SIFT + RANSAC → `data/maps/registered/<code>.json` ; centre de la capture ou pointe
+    du curseur `cursor-EB.png`). Repères ronds (`pins`). Galar : image complète (Couronneige au sud), Isolarmure reportée
+    sur son médaillon (`isleofarmor-to-galar.json`, affine). Paldea : villes et zones seulement (`keep`) ; Frigao et
+    Sevaro ajoutées à la main dans `EV.json` (`manual`, à conserver si l'on relance le recalage) ; Zone Zéro au cratère
+    (`SAME_SPOT`). Boutiques en chaîne écartées ; « Winscor Nord » = Winscor.
+  - Appli : `src/world/mapHit.ts` (testé) — toucher = plus petite forme contenant le point, sinon zone la plus proche
+    à moins de 22 px. `GameMap` dessine les formes en SVG (contour discret, lieu choisi surligné), zoom de départ
+    adapté aux cartes larges. Lieux absents de la carte listés dessous.
   Sans carte : Z-A (plan schématique en grille, `layout`, liaisons réciproques), toujours accessible via « Plan ».
 - Dresseurs : rôle par équipe d'après son titre (`teamRole` : Maître, Conseil 4, Rival, Champion/Doyen/Capitaine),
   jeux d'une équipe = titre de section, ligne `;{{jeu|…}}` ou paramètre `jeu=` du tableau. Sprites « Sprite <d-sprite>
@@ -214,7 +221,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - `npm run meta` — instantané de la méta Champions (Smogon, Limitless)
 - `npm run pokepedia` — instantané des descriptions françaises (Poképédia)
 - `npm run world` — instantané des lieux, objets, Pokémon sauvages et dresseurs (Poképédia)
-- `npm run maps` — cartes des jeux et zones cliquables (Poképédia)
+- `npm run maps` — cartes des jeux et zones cliquables (Pokéarth, Poképédia)
 - `npm run dev` — serveur de dev
 - `npm test` — tests (Vitest)
 - `npm run build` — vérification TypeScript + build de production

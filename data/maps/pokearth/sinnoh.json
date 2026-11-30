@@ -1,0 +1,843 @@
+{
+ "source": "Serebii Pokéarth (www.serebii.net/pokearth/sinnoh/)",
+ "width": 216,
+ "height": 168,
+ "areas": [
+  {
+   "title": "Twinleaf Town",
+   "href": "/pokearth/sinnoh/twinleaftown.shtml",
+   "shape": "rect",
+   "coords": [
+    22,
+    150,
+    30,
+    158
+   ]
+  },
+  {
+   "title": "Lake Verity",
+   "href": "/pokearth/sinnoh/lakeverity.shtml",
+   "shape": "rect",
+   "coords": [
+    8,
+    136,
+    23,
+    151
+   ]
+  },
+  {
+   "title": "Sandgem Town",
+   "href": "/pokearth/sinnoh/sandgemtown.shtml",
+   "shape": "rect",
+   "coords": [
+    36,
+    143,
+    44,
+    151
+   ]
+  },
+  {
+   "title": "Jubilife City",
+   "href": "/pokearth/sinnoh/jubilifecity.shtml",
+   "shape": "rect",
+   "coords": [
+    29,
+    122,
+    44,
+    137
+   ]
+  },
+  {
+   "title": "Canalave City",
+   "href": "/pokearth/sinnoh/canalavecity.shtml",
+   "shape": "rect",
+   "coords": [
+    8,
+    115,
+    16,
+    130
+   ]
+  },
+  {
+   "title": "Iron Island",
+   "href": "/pokearth/sinnoh/ironisland.shtml",
+   "shape": "rect",
+   "coords": [
+    22,
+    66,
+    30,
+    74
+   ]
+  },
+  {
+   "title": "Full Moon Island",
+   "href": "/pokearth/sinnoh/fullmoonisland.shtml",
+   "shape": "rect",
+   "coords": [
+    16,
+    17,
+    24,
+    25
+   ]
+  },
+  {
+   "title": "New Moon Island",
+   "href": "/pokearth/sinnoh/newmoonisland.shtml",
+   "shape": "rect",
+   "coords": [
+    29,
+    17,
+    37,
+    25
+   ]
+  },
+  {
+   "title": "Floaroma Town",
+   "href": "/pokearth/sinnoh/floaromatown.shtml",
+   "shape": "rect",
+   "coords": [
+    36,
+    94,
+    44,
+    109
+   ]
+  },
+  {
+   "title": "Eterna City",
+   "href": "/pokearth/sinnoh/eternacity.shtml",
+   "shape": "rect",
+   "coords": [
+    64,
+    73,
+    79,
+    81
+   ]
+  },
+  {
+   "title": "Eterna City",
+   "href": "/pokearth/sinnoh/eternacity.shtml",
+   "shape": "rect",
+   "coords": [
+    64,
+    73,
+    72,
+    88
+   ]
+  },
+  {
+   "title": "Oreburgh City",
+   "href": "/pokearth/sinnoh/oreburghcity.shtml",
+   "shape": "rect",
+   "coords": [
+    57,
+    122,
+    72,
+    130
+   ]
+  },
+  {
+   "title": "Oreburgh City",
+   "href": "/pokearth/sinnoh/oreburghcity.shtml",
+   "shape": "rect",
+   "coords": [
+    64,
+    122,
+    72,
+    136
+   ]
+  },
+  {
+   "title": "Pal Park",
+   "href": "/pokearth/sinnoh/palpark.shtml",
+   "shape": "rect",
+   "coords": [
+    64,
+    158,
+    72,
+    164
+   ]
+  },
+  {
+   "title": "Snowpoint City",
+   "href": "/pokearth/sinnoh/snowpointcity.shtml",
+   "shape": "rect",
+   "coords": [
+    78,
+    3,
+    86,
+    18
+   ]
+  },
+  {
+   "title": "Lake Acuity",
+   "href": "/pokearth/sinnoh/lakeacuity.shtml",
+   "shape": "rect",
+   "coords": [
+    64,
+    6,
+    76,
+    18
+   ]
+  },
+  {
+   "title": "Acuity Lakefront",
+   "href": "/pokearth/sinnoh/acuitylakefront.shtml",
+   "shape": "rect",
+   "coords": [
+    64,
+    3,
+    77,
+    18
+   ]
+  },
+  {
+   "title": "Celestic Town",
+   "href": "/pokearth/sinnoh/celestictown.shtml",
+   "shape": "rect",
+   "coords": [
+    100,
+    73,
+    108,
+    81
+   ]
+  },
+  {
+   "title": "Hearthome City",
+   "href": "/pokearth/sinnoh/hearthomecity.shtml",
+   "shape": "rect",
+   "coords": [
+    99,
+    108,
+    114,
+    123
+   ]
+  },
+  {
+   "title": "Solaceon Town",
+   "href": "/pokearth/sinnoh/solaceontown.shtml",
+   "shape": "rect",
+   "coords": [
+    120,
+    101,
+    135,
+    109
+   ]
+  },
+  {
+   "title": "Veilstone City",
+   "href": "/pokearth/sinnoh/veilstonecity.shtml",
+   "shape": "rect",
+   "coords": [
+    148,
+    87,
+    163,
+    102
+   ]
+  },
+  {
+   "title": "Sendoff Spring",
+   "href": "/pokearth/sinnoh/sendoffspring.shtml",
+   "shape": "rect",
+   "coords": [
+    162,
+    108,
+    177,
+    118
+   ]
+  },
+  {
+   "title": "Spring Path",
+   "href": "/pokearth/sinnoh/springpath.shtml",
+   "shape": "rect",
+   "coords": [
+    162,
+    118,
+    177,
+    123
+   ]
+  },
+  {
+   "title": "Lake Valor",
+   "href": "/pokearth/sinnoh/lakevalor.shtml",
+   "shape": "rect",
+   "coords": [
+    148,
+    122,
+    159,
+    136
+   ]
+  },
+  {
+   "title": "Valor Lakefront",
+   "href": "/pokearth/sinnoh/valorlakefront.shtml",
+   "shape": "rect",
+   "coords": [
+    159,
+    122,
+    163,
+    136
+   ]
+  },
+  {
+   "title": "Sunyshore City",
+   "href": "/pokearth/sinnoh/sunyshorecity.shtml",
+   "shape": "rect",
+   "coords": [
+    183,
+    122,
+    198,
+    137
+   ]
+  },
+  {
+   "title": "Victory Road",
+   "href": "/pokearth/sinnoh/victoryroad.shtml",
+   "shape": "rect",
+   "coords": [
+    183,
+    88,
+    191,
+    94
+   ]
+  },
+  {
+   "title": "Pokémon League",
+   "href": "/pokearth/sinnoh/pokemonleague.shtml",
+   "shape": "rect",
+   "coords": [
+    183,
+    80,
+    191,
+    88
+   ]
+  },
+  {
+   "title": "Fight Area",
+   "href": "/pokearth/sinnoh/fightarea.shtml",
+   "shape": "rect",
+   "coords": [
+    134,
+    52,
+    149,
+    60
+   ]
+  },
+  {
+   "title": "Survival Area",
+   "href": "/pokearth/sinnoh/survivalarea.shtml",
+   "shape": "rect",
+   "coords": [
+    141,
+    31,
+    149,
+    39
+   ]
+  },
+  {
+   "title": "Resort Area",
+   "href": "/pokearth/sinnoh/resortarea.shtml",
+   "shape": "rect",
+   "coords": [
+    22,
+    150,
+    30,
+    158
+   ]
+  },
+  {
+   "title": "Battle Tower",
+   "href": "/pokearth/sinnoh/battlepark.shtml",
+   "shape": "rect",
+   "coords": [
+    141,
+    45,
+    145,
+    52
+   ]
+  },
+  {
+   "title": "Battle Frontier",
+   "href": "/pokearth/sinnoh/battlefrontier.shtml",
+   "shape": "rect",
+   "coords": [
+    145,
+    45,
+    149,
+    52
+   ]
+  },
+  {
+   "title": "Mt. Coronet",
+   "href": "/pokearth/sinnoh/mt.coronet.shtml",
+   "shape": "rect",
+   "coords": [
+    85,
+    45,
+    93,
+    102
+   ]
+  },
+  {
+   "title": "Mt. Coronet",
+   "href": "/pokearth/sinnoh/mt.coronet.shtml",
+   "shape": "rect",
+   "coords": [
+    78,
+    94,
+    86,
+    123
+   ]
+  },
+  {
+   "title": "Valley Windwords",
+   "href": "/pokearth/sinnoh/valleywindworks.shtml",
+   "shape": "rect",
+   "coords": [
+    50,
+    101,
+    58,
+    109
+   ]
+  },
+  {
+   "title": "Fuego Ironworks",
+   "href": "/pokearth/sinnoh/fuegoironworks.shtml",
+   "shape": "rect",
+   "coords": [
+    36,
+    87,
+    44,
+    95
+   ]
+  },
+  {
+   "title": "Eterna Forest",
+   "href": "/pokearth/sinnoh/eternaforest.shtml",
+   "shape": "rect",
+   "coords": [
+    43,
+    73,
+    58,
+    88
+   ]
+  },
+  {
+   "title": "Seabreak Path",
+   "href": "/pokearth/sinnoh/seabreakpath.shtml",
+   "shape": "rect",
+   "coords": [
+    197,
+    10,
+    205,
+    68
+   ]
+  },
+  {
+   "title": "Flower Paradise",
+   "href": "/pokearth/sinnoh/flowerparadise.shtml",
+   "shape": "rect",
+   "coords": [
+    197,
+    2,
+    205,
+    10
+   ]
+  },
+  {
+   "title": "Stark Mountain",
+   "href": "/pokearth/sinnoh/starkmountain.shtml",
+   "shape": "rect",
+   "coords": [
+    162,
+    10,
+    170,
+    16
+   ]
+  },
+  {
+   "title": "Route 201",
+   "href": "/pokearth/sinnoh/route201.shtml",
+   "shape": "rect",
+   "coords": [
+    23,
+    143,
+    36,
+    151
+   ]
+  },
+  {
+   "title": "Route 202",
+   "href": "/pokearth/sinnoh/route202.shtml",
+   "shape": "rect",
+   "coords": [
+    36,
+    137,
+    44,
+    143
+   ]
+  },
+  {
+   "title": "Route 203",
+   "href": "/pokearth/sinnoh/route203.shtml",
+   "shape": "rect",
+   "coords": [
+    44,
+    122,
+    57,
+    130
+   ]
+  },
+  {
+   "title": "Route 204",
+   "href": "/pokearth/sinnoh/route204.shtml",
+   "shape": "rect",
+   "coords": [
+    36,
+    109,
+    44,
+    122
+   ]
+  },
+  {
+   "title": "Route 205",
+   "href": "/pokearth/sinnoh/route205.shtml",
+   "shape": "rect",
+   "coords": [
+    44,
+    87,
+    52,
+    109
+   ]
+  },
+  {
+   "title": "Route 205",
+   "href": "/pokearth/sinnoh/route205.shtml",
+   "shape": "rect",
+   "coords": [
+    57,
+    73,
+    64,
+    81
+   ]
+  },
+  {
+   "title": "Route 206",
+   "href": "/pokearth/sinnoh/route206.shtml",
+   "shape": "rect",
+   "coords": [
+    64,
+    88,
+    72,
+    115
+   ]
+  },
+  {
+   "title": "Route 207",
+   "href": "/pokearth/sinnoh/route207.shtml",
+   "shape": "rect",
+   "coords": [
+    64,
+    115,
+    79,
+    123
+   ]
+  },
+  {
+   "title": "Route 208",
+   "href": "/pokearth/sinnoh/route208.shtml",
+   "shape": "rect",
+   "coords": [
+    85,
+    115,
+    99,
+    123
+   ]
+  },
+  {
+   "title": "Route 209",
+   "href": "/pokearth/sinnoh/route209.shtml",
+   "shape": "rect",
+   "coords": [
+    114,
+    115,
+    128,
+    123
+   ]
+  },
+  {
+   "title": "Route 209",
+   "href": "/pokearth/sinnoh/route209.shtml",
+   "shape": "rect",
+   "coords": [
+    120,
+    109,
+    128,
+    123
+   ]
+  },
+  {
+   "title": "Route 210",
+   "href": "/pokearth/sinnoh/route210.shtml",
+   "shape": "rect",
+   "coords": [
+    120,
+    73,
+    128,
+    101
+   ]
+  },
+  {
+   "title": "Route 210",
+   "href": "/pokearth/sinnoh/route210.shtml",
+   "shape": "rect",
+   "coords": [
+    108,
+    73,
+    128,
+    81
+   ]
+  },
+  {
+   "title": "Route 211",
+   "href": "/pokearth/sinnoh/route211.shtml",
+   "shape": "rect",
+   "coords": [
+    79,
+    73,
+    101,
+    81
+   ]
+  },
+  {
+   "title": "Route 212",
+   "href": "/pokearth/sinnoh/route212.shtml",
+   "shape": "rect",
+   "coords": [
+    99,
+    123,
+    107,
+    151
+   ]
+  },
+  {
+   "title": "Route 212",
+   "href": "/pokearth/sinnoh/route212.shtml",
+   "shape": "rect",
+   "coords": [
+    99,
+    143,
+    127,
+    151
+   ]
+  },
+  {
+   "title": "Route 213",
+   "href": "/pokearth/sinnoh/route213.shtml",
+   "shape": "rect",
+   "coords": [
+    142,
+    136,
+    163,
+    151
+   ]
+  },
+  {
+   "title": "Route 214",
+   "href": "/pokearth/sinnoh/route214.shtml",
+   "shape": "rect",
+   "coords": [
+    155,
+    102,
+    163,
+    123
+   ]
+  },
+  {
+   "title": "Route 215",
+   "href": "/pokearth/sinnoh/route215.shtml",
+   "shape": "rect",
+   "coords": [
+    127,
+    87,
+    148,
+    95
+   ]
+  },
+  {
+   "title": "Route 216",
+   "href": "/pokearth/sinnoh/route216.shtml",
+   "shape": "rect",
+   "coords": [
+    64,
+    45,
+    86,
+    53
+   ]
+  },
+  {
+   "title": "Route 217",
+   "href": "/pokearth/sinnoh/route217.shtml",
+   "shape": "rect",
+   "coords": [
+    64,
+    17,
+    72,
+    45
+   ]
+  },
+  {
+   "title": "Route 218",
+   "href": "/pokearth/sinnoh/route218.shtml",
+   "shape": "rect",
+   "coords": [
+    16,
+    122,
+    29,
+    130
+   ]
+  },
+  {
+   "title": "Route 219",
+   "href": "/pokearth/sinnoh/route219.shtml",
+   "shape": "rect",
+   "coords": [
+    36,
+    151,
+    44,
+    158
+   ]
+  },
+  {
+   "title": "Route 220",
+   "href": "/pokearth/sinnoh/route220.shtml",
+   "shape": "rect",
+   "coords": [
+    36,
+    157,
+    52,
+    165
+   ]
+  },
+  {
+   "title": "Route 221",
+   "href": "/pokearth/sinnoh/route221.shtml",
+   "shape": "rect",
+   "coords": [
+    52,
+    157,
+    72,
+    165
+   ]
+  },
+  {
+   "title": "Route 222",
+   "href": "/pokearth/sinnoh/route222.shtml",
+   "shape": "rect",
+   "coords": [
+    162,
+    129,
+    183,
+    137
+   ]
+  },
+  {
+   "title": "Route 223",
+   "href": "/pokearth/sinnoh/route223.shtml",
+   "shape": "rect",
+   "coords": [
+    183,
+    94,
+    191,
+    122
+   ]
+  },
+  {
+   "title": "Route 224",
+   "href": "/pokearth/sinnoh/route224.shtml",
+   "shape": "rect",
+   "coords": [
+    190,
+    73,
+    198,
+    88
+   ]
+  },
+  {
+   "title": "Route 224",
+   "href": "/pokearth/sinnoh/route224.shtml",
+   "shape": "rect",
+   "coords": [
+    197,
+    68,
+    205,
+    81
+   ]
+  },
+  {
+   "title": "Route 225",
+   "href": "/pokearth/sinnoh/route225.shtml",
+   "shape": "rect",
+   "coords": [
+    134,
+    31,
+    142,
+    52
+   ]
+  },
+  {
+   "title": "Route 226",
+   "href": "/pokearth/sinnoh/route226.shtml",
+   "shape": "rect",
+   "coords": [
+    149,
+    31,
+    170,
+    39
+   ]
+  },
+  {
+   "title": "Route 227",
+   "href": "/pokearth/sinnoh/route227.shtml",
+   "shape": "rect",
+   "coords": [
+    162,
+    16,
+    170,
+    32
+   ]
+  },
+  {
+   "title": "Route 228",
+   "href": "/pokearth/sinnoh/route228.shtml",
+   "shape": "rect",
+   "coords": [
+    169,
+    31,
+    177,
+    53
+   ]
+  },
+  {
+   "title": "Route 229",
+   "href": "/pokearth/sinnoh/route229.shtml",
+   "shape": "rect",
+   "coords": [
+    169,
+    52,
+    184,
+    60
+   ]
+  },
+  {
+   "title": "Route 230",
+   "href": "/pokearth/sinnoh/route230.shtml",
+   "shape": "rect",
+   "coords": [
+    149,
+    52,
+    169,
+    60
+   ]
+  }
+ ]
+}

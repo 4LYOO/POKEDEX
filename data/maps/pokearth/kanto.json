@@ -1,0 +1,920 @@
+{
+ "source": "Serebii Pokéarth (www.serebii.net/pokearth/kanto/)",
+ "width": 200,
+ "height": 618,
+ "areas": [
+  {
+   "title": "Pallet Town",
+   "href": "/pokearth/kanto/pallettown.shtml",
+   "shape": "rect",
+   "coords": [
+    47,
+    103,
+    56,
+    112
+   ]
+  },
+  {
+   "title": "Viridian City",
+   "href": "/pokearth/kanto/viridiancity.shtml",
+   "shape": "rect",
+   "coords": [
+    47,
+    76,
+    56,
+    92
+   ]
+  },
+  {
+   "title": "Viridian Forest",
+   "href": "/pokearth/kanto/viridianforest.shtml",
+   "shape": "rect",
+   "coords": [
+    47,
+    64,
+    56,
+    71
+   ]
+  },
+  {
+   "title": "Pewter City",
+   "href": "/pokearth/kanto/pewtercity.shtml",
+   "shape": "rect",
+   "coords": [
+    47,
+    46,
+    56,
+    62
+   ]
+  },
+  {
+   "title": "Pewter City",
+   "href": "/pokearth/kanto/pewtercity.shtml",
+   "shape": "rect",
+   "coords": [
+    47,
+    47,
+    62,
+    56
+   ]
+  },
+  {
+   "title": "Mt. Moon",
+   "href": "/pokearth/kanto/mt.moon.shtml",
+   "shape": "rect",
+   "coords": [
+    88,
+    39,
+    96,
+    48
+   ]
+  },
+  {
+   "title": "Cerulean City",
+   "href": "/pokearth/kanto/ceruleancity.shtml",
+   "shape": "rect",
+   "coords": [
+    127,
+    39,
+    137,
+    48
+   ]
+  },
+  {
+   "title": "Rock Tunnel",
+   "href": "/pokearth/kanto/rocktunnel.shtml",
+   "shape": "rect",
+   "coords": [
+    160,
+    40,
+    168,
+    47
+   ]
+  },
+  {
+   "title": "Power Plant",
+   "href": "/pokearth/kanto/powerplant.shtml",
+   "shape": "rect",
+   "coords": [
+    160,
+    50,
+    168,
+    57
+   ]
+  },
+  {
+   "title": "Lavender Town",
+   "href": "/pokearth/kanto/lavendertown.shtml",
+   "shape": "rect",
+   "coords": [
+    160,
+    64,
+    168,
+    71
+   ]
+  },
+  {
+   "title": "Pokémon Tower",
+   "href": "/pokearth/kanto/pokemontower.shtml",
+   "shape": "rect",
+   "coords": [
+    168,
+    74,
+    176,
+    82
+   ]
+  },
+  {
+   "title": "Saffron City",
+   "href": "/pokearth/kanto/saffroncity.shtml",
+   "shape": "rect",
+   "coords": [
+    124,
+    62,
+    138,
+    76
+   ]
+  },
+  {
+   "title": "Celadon City",
+   "href": "/pokearth/kanto/celadoncity.shtml",
+   "shape": "rect",
+   "coords": [
+    104,
+    64,
+    111,
+    72
+   ]
+  },
+  {
+   "title": "Vermilion City",
+   "href": "/pokearth/kanto/vermilioncity.shtml",
+   "shape": "rect",
+   "coords": [
+    128,
+    88,
+    136,
+    96
+   ]
+  },
+  {
+   "title": "Diglett's Cave",
+   "href": "/pokearth/kanto/diglett'scave.shtml",
+   "shape": "rect",
+   "coords": [
+    136,
+    88,
+    144,
+    96
+   ]
+  },
+  {
+   "title": "Fuchsia City",
+   "href": "/pokearth/kanto/fuchsiacity.shtml",
+   "shape": "rect",
+   "coords": [
+    112,
+    112,
+    120,
+    120
+   ]
+  },
+  {
+   "title": "Seafoam Islands",
+   "href": "/pokearth/kanto/seafoamislands.shtml",
+   "shape": "rect",
+   "coords": [
+    75,
+    128,
+    88,
+    135
+   ]
+  },
+  {
+   "title": "Cinnabar Island",
+   "href": "/pokearth/kanto/cinnabarisland.shtml",
+   "shape": "rect",
+   "coords": [
+    47,
+    128,
+    55,
+    136
+   ]
+  },
+  {
+   "title": "Victory Road",
+   "href": "/pokearth/kanto/victoryroad.shtml",
+   "shape": "rect",
+   "coords": [
+    23,
+    48,
+    31,
+    55
+   ]
+  },
+  {
+   "title": "Indigo Plateau",
+   "href": "/pokearth/kanto/indigoplateau.shtml",
+   "shape": "rect",
+   "coords": [
+    23,
+    39,
+    31,
+    47
+   ]
+  },
+  {
+   "title": "Tohjo Falls",
+   "href": "/pokearth/kanto/tohjofalls.shtml",
+   "shape": "rect",
+   "coords": [
+    2,
+    109,
+    10,
+    116
+   ]
+  },
+  {
+   "title": "Mt. Silver (Johto)",
+   "href": "/pokearth/johto/mt.silver.shtml",
+   "shape": "rect",
+   "coords": [
+    0,
+    80,
+    8,
+    88
+   ]
+  },
+  {
+   "title": "Route 1",
+   "href": "/pokearth/kanto/route1.shtml",
+   "shape": "rect",
+   "coords": [
+    47,
+    92,
+    56,
+    103
+   ]
+  },
+  {
+   "title": "Route 2",
+   "href": "/pokearth/kanto/route2.shtml",
+   "shape": "rect",
+   "coords": [
+    47,
+    71,
+    56,
+    76
+   ]
+  },
+  {
+   "title": "Route 3",
+   "href": "/pokearth/kanto/route3.shtml",
+   "shape": "rect",
+   "coords": [
+    63,
+    47,
+    88,
+    56
+   ]
+  },
+  {
+   "title": "Route 4",
+   "href": "/pokearth/kanto/route4.shtml",
+   "shape": "rect",
+   "coords": [
+    79,
+    39,
+    88,
+    48
+   ]
+  },
+  {
+   "title": "Route 4",
+   "href": "/pokearth/kanto/route4.shtml",
+   "shape": "rect",
+   "coords": [
+    95,
+    39,
+    128,
+    48
+   ]
+  },
+  {
+   "title": "Route 5",
+   "href": "/pokearth/kanto/route5.shtml",
+   "shape": "rect",
+   "coords": [
+    127,
+    48,
+    137,
+    61
+   ]
+  },
+  {
+   "title": "Route 6",
+   "href": "/pokearth/kanto/route6.shtml",
+   "shape": "rect",
+   "coords": [
+    127,
+    77,
+    137,
+    88
+   ]
+  },
+  {
+   "title": "Route 7",
+   "href": "/pokearth/kanto/route7.shtml",
+   "shape": "rect",
+   "coords": [
+    139,
+    63,
+    159,
+    72
+   ]
+  },
+  {
+   "title": "Route 8",
+   "href": "/pokearth/kanto/route8.shtml",
+   "shape": "rect",
+   "coords": [
+    112,
+    63,
+    123,
+    72
+   ]
+  },
+  {
+   "title": "Route 9",
+   "href": "/pokearth/kanto/route9.shtml",
+   "shape": "rect",
+   "coords": [
+    136,
+    39,
+    159,
+    48
+   ]
+  },
+  {
+   "title": "Route 10",
+   "href": "/pokearth/kanto/route10.shtml",
+   "shape": "rect",
+   "coords": [
+    159,
+    39,
+    168,
+    64
+   ]
+  },
+  {
+   "title": "Route 11",
+   "href": "/pokearth/kanto/route11.shtml",
+   "shape": "rect",
+   "coords": [
+    144,
+    87,
+    159,
+    96
+   ]
+  },
+  {
+   "title": "Route 12",
+   "href": "/pokearth/kanto/route12.shtml",
+   "shape": "rect",
+   "coords": [
+    159,
+    72,
+    168,
+    104
+   ]
+  },
+  {
+   "title": "Route 13",
+   "href": "/pokearth/kanto/route13.shtml",
+   "shape": "rect",
+   "coords": [
+    143,
+    103,
+    168,
+    112
+   ]
+  },
+  {
+   "title": "Route 14",
+   "href": "/pokearth/kanto/route14.shtml",
+   "shape": "rect",
+   "coords": [
+    135,
+    103,
+    145,
+    120
+   ]
+  },
+  {
+   "title": "Route 15",
+   "href": "/pokearth/kanto/route15.shtml",
+   "shape": "rect",
+   "coords": [
+    120,
+    111,
+    135,
+    120
+   ]
+  },
+  {
+   "title": "Route 16",
+   "href": "/pokearth/kanto/route16.shtml",
+   "shape": "rect",
+   "coords": [
+    71,
+    63,
+    103,
+    72
+   ]
+  },
+  {
+   "title": "Route 17",
+   "href": "/pokearth/kanto/route17.shtml",
+   "shape": "rect",
+   "coords": [
+    71,
+    72,
+    80,
+    112
+   ]
+  },
+  {
+   "title": "Route 18",
+   "href": "/pokearth/kanto/route18.shtml",
+   "shape": "rect",
+   "coords": [
+    71,
+    111,
+    112,
+    120
+   ]
+  },
+  {
+   "title": "Route 19",
+   "href": "/pokearth/kanto/route19.shtml",
+   "shape": "rect",
+   "coords": [
+    111,
+    120,
+    121,
+    136
+   ]
+  },
+  {
+   "title": "Route 20",
+   "href": "/pokearth/kanto/route20.shtml",
+   "shape": "rect",
+   "coords": [
+    55,
+    127,
+    111,
+    137
+   ]
+  },
+  {
+   "title": "Route 21",
+   "href": "/pokearth/kanto/route21.shtml",
+   "shape": "rect",
+   "coords": [
+    47,
+    112,
+    56,
+    127
+   ]
+  },
+  {
+   "title": "Route 22",
+   "href": "/pokearth/kanto/route22.shtml",
+   "shape": "rect",
+   "coords": [
+    31,
+    79,
+    48,
+    88
+   ]
+  },
+  {
+   "title": "Route 23",
+   "href": "/pokearth/kanto/route23.shtml",
+   "shape": "rect",
+   "coords": [
+    22,
+    55,
+    32,
+    79
+   ]
+  },
+  {
+   "title": "Route 24",
+   "href": "/pokearth/kanto/route24.shtml",
+   "shape": "rect",
+   "coords": [
+    127,
+    23,
+    136,
+    40
+   ]
+  },
+  {
+   "title": "Route 25",
+   "href": "/pokearth/kanto/route25.shtml",
+   "shape": "rect",
+   "coords": [
+    136,
+    23,
+    152,
+    33
+   ]
+  },
+  {
+   "title": "Route 27",
+   "href": "/pokearth/kanto/route27.shtml",
+   "shape": "rect",
+   "coords": [
+    0,
+    103,
+    32,
+    118
+   ]
+  },
+  {
+   "title": "Route 26",
+   "href": "/pokearth/kanto/route26.shtml",
+   "shape": "rect",
+   "coords": [
+    22,
+    88,
+    32,
+    108
+   ]
+  },
+  {
+   "title": "Route 28",
+   "href": "/pokearth/kanto/route28.shtml",
+   "shape": "rect",
+   "coords": [
+    8,
+    79,
+    23,
+    88
+   ]
+  },
+  {
+   "title": "One Island",
+   "href": "/pokearth/kanto/oneisland.shtml",
+   "shape": "rect",
+   "coords": [
+    19,
+    235,
+    26,
+    243
+   ]
+  },
+  {
+   "title": "Treasure Beach",
+   "href": "/pokearth/kanto/treasurebeach.shtml",
+   "shape": "rect",
+   "coords": [
+    17,
+    243,
+    27,
+    259
+   ]
+  },
+  {
+   "title": "Kindle Road",
+   "href": "/pokearth/kanto/kindleroad.shtml",
+   "shape": "rect",
+   "coords": [
+    26,
+    203,
+    35,
+    423
+   ]
+  },
+  {
+   "title": "Mt. Ember",
+   "href": "/pokearth/kanto/mt.ember.shtml",
+   "shape": "rect",
+   "coords": [
+    26,
+    194,
+    35,
+    202
+   ]
+  },
+  {
+   "title": "Two Island",
+   "href": "/pokearth/kanto/twoisland.shtml",
+   "shape": "rect",
+   "coords": [
+    82,
+    243,
+    90,
+    251
+   ]
+  },
+  {
+   "title": "Cape Brink",
+   "href": "/pokearth/kanto/capebrink.shtml",
+   "shape": "rect",
+   "coords": [
+    82,
+    226,
+    90,
+    243
+   ]
+  },
+  {
+   "title": "Three Island",
+   "href": "/pokearth/kanto/threeisland.shtml",
+   "shape": "rect",
+   "coords": [
+    155,
+    266,
+    163,
+    274
+   ]
+  },
+  {
+   "title": "Three Isle Port",
+   "href": "/pokearth/kanto/threeisleport.shtml",
+   "shape": "rect",
+   "coords": [
+    154,
+    274,
+    172,
+    284
+   ]
+  },
+  {
+   "title": "Bond Bridge",
+   "href": "/pokearth/kanto/bondbridge.shtml",
+   "shape": "rect",
+   "coords": [
+    131,
+    266,
+    154,
+    275
+   ]
+  },
+  {
+   "title": "Berry Forest",
+   "href": "/pokearth/kanto/berryforest.shtml",
+   "shape": "rect",
+   "coords": [
+    121,
+    266,
+    130,
+    275
+   ]
+  },
+  {
+   "title": "Four Island",
+   "href": "/pokearth/kanto/fourisland.shtml",
+   "shape": "rect",
+   "coords": [
+    35,
+    363,
+    43,
+    371
+   ]
+  },
+  {
+   "title": "Five Island",
+   "href": "/pokearth/kanto/fiveisland.shtml",
+   "shape": "rect",
+   "coords": [
+    138,
+    419,
+    146,
+    427
+   ]
+  },
+  {
+   "title": "Five Isle Meadow",
+   "href": "/pokearth/kanto/fiveislemeadow.shtml",
+   "shape": "rect",
+   "coords": [
+    146,
+    417,
+    154,
+    436
+   ]
+  },
+  {
+   "title": "Memorial Pillar",
+   "href": "/pokearth/kanto/memorialpillar.shtml",
+   "shape": "rect",
+   "coords": [
+    154,
+    426,
+    163,
+    452
+   ]
+  },
+  {
+   "title": "Water Labyrinth",
+   "href": "/pokearth/kanto/waterlabyrinth.shtml",
+   "shape": "rect",
+   "coords": [
+    122,
+    410,
+    147,
+    419
+   ]
+  },
+  {
+   "title": "Lost Cave",
+   "href": "/pokearth/kanto/lostcave.shtml",
+   "shape": "rect",
+   "coords": [
+    155,
+    402,
+    162,
+    410
+   ]
+  },
+  {
+   "title": "Resort Gorgeous",
+   "href": "/pokearth/kanto/resortgorgeous.shtml",
+   "shape": "rect",
+   "coords": [
+    138,
+    402,
+    163,
+    412
+   ]
+  },
+  {
+   "title": "Navel Rock",
+   "href": "/pokearth/kanto/navelrock.shtml",
+   "shape": "rect",
+   "coords": [
+    86,
+    391,
+    103,
+    406
+   ]
+  },
+  {
+   "title": "Six Island",
+   "href": "/pokearth/kanto/sixisland.shtml",
+   "shape": "rect",
+   "coords": [
+    146,
+    530,
+    155,
+    540
+   ]
+  },
+  {
+   "title": "Water Path",
+   "href": "/pokearth/kanto/waterpath.shtml",
+   "shape": "rect",
+   "coords": [
+    154,
+    514,
+    163,
+    556
+   ]
+  },
+  {
+   "title": "Dotted Hole",
+   "href": "/pokearth/kanto/dottedhole.shtml",
+   "shape": "rect",
+   "coords": [
+    139,
+    555,
+    146,
+    563
+   ]
+  },
+  {
+   "title": "Ruin Valley",
+   "href": "/pokearth/kanto/ruinvalley.shtml",
+   "shape": "rect",
+   "coords": [
+    138,
+    546,
+    155,
+    564
+   ]
+  },
+  {
+   "title": "Green Path",
+   "href": "/pokearth/kanto/greenpath.shtml",
+   "shape": "rect",
+   "coords": [
+    130,
+    423,
+    147,
+    514
+   ]
+  },
+  {
+   "title": "Pattern Bush",
+   "href": "/pokearth/kanto/patternbush.shtml",
+   "shape": "rect",
+   "coords": [
+    147,
+    514,
+    154,
+    523
+   ]
+  },
+  {
+   "title": "Outcast Island",
+   "href": "/pokearth/kanto/outcastisland.shtml",
+   "shape": "rect",
+   "coords": [
+    130,
+    499,
+    139,
+    514
+   ]
+  },
+  {
+   "title": "Altering Cave",
+   "href": "/pokearth/kanto/alteringcave.shtml",
+   "shape": "rect",
+   "coords": [
+    130,
+    490,
+    139,
+    499
+   ]
+  },
+  {
+   "title": "Seven Island",
+   "href": "/pokearth/kanto/sevenisland.shtml",
+   "shape": "rect",
+   "coords": [
+    50,
+    555,
+    60,
+    563
+   ]
+  },
+  {
+   "title": "Trainer Tower",
+   "href": "/pokearth/kanto/trainertower.shtml",
+   "shape": "rect",
+   "coords": [
+    50,
+    538,
+    60,
+    555
+   ]
+  },
+  {
+   "title": "Canyon Entrance",
+   "href": "/pokearth/kanto/canyonentrance.shtml",
+   "shape": "rect",
+   "coords": [
+    50,
+    563,
+    60,
+    571
+   ]
+  },
+  {
+   "title": "Seavault Canyon",
+   "href": "/pokearth/kanto/seavaultcanyon.shtml",
+   "shape": "rect",
+   "coords": [
+    58,
+    562,
+    67,
+    586
+   ]
+  },
+  {
+   "title": "Tanoby Ruins",
+   "href": "/pokearth/kanto/tanobyruins.shtml",
+   "shape": "rect",
+   "coords": [
+    34,
+    586,
+    92,
+    596
+   ]
+  },
+  {
+   "title": "Birth Island",
+   "href": "/pokearth/kanto/birthisland.shtml",
+   "shape": "rect",
+   "coords": [
+    150,
+    558,
+    168,
+    607
+   ]
+  }
+ ]
+}

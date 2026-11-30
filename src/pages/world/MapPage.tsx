@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useData } from '../../data/store'
 import { useDataFile } from '../../data/hooks'
 import px from '../../components/pokedex/pokedex.module.css'
 import { rateLabel, useWorld, useWorldGame, type Place } from '../../world/world'
+import { hitZone, type Zone } from '../../world/mapHit'
 import { BackTo } from '../../champions/ui'
 import { BallLoader } from '../../components/BallLoader'
 import { PokemonImage } from '../../components/pokedex/PokemonImage'
@@ -34,7 +35,8 @@ export function MapPage() {
   const [zoom, setZoom] = useState(0.8)
   const scroller = useRef<HTMLDivElement>(null)
   const selectedId = params.get('lieu')
-  const gameMaps = useDataFile<GameMaps>(`maps/${game}.json`)?.maps
+  const mapsFile = useDataFile<GameMaps>(`maps/${game}.json`)
+  const gameMaps = mapsFile?.maps
   const [view, setView] = useState<number | 'plan'>(0)
   useEffect(() => setView(0), [game])
   const currentMap = view !== 'plan' ? gameMaps?.[view] : undefined
@@ -92,7 +94,7 @@ export function MapPage() {
     <>
       <BackTo to="/plus" />
       <PageTitle code="05.9">Carte interactive</PageTitle>
-      <p className={styles.subtitle}>Plan des lieux reliés entre eux. Touchez un lieu pour voir ses Pokémon, ses objets et ses accès.</p>
+      <p className={styles.subtitle}>Touchez une ville, une route ou un lieu de la carte pour voir ses Pokémon, ses objets et ses accès.</p>
       <WorldGamePicker value={game} onChange={(g) => (setGame(g), select(null))} />
 
       {world === null ? (
@@ -181,7 +183,7 @@ export function MapPage() {
           {listed.length > 0 && (
             <>
               <h2 className={styles.sectionTitle}>
-                {currentMap ? 'Lieux absents des cartes' : 'Autres lieux'} ({listed.length})
+                {currentMap ? 'Autres lieux (absents de la carte)' : 'Autres lieux'} ({listed.length})
               </h2>
               <div className={w.chips}>
                 {listed.map((p) => (
@@ -194,7 +196,7 @@ export function MapPage() {
           )}
           <p className={w.muted}>
             {currentMap
-              ? 'Carte du jeu : zones repérées automatiquement à partir des cartes de localisation de Poképédia.'
+              ? `Carte du jeu : chaque route, ville et lieu dessiné sur la carte est touchable. Carte : ${mapsFile?.source ?? 'Poképédia'}.`
               : 'Plan schématique construit à partir des liaisons entre lieux : les distances ne sont pas celles du jeu.'}
           </p>
           <WorldSource />
@@ -206,17 +208,17 @@ export function MapPage() {
   )
 }
 
-type GameMapData = { file: string; w: number; h: number; region: string; pins?: boolean; zones: { id: string; box: number[]; minor?: boolean }[] }
-type GameMaps = { maps: GameMapData[] }
+type GameMapData = { file: string; w: number; h: number; region: string; pins?: boolean; zones: Zone[] }
+type GameMaps = { source?: string; maps: GameMapData[] }
 
-/** Nom d'une carte : région, numérotée si plusieurs cartes portent le même nom (îles d'Alola…). */
+/** Nom d'une carte : région, numérotée si plusieurs cartes portent le même nom. */
 function mapLabel(maps: GameMapData[], i: number) {
   const name = maps[i].region || 'Carte'
   const same = maps.filter((m) => (m.region || 'Carte') === name)
   return same.length > 1 ? `${name} ${same.indexOf(maps[i]) + 1}` : name
 }
 
-/** Carte du jeu (image d'origine en pixels nets) avec zones touchables par-dessus. */
+/** Carte du jeu (image d'origine) ; un toucher sélectionne la zone dessinée sous le doigt (ou la plus proche). */
 function GameMap({
   map,
   byId,
@@ -229,39 +231,103 @@ function GameMap({
   onSelect: (id: string) => void
 }) {
   const [zoom, setZoom] = useState(1)
+  const scroller = useRef<HTMLDivElement>(null)
+  const surface = useRef<HTMLDivElement>(null)
+  const zones = useMemo(() => map.zones.filter((z) => byId.has(z.id)), [map, byId])
+  const selected = zones.filter((z) => z.id === selectedId)
+
+  // Zoom de départ : carte large (Johto et Kanto…) agrandie pour que les lieux restent faciles à toucher
+  useLayoutEffect(() => {
+    const el = scroller.current
+    if (!el) return
+    const fit = (320 * map.w) / (el.clientWidth * map.h)
+    const z = Math.min(3, Math.max(1, Math.round(fit * 2) / 2))
+    setZoom(z)
+    requestAnimationFrame(() => el.scrollTo({ left: (el.scrollWidth - el.clientWidth) / 2 }))
+  }, [map])
+
+  // Lieu choisi ailleurs (liste, page Objets) : la carte défile jusqu'à lui
+  useEffect(() => {
+    const el = scroller.current
+    const z = selected[0]
+    if (!el || !z || !surface.current) return
+    const r = surface.current.getBoundingClientRect()
+    const cx = (z.box[0] + z.box[2] / 2) * r.width
+    const cy = (z.box[1] + z.box[3] / 2) * r.height
+    if (cx < el.scrollLeft || cx > el.scrollLeft + el.clientWidth || cy < el.scrollTop || cy > el.scrollTop + el.clientHeight)
+      el.scrollTo({ left: cx - el.clientWidth / 2, top: cy - el.clientHeight / 2, behavior: 'smooth' })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedId, map, zoom])
+
+  const onClick = (e: React.MouseEvent) => {
+    const r = surface.current!.getBoundingClientRect()
+    const z = hitZone(zones, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, r.width, r.height, map.pins)
+    if (z) onSelect(z.id)
+  }
+
+  const shape = (z: Zone, i: number, sel: boolean) => {
+    const [x, y, wd, ht] = z.box.map((v, k) => v * (k % 2 ? map.h : map.w))
+    const props = {
+      key: `${z.id}-${i}`,
+      className: w.zoneShape,
+      'data-selected': sel || undefined,
+      vectorEffect: 'non-scaling-stroke' as const,
+    }
+    if (z.poly) return <polygon {...props} points={z.poly.map((v, k) => v * (k % 2 ? map.h : map.w)).join(' ')} />
+    if (z.round) return <ellipse {...props} cx={x + wd / 2} cy={y + ht / 2} rx={wd / 2} ry={ht / 2} />
+    return <rect {...props} x={x} y={y} width={wd} height={ht} />
+  }
+
   return (
     <>
       <div className={w.mapTools}>
-        <span className={w.legend}>{map.zones.some((z) => z.minor) && zoom < 2 ? 'Zoomez pour voir les boutiques' : 'Touchez un lieu de la carte'}</span>
+        <span className={w.legend}>Touchez un lieu de la carte</span>
         <span className={w.zoom}>
           <button className="glass" onClick={() => setZoom((z) => Math.max(1, z - 0.5))} aria-label="Dézoomer">
             −
           </button>
-          <button className="glass" onClick={() => setZoom((z) => Math.min(4, z + 0.5))} aria-label="Zoomer">
+          <button className="glass" onClick={() => setZoom((z) => Math.min(map.w > 600 ? 5 : 4, z + 0.5))} aria-label="Zoomer">
             +
           </button>
         </span>
       </div>
-      <div className={`display ${w.gameMapScroll}`} data-noswipe>
-        <div className={w.gameMap} style={{ width: `${zoom * 100}%`, aspectRatio: `${map.w} / ${map.h}` }}>
-          <img src={`${import.meta.env.BASE_URL}img/maps/${map.file}`} alt={`Carte : ${map.region}`} draggable={false} />
-          {map.zones
-            // Boutiques et autres repères secondaires : seulement en zoomant (ou s'ils sont sélectionnés)
-            .filter((z) => byId.has(z.id) && (!z.minor || zoom >= 2 || z.id === selectedId))
-            .map((z, i) => (
-              <button
+      <div ref={scroller} className={`display ${w.gameMapScroll}`} data-noswipe>
+        <div
+          ref={surface}
+          className={w.gameMap}
+          data-pixel={map.w < 700 || undefined}
+          style={{ width: `${zoom * 100}%`, aspectRatio: `${map.w} / ${map.h}` }}
+          onClick={onClick}
+          role="group"
+          aria-label={`Carte : ${map.region}`}
+        >
+          <img src={`${import.meta.env.BASE_URL}img/maps/${map.file}`} alt="" draggable={false} />
+          {map.pins ? (
+            zones.map((z, i) => (
+              <span
                 key={`${z.id}-${i}`}
-                className={w.zone}
-                data-pin={map.pins || undefined}
-                data-minor={z.minor || undefined}
+                className={w.pin}
                 data-selected={z.id === selectedId || undefined}
-                style={{ left: `${z.box[0] * 100}%`, top: `${z.box[1] * 100}%`, width: `${z.box[2] * 100}%`, height: `${z.box[3] * 100}%` }}
-                onClick={() => onSelect(z.id)}
-                aria-label={byId.get(z.id)!.name}
+                style={{ left: `${(z.box[0] + z.box[2] / 2) * 100}%`, top: `${(z.box[1] + z.box[3] / 2) * 100}%` }}
               />
-            ))}
+            ))
+          ) : (
+            <svg className={w.zoneLayer} viewBox={`0 0 ${map.w} ${map.h}`} preserveAspectRatio="none" aria-hidden>
+              {zones.map((z, i) => z.id !== selectedId && shape(z, i, false))}
+              {selected.map((z, i) => shape(z, i, true))}
+            </svg>
+          )}
         </div>
       </div>
+      {/* Accès au clavier et aux lecteurs d'écran : liste des lieux de la carte */}
+      <select className={w.srOnly} aria-label="Lieux de la carte" value={selectedId ?? ''} onChange={(e) => e.target.value && onSelect(e.target.value)}>
+        <option value="">Choisir un lieu</option>
+        {[...new Set(zones.map((z) => z.id))].map((id) => (
+          <option key={id} value={id}>
+            {byId.get(id)!.name}
+          </option>
+        ))}
+      </select>
     </>
   )
 }

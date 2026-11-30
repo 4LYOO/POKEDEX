@@ -1,0 +1,513 @@
+{
+ "source": "Serebii Pokéarth (www.serebii.net/pokearth/johto/)",
+ "width": 166,
+ "height": 144,
+ "areas": [
+  {
+   "title": "New Bark Town",
+   "href": "/pokearth/johto/newbarktown.shtml",
+   "shape": "rect",
+   "coords": [
+    144,
+    109,
+    152,
+    117
+   ]
+  },
+  {
+   "title": "Cherrygrove City",
+   "href": "/pokearth/johto/cherrygrovecity.shtml",
+   "shape": "rect",
+   "coords": [
+    105,
+    109,
+    113,
+    117
+   ]
+  },
+  {
+   "title": "Violet City",
+   "href": "/pokearth/johto/violetcity.shtml",
+   "shape": "rect",
+   "coords": [
+    90,
+    60,
+    97,
+    68
+   ]
+  },
+  {
+   "title": "Dark Cave",
+   "href": "/pokearth/johto/darkcave.shtml",
+   "shape": "rect",
+   "coords": [
+    116,
+    60,
+    136,
+    69
+   ]
+  },
+  {
+   "title": "Ruins of Alph",
+   "href": "/pokearth/johto/ruinsofalph.shtml",
+   "shape": "rect",
+   "coords": [
+    81,
+    76,
+    89,
+    84
+   ]
+  },
+  {
+   "title": "Union Cave",
+   "href": "/pokearth/johto/unioncave.shtml",
+   "shape": "rect",
+   "coords": [
+    90,
+    129,
+    98,
+    137
+   ]
+  },
+  {
+   "title": "Azalea Town",
+   "href": "/pokearth/johto/azaleatown.shtml",
+   "shape": "rect",
+   "coords": [
+    71,
+    129,
+    79,
+    137
+   ]
+  },
+  {
+   "title": "Ilex Forest",
+   "href": "/pokearth/johto/ilexforest.shtml",
+   "shape": "rect",
+   "coords": [
+    53,
+    129,
+    61,
+    137
+   ]
+  },
+  {
+   "title": "Goldenrod City",
+   "href": "/pokearth/johto/goldenrodcity.shtml",
+   "shape": "rect",
+   "coords": [
+    49,
+    88,
+    63,
+    103
+   ]
+  },
+  {
+   "title": "National Park",
+   "href": "/pokearth/johto/nationalpark.shtml",
+   "shape": "rect",
+   "coords": [
+    53,
+    60,
+    61,
+    68
+   ]
+  },
+  {
+   "title": "Ecruteak City",
+   "href": "/pokearth/johto/ecruteakcity.shtml",
+   "shape": "rect",
+   "coords": [
+    66,
+    40,
+    81,
+    48
+   ]
+  },
+  {
+   "title": "Ecruteak City",
+   "href": "/pokearth/johto/ecruteakcity.shtml",
+   "shape": "rect",
+   "coords": [
+    71,
+    40,
+    81,
+    48
+   ]
+  },
+  {
+   "title": "Olivine City",
+   "href": "/pokearth/johto/olivinecity.shtml",
+   "shape": "rect",
+   "coords": [
+    18,
+    53,
+    33,
+    61
+   ]
+  },
+  {
+   "title": "Whirl Islands",
+   "href": "/pokearth/johto/whirlislands.shtml",
+   "shape": "rect",
+   "coords": [
+    18,
+    88,
+    26,
+    96
+   ]
+  },
+  {
+   "title": "Cianwood City",
+   "href": "/pokearth/johto/cianwoodcity.shtml",
+   "shape": "rect",
+   "coords": [
+    8,
+    96,
+    16,
+    104
+   ]
+  },
+  {
+   "title": "Mt. Mortar",
+   "href": "/pokearth/johto/mt.mortar.shtml",
+   "shape": "rect",
+   "coords": [
+    86,
+    40,
+    94,
+    48
+   ]
+  },
+  {
+   "title": "Mahogany Town",
+   "href": "/pokearth/johto/mahoganytown.shtml",
+   "shape": "rect",
+   "coords": [
+    109,
+    40,
+    117,
+    48
+   ]
+  },
+  {
+   "title": "Lake of Rage",
+   "href": "/pokearth/johto/lakeofrage.shtml",
+   "shape": "rect",
+   "coords": [
+    109,
+    7,
+    117,
+    15
+   ]
+  },
+  {
+   "title": "Ice Path",
+   "href": "/pokearth/johto/icepath.shtml",
+   "shape": "rect",
+   "coords": [
+    129,
+    40,
+    137,
+    48
+   ]
+  },
+  {
+   "title": "Blackthorn City",
+   "href": "/pokearth/johto/blackthorncity.shtml",
+   "shape": "rect",
+   "coords": [
+    137,
+    40,
+    145,
+    48
+   ]
+  },
+  {
+   "title": "Dragon's Den",
+   "href": "/pokearth/johto/dragon'sden.shtml",
+   "shape": "rect",
+   "coords": [
+    137,
+    30,
+    145,
+    38
+   ]
+  },
+  {
+   "title": "Mt. Silver",
+   "href": "/pokearth/johto/mt.silver.shtml",
+   "shape": "rect",
+   "coords": [
+    158,
+    80,
+    166,
+    88
+   ]
+  },
+  {
+   "title": "Tohjo Falls (Kanto)",
+   "href": "/pokearth/kanto/tohjofalls.shtml",
+   "shape": "rect",
+   "coords": [
+    161,
+    109,
+    166,
+    115
+   ]
+  },
+  {
+   "title": "Safari Zone",
+   "href": "/pokearth/johto/safarizone.shtml",
+   "shape": "rect",
+   "coords": [
+    0,
+    93,
+    5,
+    101
+   ]
+  },
+  {
+   "title": "Battle Frontier",
+   "href": "/pokearth/johto/battlefrontier.shtml",
+   "shape": "rect",
+   "coords": [
+    10,
+    51,
+    18,
+    59
+   ]
+  },
+  {
+   "title": "Route 26 (Kanto)",
+   "href": "/pokearth/kanto/route26.shtml",
+   "shape": "rect",
+   "coords": [
+    152,
+    108,
+    161,
+    117
+   ]
+  },
+  {
+   "title": "Route 29",
+   "href": "/pokearth/johto/route29.shtml",
+   "shape": "rect",
+   "coords": [
+    113,
+    108,
+    143,
+    118
+   ]
+  },
+  {
+   "title": "Route 30",
+   "href": "/pokearth/johto/route30.shtml",
+   "shape": "rect",
+   "coords": [
+    105,
+    68,
+    116,
+    108
+   ]
+  },
+  {
+   "title": "Route 31",
+   "href": "/pokearth/johto/route31.shtml",
+   "shape": "rect",
+   "coords": [
+    98,
+    59,
+    115,
+    68
+   ]
+  },
+  {
+   "title": "Route 32",
+   "href": "/pokearth/johto/route32.shtml",
+   "shape": "rect",
+   "coords": [
+    89,
+    68,
+    99,
+    128
+   ]
+  },
+  {
+   "title": "Route 33",
+   "href": "/pokearth/johto/route33.shtml",
+   "shape": "rect",
+   "coords": [
+    79,
+    128,
+    90,
+    137
+   ]
+  },
+  {
+   "title": "Route 34",
+   "href": "/pokearth/johto/route34.shtml",
+   "shape": "rect",
+   "coords": [
+    52,
+    103,
+    62,
+    128
+   ]
+  },
+  {
+   "title": "Route 35",
+   "href": "/pokearth/johto/route35.shtml",
+   "shape": "rect",
+   "coords": [
+    52,
+    68,
+    62,
+    88
+   ]
+  },
+  {
+   "title": "Route 36",
+   "href": "/pokearth/johto/route36.shtml",
+   "shape": "rect",
+   "coords": [
+    60,
+    59,
+    89,
+    69
+   ]
+  },
+  {
+   "title": "Route 37",
+   "href": "/pokearth/johto/route37.shtml",
+   "shape": "rect",
+   "coords": [
+    71,
+    55,
+    82,
+    58
+   ]
+  },
+  {
+   "title": "Route 38",
+   "href": "/pokearth/johto/route38.shtml",
+   "shape": "rect",
+   "coords": [
+    25,
+    39,
+    66,
+    49
+   ]
+  },
+  {
+   "title": "Route 39",
+   "href": "/pokearth/johto/route39.shtml",
+   "shape": "rect",
+   "coords": [
+    25,
+    48,
+    34,
+    53
+   ]
+  },
+  {
+   "title": "Route 40",
+   "href": "/pokearth/johto/route40.shtml",
+   "shape": "rect",
+   "coords": [
+    17,
+    61,
+    27,
+    82
+   ]
+  },
+  {
+   "title": "Route 41",
+   "href": "/pokearth/johto/route41.shtml",
+   "shape": "rect",
+   "coords": [
+    17,
+    82,
+    27,
+    105
+   ]
+  },
+  {
+   "title": "Route 42",
+   "href": "/pokearth/johto/route42.shtml",
+   "shape": "rect",
+   "coords": [
+    81,
+    39,
+    109,
+    49
+   ]
+  },
+  {
+   "title": "Route 43",
+   "href": "/pokearth/johto/route43.shtml",
+   "shape": "rect",
+   "coords": [
+    108,
+    15,
+    118,
+    40
+   ]
+  },
+  {
+   "title": "Route 44",
+   "href": "/pokearth/johto/route44.shtml",
+   "shape": "rect",
+   "coords": [
+    117,
+    39,
+    128,
+    49
+   ]
+  },
+  {
+   "title": "Route 45",
+   "href": "/pokearth/johto/route45.shtml",
+   "shape": "rect",
+   "coords": [
+    136,
+    48,
+    146,
+    89
+   ]
+  },
+  {
+   "title": "Route 46",
+   "href": "/pokearth/johto/route46.shtml",
+   "shape": "rect",
+   "coords": [
+    130,
+    78,
+    140,
+    108
+   ]
+  },
+  {
+   "title": "Route 47",
+   "href": "/pokearth/johto/route47.shtml",
+   "shape": "rect",
+   "coords": [
+    0,
+    104,
+    8,
+    111
+   ]
+  },
+  {
+   "title": "Route 48",
+   "href": "/pokearth/johto/route48.shtml",
+   "shape": "rect",
+   "coords": [
+    0,
+    100,
+    6,
+    105
+   ]
+  }
+ ]
+}
