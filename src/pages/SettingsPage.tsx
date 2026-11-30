@@ -38,6 +38,12 @@ export function SettingsPage({ onReplaySplash }: { onReplaySplash: () => void })
           onChange={(v) => update('showEnglish', v)}
         />
         <Toggle
+          label="Afficher en shiny"
+          description="Artworks et sprites en version chromatique, partout"
+          checked={settings.shinyAll}
+          onChange={(v) => update('shinyAll', v)}
+        />
+        <Toggle
           label="Afficher « Autres jeux »"
           description="Hors-séries dans le sélecteur de jeu"
           checked={settings.showSpinOffs}

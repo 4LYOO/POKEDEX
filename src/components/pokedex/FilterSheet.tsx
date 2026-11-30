@@ -59,6 +59,20 @@ export function FilterSheet({ core, ctx, filters: f, setFilters, reset, count, o
         {dexes.map((d) => chip(d.n.fr, f.dex === d.id, () => setFilters({ dex: f.dex === d.id ? null : d.id })))}
       </div>
 
+      <h3 className={s.title}>Suivi et favoris</h3>
+      <div className={s.chips}>
+        {(
+          [
+            ['missing', 'Manquants'],
+            ['seen', 'Vus'],
+            ['caught', 'Capturés'],
+            ['shiny', 'Shiny'],
+          ] as const
+        ).map(([k, label]) => chip(label, f.capture === k, () => setFilters({ capture: f.capture === k ? null : k })))}
+        {chip('Favoris', f.favorites, () => setFilters({ favorites: !f.favorites }))}
+      </div>
+      {!ctx.game && <p className={styles.note}>Sans jeu sélectionné, le suivi compte les captures faites dans n’importe quel jeu.</p>}
+
       <h3 className={s.title}>Types</h3>
       <div className={styles.segment} role="radiogroup" aria-label="Mode de filtre des types">
         {(['contains', 'exact'] as const).map((m) => (

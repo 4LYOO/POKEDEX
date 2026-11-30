@@ -10,6 +10,8 @@ export type Settings = {
   ballAnimations: boolean
   clickSound: boolean
   showEnglish: boolean
+  /** Bascule globale : artworks et sprites en version shiny */
+  shinyAll: boolean
   showSpinOffs: boolean
   listView: 'grid' | 'list'
 }
@@ -21,6 +23,7 @@ export const DEFAULT_SETTINGS: Settings = {
   ballAnimations: true,
   clickSound: true,
   showEnglish: true,
+  shinyAll: false,
   showSpinOffs: true,
   listView: 'grid',
 }

@@ -9,12 +9,18 @@ const GROUPS: { title: string; items: Item[] }[] = [
   {
     title: 'Index',
     items: [
-      { label: 'Attaques', step: 8 },
-      { label: 'Talents', step: 8 },
-      { label: 'Objets', step: 8 },
+      { label: 'Attaques', to: '/index/attaques' },
+      { label: 'Talents', to: '/index/talents' },
+      { label: 'Objets', to: '/index/objets' },
     ],
   },
-  { title: 'Outils', items: [{ label: 'Comparateur', step: 8 }] },
+  {
+    title: 'Outils',
+    items: [
+      { label: 'Comparateur', to: '/comparer' },
+      { label: 'Favoris', to: '/favoris' },
+    ],
+  },
   { title: 'Application', items: [{ label: 'Réglages', to: '/plus/reglages' }] },
 ]
 

@@ -18,10 +18,13 @@ import { TeamPage } from './pages/TeamPage'
 import { TeamPickerPage } from './pages/TeamPickerPage'
 import { MemberPage } from './pages/MemberPage'
 import { UndoProvider } from './state/undo'
-import { TrackerPage } from './pages/TrackerPage'
+import { TrackerGamePage, TrackerPage } from './pages/TrackerPage'
 import { TypesPage } from './pages/TypesPage'
 import { TypeDetailPage } from './pages/TypeDetailPage'
 import { MorePage } from './pages/MorePage'
+import { ComparePage } from './pages/ComparePage'
+import { AbilitiesIndexPage, AbilityDetailPage, FavoritesPage, ItemDetailPage, ItemsIndexPage, MoveDetailPage, MovesIndexPage } from './pages/IndexPages'
+import { CompareProvider } from './state/compare'
 import { SettingsPage } from './pages/SettingsPage'
 import layout from './components/layout.module.css'
 import { BallCurtain } from './components/balls/BallCurtain'
@@ -72,9 +75,18 @@ function Shell() {
           <Route path="/equipes/:id/choisir/:index" element={<TeamPickerPage />} />
           <Route path="/equipes/:id/membre/:index" element={<MemberPage />} />
           <Route path="/suivi" element={<TrackerPage />} />
+          <Route path="/suivi/:game" element={<TrackerGamePage />} />
           <Route path="/types" element={<TypesPage />} />
           <Route path="/types/:key" element={<TypeDetailPage />} />
           <Route path="/plus" element={<MorePage />} />
+          <Route path="/comparer" element={<ComparePage />} />
+          <Route path="/index/attaques" element={<MovesIndexPage />} />
+          <Route path="/index/attaques/:id" element={<MoveDetailPage />} />
+          <Route path="/index/talents" element={<AbilitiesIndexPage />} />
+          <Route path="/index/talents/:id" element={<AbilityDetailPage />} />
+          <Route path="/index/objets" element={<ItemsIndexPage />} />
+          <Route path="/index/objets/:id" element={<ItemDetailPage />} />
+          <Route path="/favoris" element={<FavoritesPage />} />
           <Route
             path="/plus/reglages"
             element={
@@ -113,7 +125,9 @@ export function App() {
         <ListStateProvider>
           <BallTransitionProvider>
             <UndoProvider>
-              <Shell />
+              <CompareProvider>
+                <Shell />
+              </CompareProvider>
             </UndoProvider>
           </BallTransitionProvider>
         </ListStateProvider>

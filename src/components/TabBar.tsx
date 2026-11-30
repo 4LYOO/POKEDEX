@@ -36,7 +36,9 @@ export function TabBar() {
     return () => ro.disconnect()
   }, [])
 
-  const activeIndex = Math.max(0, TABS.findIndex((t) => pathname.startsWith(t.path)))
+  // Les sous-pages de « Plus » (comparateur, index, favoris) gardent l'onglet Plus actif
+  const MORE_PAGES = ['/comparer', '/index', '/favoris']
+  const activeIndex = MORE_PAGES.some((x) => pathname.startsWith(x)) ? TABS.length - 1 : Math.max(0, TABS.findIndex((t) => pathname.startsWith(t.path)))
   const slot = barWidth ? (barWidth - PAD * 2) / TABS.length : 0
   const lensX = dragX ?? PAD + activeIndex * slot
   const hoverIndex = dragX === null ? activeIndex : Math.round((dragX - PAD) / slot)

@@ -79,9 +79,10 @@ export function useListSprite(): (id: number) => GameSprite | null {
     // Index rapide : un Set par liste
     const set = media.sets.find((s) => settings.version && s.key === settings.version) ?? media.sets.find((s) => s.vgs.includes(vg))
     if (!set) return () => null
-    const front = new Set(set.front)
-    return (id: number) => (front.has(id) ? { set, url: spriteUrl(set.key, id, false, false), animated: false, pixel: set.pixel } : null)
-  }, [media, vg, settings.version])
+    const shiny = settings.shinyAll
+    const available = new Set(shiny ? set.shiny : set.front)
+    return (id: number) => (available.has(id) ? { set, url: spriteUrl(set.key, id, shiny, false), animated: false, pixel: set.pixel } : null)
+  }, [media, vg, settings.version, settings.shinyAll])
 }
 
 /** Modèle 3D animé (tous jeux). */

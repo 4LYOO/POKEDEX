@@ -14,6 +14,9 @@ import { LocationsSection, MovesSection } from '../components/fiche/MovesLocatio
 import { SpritesSection } from '../components/fiche/Sprites'
 import { TypeChip } from '../components/ui/TypeChip'
 import { IconBack, IconChevronRight, IconHeart, IconSparkle } from '../components/icons'
+import { CAPTURE_LABELS, nextStatus, setCapture, toggleFavorite, useCaptures, useFavorites } from '../state/personal'
+import { COMPARE_MAX, useCompare } from '../state/compare'
+import { CaptureBadge } from '../components/pokedex/CaptureBadge'
 import styles from './fiche.module.css'
 
 const SECTIONS = ['Infos', 'Stats', 'Défense', 'Talents', 'Évolutions', 'Attaques', 'Lieux', 'Formes', 'Sprites'] as const
@@ -30,8 +33,11 @@ export function PokemonPage() {
   const ctx = useGameContext()
   const { settings } = useSettings()
   const { order } = useListState()
+  const favorites = useFavorites('pokemon')
+  const compare = useCompare()
+  const capturesHere = useCaptures(ctx?.game?.key ?? '__none__')
   const [section, setSection] = useState<Section>('Infos')
-  const [shiny, setShiny] = useState(false)
+  const [shiny, setShiny] = useState(settings.shinyAll)
   const [slide, setSlide] = useState<'left' | 'right' | null>(null)
   const touch = useRef<{ x: number; y: number; edge: boolean } | null>(null)
 
@@ -114,7 +120,13 @@ export function PokemonPage() {
           >
             <IconSparkle />
           </button>
-          <button className={`glass ${styles.round}`} aria-label="Favori (étape 8)" disabled>
+          <button
+            className={`glass ${styles.round}`}
+            aria-label={favorites?.has(p.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+            aria-pressed={!!favorites?.has(p.id)}
+            data-fav={favorites?.has(p.id) || undefined}
+            onClick={() => toggleFavorite('pokemon', p.id)}
+          >
             <IconHeart />
           </button>
         </div>
@@ -158,6 +170,27 @@ export function PokemonPage() {
             </div>
           )}
         </div>
+      </div>
+
+      <div className={styles.actionsRow}>
+        {ctx.game && (
+          <button
+            className={`glass ${styles.actionChip}`}
+            data-status={capturesHere?.get(s.id)}
+            onClick={() => setCapture(ctx.game!.key, s.id, nextStatus(capturesHere?.get(s.id)))}
+          >
+            <CaptureBadge status={capturesHere?.get(s.id)} size={18} />
+            {capturesHere?.get(s.id) ? CAPTURE_LABELS[capturesHere.get(s.id)!] : 'Noter la capture'}
+          </button>
+        )}
+        <button className={`glass ${styles.actionChip}`} aria-pressed={compare.ids.includes(p.id)} onClick={() => compare.toggle(p.id)}>
+          {compare.ids.includes(p.id) ? 'Dans le comparateur' : `Comparer (${compare.ids.length}/${COMPARE_MAX})`}
+        </button>
+        {compare.ids.length >= 2 && (
+          <button className={`glass ${styles.actionChip}`} onClick={() => navigate('/comparer')}>
+            Ouvrir le comparateur
+          </button>
+        )}
       </div>
 
       <div className={styles.tabs} role="tablist" data-noswipe>

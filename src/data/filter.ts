@@ -83,7 +83,12 @@ export type Filters = {
   status: Status[]
   stages: Stage[]
   forms: Record<FormKind, boolean>
+  /** Suivi de capture (dans le jeu sélectionné) */
+  capture: CaptureFilter | null
+  favorites: boolean
 }
+
+export type CaptureFilter = 'missing' | 'seen' | 'caught' | 'shiny'
 
 export const DEFAULT_FILTERS: Filters = {
   query: '',
@@ -98,6 +103,8 @@ export const DEFAULT_FILTERS: Filters = {
   status: [],
   stages: [],
   forms: { mega: false, regional: true, gmax: false, other: false },
+  capture: null,
+  favorites: false,
 }
 
 export type SortKey = 'auto' | 'national' | 'regional' | 'name' | StatKey | 'weight' | 'height'
@@ -125,6 +132,8 @@ export type FilterInput = {
   moveLearners: Set<number> | null
   /** Restriction supplémentaire (contraintes d'une équipe) */
   allowed?: (e: Entry) => boolean
+  /** Données personnelles : statut de capture par espèce, favoris (variétés) */
+  personal?: { captures?: Map<number, 'seen' | 'caught' | 'shiny'>; favorites?: Set<number> }
 }
 
 const STATUS_TEST: Record<Exclude<Status, 'regular'>, (s: Species) => boolean | undefined> = {
@@ -158,11 +167,13 @@ export function activeFilterCount(f: Filters): number {
     Object.values(f.stats).filter((r) => r && (r.min !== undefined || r.max !== undefined)).length +
     (f.status.length ? 1 : 0) +
     (f.stages.length ? 1 : 0) +
-    (JSON.stringify(f.forms) !== JSON.stringify(DEFAULT_FILTERS.forms) ? 1 : 0)
+    (JSON.stringify(f.forms) !== JSON.stringify(DEFAULT_FILTERS.forms) ? 1 : 0) +
+    (f.capture ? 1 : 0) +
+    (f.favorites ? 1 : 0)
   )
 }
 
-export function applyFilters({ entries, filters: f, sort, ctx, moveLearners, allowed }: FilterInput): Row[] {
+export function applyFilters({ entries, filters: f, sort, ctx, moveLearners, allowed, personal }: FilterInput): Row[] {
   const q = normalize(f.query)
   const qNum = /^\d+$/.test(q) ? Number(q) : null
   // Pokédex utilisés : celui choisi, sinon ceux du jeu
@@ -179,6 +190,12 @@ export function applyFilters({ entries, filters: f, sort, ctx, moveLearners, all
       if (e.formKind && !f.forms[e.formKind]) continue
       if (!availableInGame(e, ctx, gameDexSet)) continue
       if (allowed && !allowed(e)) continue
+      if (f.favorites && !personal?.favorites?.has(e.p.id)) continue
+      if (f.capture && personal?.captures) {
+        const st = personal.captures.get(e.s.id)
+        // « Manquants » : ni capturé ni capturé shiny (un Pokémon seulement vu reste manquant)
+        if (f.capture === 'missing' ? st === 'caught' || st === 'shiny' : f.capture === 'caught' ? st !== 'caught' && st !== 'shiny' : st !== f.capture) continue
+      }
 
       // Numéro régional
       let regional: number | null = null

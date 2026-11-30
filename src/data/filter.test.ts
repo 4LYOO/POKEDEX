@@ -78,4 +78,17 @@ run('Liste du Pokédex : filtres et tris', () => {
     expect(statsInGen(pika, 9)[2]).toBe(40)
     expect(statsInGen(pika, 5)[2]).toBe(30)
   })
+
+  it('Suivi : « manquants » exclut les capturés, « favoris » ne garde que les favoris', () => {
+    const forms = { mega: false, regional: false, gmax: false, other: false }
+    const captures = new Map<number, 'seen' | 'caught' | 'shiny'>([[1, 'caught'], [4, 'seen'], [7, 'shiny']])
+    const run = (f: Partial<Filters>) =>
+      applyFilters({ entries, filters: { ...DEFAULT_FILTERS, forms, ...f }, sort: DEFAULT_SORT, ctx: gameContext(c, 'red-blue', true), moveLearners: null, personal: { captures, favorites: new Set([25]) } })
+    const missing = run({ capture: 'missing' }).map((r) => r.e.s.id)
+    expect(missing).not.toContain(1)
+    expect(missing).not.toContain(7)
+    expect(missing).toContain(4)
+    expect(run({ capture: 'caught' }).map((r) => r.e.s.id)).toEqual([1, 7])
+    expect(run({ favorites: true }).map((r) => r.e.p.id)).toEqual([25])
+  })
 })

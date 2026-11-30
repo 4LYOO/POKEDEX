@@ -18,6 +18,11 @@ import { useListSprite, type GameSprite } from '../data/media'
 import { SortSheet } from '../components/pokedex/SortSheet'
 import { TypeChip } from '../components/ui/TypeChip'
 import { IconFilter, IconGrid, IconList } from '../components/icons'
+import { CAPTURE_LABELS, nextStatus, setCapture, useCaptures, useFavorites } from '../state/personal'
+import type { CaptureStatus } from '../db/db'
+import { CaptureBadge } from '../components/pokedex/CaptureBadge'
+import { QuickActions } from '../components/pokedex/QuickActions'
+import { useLongPress } from '../hooks/useLongPress'
 import styles from './pages.module.css'
 import px from '../components/pokedex/pokedex.module.css'
 
@@ -76,12 +81,17 @@ export function PokedexList({ core, pick }: { core: Core; pick?: PickMode }) {
   const moveLearners = useMoveLearners(ctx.game ? filters.move : null, ctx)
   const moves = useMovesIndex(filters.move !== null)
   const spriteOf = useListSprite()
+  // Suivi de capture : par jeu (désactivé en mode choix d'un membre d'équipe)
+  const trackKey = !pick && ctx.game ? ctx.game.key : null
+  const captures = useCaptures(trackKey ?? (filters.capture ? null : '__none__'))
+  const favorites = useFavorites('pokemon')
+  const [quick, setQuick] = useState<Entry | null>(null)
 
   // La saisie reste fluide : le filtrage suit avec un léger différé si besoin
   const query = useDeferredValue(filters.query)
   const rows = useMemo(
-    () => applyFilters({ entries, filters: { ...filters, query }, sort, ctx, moveLearners, allowed: pick?.allowed }),
-    [entries, filters, query, sort, ctx, moveLearners, pick?.allowed],
+    () => applyFilters({ entries, filters: { ...filters, query }, sort, ctx, moveLearners, allowed: pick?.allowed, personal: { captures, favorites } }),
+    [entries, filters, query, sort, ctx, moveLearners, pick?.allowed, captures, favorites],
   )
   const hasRegional = !!ctx.game || filters.dex !== null
   const sortKey = effectiveSortKey(sort, hasRegional)
@@ -239,9 +249,9 @@ export function PokedexList({ core, pick }: { core: Core; pick?: PickMode }) {
               >
                 {slice.map((r) =>
                   isGrid ? (
-                    <Card key={r.e.p.id} row={r} regional={showRegional} english={settings.showEnglish} onOpen={open} sprite={spriteOf(r.e.p.id)} />
+                    <Card key={r.e.p.id} row={r} regional={showRegional} english={settings.showEnglish} onOpen={open} sprite={spriteOf(r.e.p.id)} status={captures?.get(r.e.s.id)} favorite={!!favorites?.has(r.e.p.id)} onStatus={trackKey ? () => setCapture(trackKey, r.e.s.id, nextStatus(captures?.get(r.e.s.id))) : null} onLong={pick ? null : () => setQuick(r.e)} />
                   ) : (
-                    <ListRow key={r.e.p.id} row={r} regional={showRegional} english={settings.showEnglish} onOpen={open} sprite={spriteOf(r.e.p.id)} />
+                    <ListRow key={r.e.p.id} row={r} regional={showRegional} english={settings.showEnglish} onOpen={open} sprite={spriteOf(r.e.p.id)} status={captures?.get(r.e.s.id)} favorite={!!favorites?.has(r.e.p.id)} onStatus={trackKey ? () => setCapture(trackKey, r.e.s.id, nextStatus(captures?.get(r.e.s.id))) : null} onLong={pick ? null : () => setQuick(r.e)} />
                   ),
                 )}
               </div>
@@ -261,66 +271,115 @@ export function PokedexList({ core, pick }: { core: Core; pick?: PickMode }) {
           onClose={() => setSheet(null)}
         />
       )}
+      {quick && (
+        <QuickActions
+          entry={quick}
+          gameKey={trackKey}
+          gameName={ctx.game?.n.fr ?? null}
+          status={captures?.get(quick.s.id)}
+          favorite={!!favorites?.has(quick.p.id)}
+          onClose={() => setQuick(null)}
+        />
+      )}
       {sheet === 'sort' && <SortSheet sort={sort} setSort={setSort} hasRegional={hasRegional} onClose={() => setSheet(null)} />}
     </>
   )
 }
 
-type ItemProps = { row: Row; regional: boolean; english: boolean; onOpen: (id: number) => void; sprite: GameSprite | null }
+type ItemProps = {
+  row: Row
+  regional: boolean
+  english: boolean
+  onOpen: (id: number) => void
+  sprite: GameSprite | null
+  status: CaptureStatus | undefined
+  favorite: boolean
+  /** Saisie rapide du statut (null : pas de jeu sélectionné) */
+  onStatus: (() => void) | null
+  onLong: (() => void) | null
+}
+
+/** Bouton de statut de capture (un toucher : vu → capturé → shiny → rien). */
+function StatusButton({ status, onStatus, list }: { status: CaptureStatus | undefined; onStatus: () => void; list?: boolean }) {
+  return (
+    <button
+      className={`${px.statusButton} ${list ? px.listStatus : ''}`}
+      data-status={status}
+      onClick={onStatus}
+      aria-label={`Suivi : ${status ? CAPTURE_LABELS[status] : 'non noté'} (toucher pour changer)`}
+    >
+      <CaptureBadge status={status} />
+    </button>
+  )
+}
 
 function numberLabel(row: Row, regional: boolean) {
   return regional && row.regional !== null ? `N° ${pad(row.regional, 3)}` : `N° ${pad(row.e.s.id)}`
 }
 
-function Card({ row, regional, english, onOpen, sprite }: ItemProps) {
+function Card({ row, regional, english, onOpen, sprite, status, favorite, onStatus, onLong }: ItemProps) {
   const { e, types } = row
+  const long = useLongPress(() => onLong?.())
   return (
-    <button
-      className={`glass hud ${styles.card} ${px.card}`}
-      style={{ ['--t' as string]: `var(--type-${typeKey(types[0])})` }}
-      onClick={() => onOpen(e.p.id)}
-    >
-      <div className={`display ${styles.art}`}>
-        <PokemonVisual id={e.p.id} kind="art" sprite={sprite} className={styles.artImg} spriteClassName={px.gridSprite} />
-      </div>
-      <span className={`readout ${styles.cardNum}`}>{numberLabel(row, regional)}</span>
-      <span className={`${styles.cardName} ${px.name}`}>
-        <span className={px.ellipsis}>{e.name.fr}</span>
-        {english && e.name.en !== e.name.fr && <span className={`en ${px.ellipsis}`}>{e.name.en}</span>}
-      </span>
-      <span className={styles.types}>
-        {types.map((t) => (
-          <TypeChip key={t} type={typeKey(t)} size="sm" />
-        ))}
-      </span>
-    </button>
-  )
-}
-
-function ListRow({ row, regional, english, onOpen, sprite }: ItemProps) {
-  const { e, types, total } = row
-  return (
-    <button
-      className={`${styles.listRow} ${px.listRow}`}
-      style={{ ['--t' as string]: `var(--type-${typeKey(types[0])})` }}
-      onClick={() => onOpen(e.p.id)}
-    >
-      <span className={`display ${styles.listSprite}`}>
-        <PokemonVisual id={e.p.id} kind="thumb" sprite={sprite} className={styles.listImg} />
-      </span>
-      <span className={styles.listMain}>
-        <span className={`${styles.listName} ${px.ellipsis}`}>
-          <span className="num">{numberLabel(row, regional).replace('N° ', '')}</span> {e.name.fr}{' '}
-          {english && e.name.en !== e.name.fr && <span className="en">{e.name.en}</span>}
+    <div className={px.itemWrap}>
+      <button
+        className={`glass hud ${styles.card} ${px.card}`}
+        style={{ ['--t' as string]: `var(--type-${typeKey(types[0])})` }}
+        onClick={() => !long.wasLong() && onOpen(e.p.id)}
+        {...(onLong ? long.handlers : {})}
+      >
+        <div className={`display ${styles.art}`}>
+          <PokemonVisual id={e.p.id} kind="art" sprite={sprite} className={styles.artImg} spriteClassName={px.gridSprite} />
+        </div>
+        <span className={`readout ${styles.cardNum}`}>{numberLabel(row, regional)}</span>
+        <span className={`${styles.cardName} ${px.name}`}>
+          <span className={px.ellipsis}>{e.name.fr}</span>
+          {english && e.name.en !== e.name.fr && <span className={`en ${px.ellipsis}`}>{e.name.en}</span>}
         </span>
         <span className={styles.types}>
           {types.map((t) => (
             <TypeChip key={t} type={typeKey(t)} size="sm" />
           ))}
         </span>
-      </span>
-      <span className={styles.listTotal}>{total}</span>
-    </button>
+      </button>
+      {favorite && <span className={px.favMark} aria-label="Favori" />}
+      {onStatus && <StatusButton status={status} onStatus={onStatus} />}
+    </div>
+  )
+}
+
+function ListRow({ row, regional, english, onOpen, sprite, status, favorite, onStatus, onLong }: ItemProps) {
+  const { e, types, total } = row
+  const long = useLongPress(() => onLong?.())
+  return (
+    <div className={px.itemWrap}>
+      <button
+        className={`${styles.listRow} ${px.listRow}`}
+        style={{ ['--t' as string]: `var(--type-${typeKey(types[0])})` }}
+        onClick={() => !long.wasLong() && onOpen(e.p.id)}
+        {...(onLong ? long.handlers : {})}
+      >
+        <span className={`display ${styles.listSprite}`}>
+          <PokemonVisual id={e.p.id} kind="thumb" sprite={sprite} className={styles.listImg} />
+        </span>
+        <span className={styles.listMain}>
+          <span className={`${styles.listName} ${px.ellipsis}`}>
+            <span className="num">{numberLabel(row, regional).replace('N° ', '')}</span> {e.name.fr}{' '}
+            {english && e.name.en !== e.name.fr && <span className="en">{e.name.en}</span>}
+            {favorite && <span className={px.favDot} aria-label="Favori" />}
+          </span>
+          <span className={styles.types}>
+            {types.map((t) => (
+              <TypeChip key={t} type={typeKey(t)} size="sm" />
+            ))}
+          </span>
+        </span>
+        <span className={styles.listTotal} style={onStatus ? { marginRight: 48 } : undefined}>
+          {total}
+        </span>
+      </button>
+      {onStatus && <StatusButton status={status} onStatus={onStatus} list />}
+    </div>
   )
 }
 
@@ -362,5 +421,8 @@ function activeChips(
       remove: () => set({ forms: { ...f.forms, [k]: DEFAULT_FILTERS.forms[k] } }),
     })
   }
+  if (f.capture)
+    chips.push({ key: 'cap', label: { missing: 'Manquants', seen: 'Vus', caught: 'Capturés', shiny: 'Shiny' }[f.capture], remove: () => set({ capture: null }) })
+  if (f.favorites) chips.push({ key: 'fav', label: 'Favoris', remove: () => set({ favorites: false }) })
   return chips
 }

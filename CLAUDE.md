@@ -11,7 +11,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - [x] Étape 5 — Types
 - [x] Étape 6 — Team Builder
 - [x] Étape 7 — Analyse d'équipe, import/export Showdown
-- [ ] Étape 8 — Suivi de capture, comparateur, favoris, index
+- [x] Étape 8 — Suivi de capture, comparateur, favoris, index
 - [ ] Étape 9 — Réglages, sauvegarde, hors ligne complet, finitions
 
 ## Règles du projet
@@ -62,7 +62,6 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - Panneaux : composant générique `src/components/ui/Sheet.tsx` (sélecteur de jeu, filtres, tri). Les blocs du panneau
   ont `flex-shrink: 0` (sinon un bloc à débordement masqué s'écrase à zéro sur iPhone).
 - Virtualisation : `@tanstack/react-virtual` (`useWindowVirtualizer`), lignes de hauteur fixe.
-- Filtres « capturé » et « favoris » : à ajouter à l'étape 8 (suivi de capture, favoris).
 
 ## Fiche Pokémon (étape 4)
 - `src/pages/PokemonPage.tsx` (route `/pokemon/:id`) + sections dans `src/components/fiche/`.
@@ -110,6 +109,18 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - Objets tenables : drapeaux PokéAPI + catégories d'objets tenus (`HELD_CATEGORIES` dans build-data), car PokéAPI
   ne marque pas la plupart des objets récents.
 - Attention en dev : `npm run data` supprime puis recrée `public/data` ; redémarrer `vite` ensuite.
+
+## Suivi, comparateur, favoris, index (étape 8)
+- Dexie v3 : tables `captures` (clé `jeu:espèce`, statut vu / capturé / shiny) et `favorites` (`pokemon:id`, `move:id`).
+  Accès : `src/state/personal.ts` (`useCaptures(jeu | null)` — null = meilleur statut tous jeux, `setCapture`,
+  `nextStatus`, `useFavorites`, `toggleFavorite`).
+- Liste : bouton de statut sur chaque carte quand un jeu est choisi (vu → capturé → shiny → rien), appui long
+  (`useLongPress`) → `QuickActions` (statut, favori, comparateur) ; filtres `capture` et `favorites` dans `Filters`.
+- Onglet Suivi : `TrackerPage` (progression par jeu, DLC inclus) et `TrackerGamePage` (`/suivi/:jeu`, progression par
+  Pokédex, filtres, grille : toucher = statut suivant, appui long = fiche).
+- Comparateur : `src/state/compare.tsx` (3 max, localStorage), `ComparePage` (`/comparer`).
+- Index : `src/pages/IndexPages.tsx` (`/index/attaques|talents|objets[/:id]`, qui peut l'apprendre / l'avoir), `/favoris`.
+- Réglage `shinyAll` : `PokemonImage` et `useListSprite` passent en shiny partout.
 
 ## Commandes
 - `npm run data` — génère données + images + médias (sprites par jeu, animations, cris ; long la 1re fois)

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { imageUrl } from '../../data/store'
 import { Ball } from '../balls/Ball'
+import { useSettings } from '../../state/settings'
 
 type Props = {
   id: number
@@ -15,7 +16,10 @@ type Props = {
  * Image d'un Pokémon avec repli : artwork → miniature (toujours disponible hors ligne) → Ball grisée.
  * Aucune image inventée : en l'absence d'image, une silhouette neutre.
  */
-export function PokemonImage({ id, kind, className, alt = '', eager }: Props) {
+export function PokemonImage({ id, kind: requested, className, alt = '', eager }: Props) {
+  const { settings } = useSettings()
+  // Bascule globale « afficher en shiny » : les artworks passent en shiny (repli sur la version normale)
+  const kind = requested === 'art' && settings.shinyAll ? 'shiny' : requested
   const chain: ('art' | 'thumb' | 'shiny')[] = kind === 'thumb' ? ['thumb'] : kind === 'shiny' ? ['shiny', 'art', 'thumb'] : ['art', 'thumb']
   const [step, setStep] = useState(0)
   if (step >= chain.length) return <Ball kind="poke" size="60%" className={className} />
