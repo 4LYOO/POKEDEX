@@ -10,7 +10,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - [x] Étape 4 — Fiche Pokémon
 - [x] Étape 5 — Types
 - [x] Étape 6 — Team Builder
-- [ ] Étape 7 — Analyse d'équipe, import/export Showdown
+- [x] Étape 7 — Analyse d'équipe, import/export Showdown
 - [ ] Étape 8 — Suivi de capture, comparateur, favoris, index
 - [ ] Étape 9 — Réglages, sauvegarde, hors ligne complet, finitions
 
@@ -98,6 +98,18 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
   en mode `pick` dans un `ListStateProvider` séparé), `MemberPage` (éditeur, enregistrement immédiat).
 - Annulation après suppression : `src/state/undo.tsx` (`useUndo()(message, annuler)`).
 - Équipe « Tous les jeux » : attaques du jeu le plus récent où l'espèce figure (`learnsetKeysFor`).
+
+## Analyse et import/export (étape 7)
+- `src/team/analysis.ts` (testé) : `defenseTable` (talents d'immunité et Isograisse si le jeu a des talents, Méga),
+  `offensiveCoverage` (attaques offensives aux valeurs du jeu), `teamBalance`, `suggestions` (score transparent par
+  types : immunité/résistance aux faiblesses partagées, STAB sur les types non couverts, raisons affichées).
+- UI : `src/components/team/Analysis.tsx` (onglets Défense, Couverture, Équilibre, Suggestions) dans `TeamPage`.
+- Showdown : `src/team/showdown.ts` (noms anglais à l'export, FR ou EN à l'import, avertissements listés) +
+  `ShowdownSheet` (copier / coller, import annulable).
+- Sauvegarde des équipes : `src/team/backup.ts` (fichier JSON `pokedex-equipes`, l'import ajoute sans écraser).
+- Objets tenables : drapeaux PokéAPI + catégories d'objets tenus (`HELD_CATEGORIES` dans build-data), car PokéAPI
+  ne marque pas la plupart des objets récents.
+- Attention en dev : `npm run data` supprime puis recrée `public/data` ; redémarrer `vite` ensuite.
 
 ## Commandes
 - `npm run data` — génère données + images + médias (sprites par jeu, animations, cris ; long la 1re fois)

@@ -407,7 +407,17 @@ function main() {
   // --- Objets (tenables, ou utiles aux évolutions)
   const itemNames = names('item_names', 'item_id')
   const itemText = latestText('item_flavor_text', 'item_id', 'version_group_id')
-  const holdable = new Set(table('item_flag_map').filter((r) => [5, 6, 7].includes(int(r.item_flag_id))).map((r) => int(r.item_id)))
+  // Objets tenables : marqués comme tels, ou appartenant à une catégorie d'objets tenus
+  // (PokéAPI ne marque pas la plupart des objets récents : Grosses Bottes, Méga-Gemmes, Cristaux Z…)
+  const HELD_CATEGORIES = new Set([
+    'held-items', 'choice', 'bad-held-items', 'type-enhancement', 'type-protection', 'plates', 'species-specific',
+    'mega-stones', 'z-crystals', 'memories', 'jewels', 'in-a-pinch', 'picky-healing', 'scarves', 'effort-training', 'training',
+  ])
+  const categoryKey = new Map(table('item_categories').map((r) => [int(r.id), r.identifier]))
+  const holdable = new Set([
+    ...table('item_flag_map').filter((r) => [5, 6, 7].includes(int(r.item_flag_id))).map((r) => int(r.item_id)),
+    ...table('items').filter((r) => HELD_CATEGORIES.has(categoryKey.get(int(r.category_id)) ?? '')).map((r) => int(r.id)),
+  ])
   const evolutionItems = new Set<number>()
   for (const r of table('pokemon_evolution')) {
     if (r.trigger_item_id) evolutionItems.add(int(r.trigger_item_id))

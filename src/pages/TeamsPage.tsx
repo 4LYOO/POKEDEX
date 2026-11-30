@@ -5,6 +5,7 @@ import { useData } from '../data/store'
 import { useSettings } from '../state/settings'
 import { useUndo } from '../state/undo'
 import { createTeam, deleteTeam, duplicateTeam, swapOrder, updateTeam, useTeams } from '../team/store'
+import { exportTeamsFile, importTeamsFile } from '../team/backup'
 import type { Team } from '../team/model'
 import { Ball } from '../components/balls/Ball'
 import { BallLoader } from '../components/BallLoader'
@@ -24,6 +25,7 @@ export function TeamsPage() {
   const ballTransition = useBallTransition()
   const [tag, setTag] = useState<string | null>(null)
   const [menu, setMenu] = useState<Team | null>(null)
+  const [backupMsg, setBackupMsg] = useState<string | null>(null)
 
   const tags = useMemo(() => [...new Set((teams ?? []).flatMap((t) => t.tags))].sort((a, b) => a.localeCompare(b, 'fr')), [teams])
   const visible = (teams ?? []).filter((t) => !tag || t.tags.includes(tag))
@@ -117,6 +119,40 @@ export function TeamsPage() {
           </section>
         ))
       )}
+
+      <h2 className={styles.sectionTitle}>Sauvegarde</h2>
+      <div className={`glass hud ${styles.group}`}>
+        <button
+          className={styles.menuRow}
+          disabled={!teams.length}
+          onClick={async () => {
+            const { count } = await exportTeamsFile()
+            setBackupMsg(`${count} équipe${count > 1 ? 's' : ''} enregistrée${count > 1 ? 's' : ''} dans un fichier.`)
+          }}
+        >
+          <span>Exporter toutes les équipes (JSON)</span>
+        </button>
+        <label className={styles.menuRow} style={{ cursor: 'pointer' }}>
+          <span>Importer un fichier d'équipes</span>
+          <input
+            type="file"
+            accept="application/json,.json"
+            hidden
+            onChange={async (e) => {
+              const file = e.target.files?.[0]
+              e.target.value = ''
+              if (!file) return
+              try {
+                const { added } = await importTeamsFile(file)
+                setBackupMsg(`${added} équipe${added > 1 ? 's' : ''} ajoutée${added > 1 ? 's' : ''}.`)
+              } catch (err) {
+                setBackupMsg((err as Error).message)
+              }
+            }}
+          />
+        </label>
+      </div>
+      <p className={tm.hint}>{backupMsg ?? 'Le fichier reste sur votre appareil. L’import ajoute les équipes sans remplacer les vôtres.'}</p>
 
       {menu && <TeamMenu team={menu} teams={teams} onClose={() => setMenu(null)} onOpen={() => open(menu.id)} />}
     </>

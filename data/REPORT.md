@@ -1,8 +1,8 @@
 # Rapport des données manquantes
 
-Généré le 29/11/2026 19:20:09 à partir de PokéAPI (commit de6760b).
+Généré le 30/11/2026 09:27:26 à partir de PokéAPI (commit de6760b).
 
-Contenu : 1025 espèces, 1351 Pokémon (variétés), 1579 formes, 920 attaques, 314 talents, 269 objets.
+Contenu : 1025 espèces, 1351 Pokémon (variétés), 1579 formes, 920 attaques, 314 talents, 481 objets.
 
 Les manques se corrigent dans `data/overrides/` (voir le README de ce dossier). Rien n'est inventé.
 

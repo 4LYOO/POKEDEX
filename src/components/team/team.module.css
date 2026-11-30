@@ -514,3 +514,45 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* Import / export */
+.textarea {
+  width: 100%;
+  padding: var(--s-3);
+  border: 0;
+  border-radius: 12px;
+  outline: none;
+  resize: vertical;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-1);
+  background: rgba(0, 0, 0, 0.4);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+.textarea:focus {
+  box-shadow: inset 0 0 0 1px rgba(255, 70, 96, 0.5);
+}
+.warnings {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--s-3);
+  border-radius: 12px;
+  font-size: 13px;
+  color: #ffb3bd;
+  background: rgba(220, 40, 70, 0.1);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: var(--s-4) 0 var(--s-3);
+}
+.actionButton {
+  min-height: 40px;
+  padding: 0 var(--s-4);
+  border-radius: var(--r-pill);
+  font-size: 14px;
+  font-weight: 600;
+}

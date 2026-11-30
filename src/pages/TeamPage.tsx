@@ -19,6 +19,9 @@ import { IconBack } from '../components/icons'
 import { useDataFile } from '../data/hooks'
 import { spriteForGame, useMedia } from '../data/media'
 import type { Names } from '../data/schema'
+import { TeamAnalysis } from '../components/team/Analysis'
+import { ShowdownSheet } from '../components/team/ShowdownSheet'
+import type { MoveData } from '../data/fiche'
 import styles from './pages.module.css'
 import tm from '../components/team/team.module.css'
 
@@ -32,7 +35,8 @@ export function TeamPage() {
   const undo = useUndo()
   const { filters: pokedexFilters } = useListState()
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const moves = useDataFile<Named[]>('moves.json')
+  const moves = useDataFile<MoveData[]>('moves.json')
+  const [showdown, setShowdown] = useState<null | 'export' | 'import'>(null)
   const items = useDataFile<Named[]>('items.json')
   const media = useMedia()
 
@@ -126,7 +130,31 @@ export function TeamPage() {
         })}
       </div>
 
-      <p className={tm.analysisSoon}>L'analyse de l'équipe (défense, couverture, suggestions) et l'import / export Showdown arrivent à l'étape 7.</p>
+      <div className={tm.actions}>
+        <button className={`glass ${tm.actionButton}`} onClick={() => setShowdown('export')} disabled={!team.members.length}>
+          Exporter (Showdown)
+        </button>
+        <button className={`glass ${tm.actionButton}`} onClick={() => setShowdown('import')}>
+          Importer (Showdown)
+        </button>
+      </div>
+
+      <h2 className={styles.sectionTitle}>Analyse de l'équipe</h2>
+      <TeamAnalysis core={core} team={team} moves={moves} />
+
+      {showdown && (
+        <ShowdownSheet
+          core={core}
+          team={team}
+          mode={showdown}
+          onClose={() => setShowdown(null)}
+          onImport={async (members) => {
+            const before = team.members
+            await updateTeam(team.id, { members })
+            undo('Équipe importée', () => updateTeam(team.id, { members: before }))
+          }}
+        />
+      )}
 
       {settingsOpen && (
         <TeamSettings
