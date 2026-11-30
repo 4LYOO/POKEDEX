@@ -872,6 +872,13 @@ function main() {
       else if (f.endsWith('.webp')) writeFileSync(join(imgDir, f), readFileSync(join(mapsDir, f)))
     }
   }
+  // Sprites des dresseurs (scripts/build-world.ts)
+  const trainersDir = join(ROOT, 'data/trainers')
+  if (existsSync(trainersDir)) {
+    const imgDir = join(ROOT, 'public/img/trainers')
+    mkdirSync(imgDir, { recursive: true })
+    for (const f of readdirSync(trainersDir)) writeFileSync(join(imgDir, f), readFileSync(join(trainersDir, f)))
+  }
   for (const dir of ['meta', 'world']) {
     const src = join(ROOT, 'data', dir)
     if (existsSync(src))

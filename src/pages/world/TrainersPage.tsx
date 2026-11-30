@@ -26,8 +26,13 @@ export function TrainersPage() {
 
   const list = useMemo(
     () =>
+      // Une entrée par dresseur et par rôle dans ce jeu (ex. Blue rival puis Maître)
       (data?.trainers ?? [])
-        .map((t) => ({ ...t, teams: t.teams.filter((team) => team.g.includes(game)) }))
+        .flatMap((t) => {
+          const teams = t.teams.filter((team) => team.g.includes(game))
+          const roles = [...new Set(teams.map((team) => team.role ?? t.role))]
+          return roles.map((r) => ({ ...t, key: `${t.id}-${r}`, role: r, teams: teams.filter((team) => (team.role ?? t.role) === r) }))
+        })
         .filter((t) => t.teams.length && (role === 'all' || t.role === role)),
     [data, game, role],
   )
@@ -62,8 +67,15 @@ export function TrainersPage() {
             {list
               .filter((t) => t.role === r)
               .map((t) => (
-                <div key={t.id} className={`glass hud ${w.trainer}`}>
-                  <h3 className={w.trainerName}>{t.name}</h3>
+                <div key={t.key} className={`glass hud ${w.trainer}`}>
+                  <div className={w.trainerHead}>
+                    {t.teams.find((x) => x.img) && (
+                      <span className={w.trainerImg}>
+                        <img src={`${import.meta.env.BASE_URL}img/trainers/${t.teams.find((x) => x.img)!.img}`} alt="" loading="lazy" />
+                      </span>
+                    )}
+                    <h3 className={w.trainerName}>{t.name}</h3>
+                  </div>
                   {t.teams.map((team, i) => (
                     <div key={i} className={w.team}>
                       {(team.label || t.teams.length > 1) && <span className="readout">{team.label ?? `Équipe ${i + 1}`}</span>}

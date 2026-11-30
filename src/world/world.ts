@@ -44,10 +44,10 @@ export type Place = {
 export type WorldGame = { game: string; places: Place[] }
 
 export type TrainerMember = { p: number | null; n: string; lv?: number; item?: number | string; ab?: number | string; mv: (number | string)[] }
-export type Trainer = { id: string; name: string; role: 'gym' | 'elite' | 'champion' | 'rival'; teams: { g: string[]; label?: string; title?: string; party: TrainerMember[] }[] }
+export type Trainer = { id: string; name: string; role: 'gym' | 'elite' | 'champion' | 'rival'; teams: { g: string[]; role?: Trainer['role']; label?: string; title?: string; img?: string; party: TrainerMember[] }[] }
 
 export const ROLE_LABELS: Record<Trainer['role'], string> = {
-  gym: 'Champions d’Arène',
+  gym: 'Champions d’Arène et Doyens',
   elite: 'Conseil 4',
   champion: 'Maîtres de la Ligue',
   rival: 'Rivaux',

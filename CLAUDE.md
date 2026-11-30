@@ -18,6 +18,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - [x] Détails 3 — module 04.6 Pokémon autorisés, descriptions FR (Poképédia), talents des Méga récentes (0.12.0)
 - [x] Détails 4 — Plus : objets des jeux, dresseurs importants, carte interactive (0.13.0)
 - [x] Détails 5 — vraies cartes des jeux avec zones cliquables (0.14.0)
+- [x] Détails 6 — sprites des dresseurs, cartes Gén. 1 et Soleil/Lune, vérification globale (0.15.0)
 
 ## Règles du projet
 - Interface 100 % en français ; nom anglais en secondaire (classe `.en`). **Aucun émoji** dans l'UI.
@@ -190,8 +191,14 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
   sans surlignage, différence = zone du lieu (plus grande tache, hors pixels « bruyants » de l'interface). Cartes
   écartées si mal alignées (captures > 400 px) ou trop peu de zones. Instantanés `data/maps/<jeu>.json` (zones en
   fractions) et `<jeu>-*.webp`, copiés dans `public/data/maps/` et `public/img/maps/` (précache).
-  Sans carte exploitable (Rouge/Bleu, Jaune, Soleil/Lune, Épée/Bouclier hors Isolarmure, Écarlate/Violet, Z-A) :
+  Rouge/Bleu/Jaune : carte = médiane des images RBJ, positions exactes de la décompilation pokered
+  (`town_map_entries.asm`, commit `pokered` dans `data/source.json`), 8 px par case, origine (16, 0) mesurée.
+  Soleil/Lune reprend les cartes d'Ultra-Soleil/Ultra-Lune (`SHARED_MAPS`).
+  Sans carte exploitable (Épée/Bouclier hors Isolarmure, Écarlate/Violet, Z-A : captures recentrées, zooms variables) :
   plan schématique en grille (`layout`, liaisons réciproques), toujours accessible via « Plan ».
+- Dresseurs : rôle par équipe d'après son titre (`teamRole` : Maître, Conseil 4, Rival, Champion/Doyen/Capitaine),
+  jeux d'une équipe = titre de section, ligne `;{{jeu|…}}` ou paramètre `jeu=` du tableau. Sprites « Sprite <d-sprite>
+  <jeu>.png » téléchargés en WebP (≤ 160 px) dans `data/trainers/`, copiés dans `public/img/trainers/` (précache).
 - Pages : `src/pages/world/` (`/monde/objets`, `/monde/dresseurs`, `/monde/carte?lieu=…`), logique `src/world/world.ts`
   (`useWorldGame` : jeu sélectionné s'il est couvert). Codes 05.7 à 05.9 ; l'onglet Plus reste actif.
 

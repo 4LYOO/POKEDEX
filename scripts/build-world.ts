@@ -6,7 +6,8 @@
  * Instantanés versionnés dans data/world/ (copiés dans public/data/world/ par build-data).
  * Usage : node scripts/build-world.ts (après npm run data:json). Requêtes groupées par 50 pages, 1 par seconde.
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import sharp from 'sharp'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { cleanWikitext, fetchPages } from './build-pokepedia.ts'
@@ -245,7 +246,7 @@ export function parseInfobox(text: string) {
   return { kind, region: cleanWikitext(p['région'] ?? ''), exits, inside: links(p['enclave'] ?? ''), images }
 }
 
-export type RawTeam = { games: string[]; label: string; title: string; party: { name: string; level: number | null; item: string | null; ability: string | null; moves: string[]; gender: string | null }[] }
+export type RawTeam = { games: string[]; label: string; title: string; sprite: string | null; party: { name: string; level: number | null; item: string | null; ability: string | null; moves: string[]; gender: string | null }[] }
 
 /** Équipes d'un personnage : titres {{Jeu|…}} puis modèles {{Tableau Dresseur …}}. */
 export function parseTeams(text: string): RawTeam[] {
@@ -256,25 +257,35 @@ export function parseTeams(text: string): RawTeam[] {
   let level4 = 0
   const lines = sec.split('\n')
   let offset = 0
+  let lineGames: string[] = [] // « ;{{jeu|RS}} » juste avant un tableau
   for (const line of lines) {
     const h = line.match(/^(=+)\s*(.*?)\s*=+$/)
     if (h) {
       const lv = h[1].length
       const jeu = h[2].match(/\{\{jeu\|([^}|]+)/i)
+      lineGames = []
       if (jeu) {
         games = gamesOf(jeu[1])
         level4 = lv
         label = ''
       } else if (lv > level4 && level4) label = cleanWikitext(h[2])
-      else if (lv <= level4) {
+      else {
+        // Titre sans jeu (« Arène de Relifac-le-Haut ») : le jeu viendra du tableau lui-même
         games = []
         level4 = 0
+        label = lv >= 4 ? cleanWikitext(h[2]) : ''
       }
     }
+    const lj = line.match(/^;\s*\{\{jeu\|([^}|]+)/i)
+    if (lj) lineGames = gamesOf(lj[1])
     const idx = line.indexOf('{{Tableau Dresseur')
-    if (idx >= 0 && games.length) {
+    if (idx >= 0) {
       const body = templateAt(sec, offset + idx)
       const p = templateParams(body.replace(/^Tableau Dresseur/, ''))
+      // Jeux : contexte (titre ou ligne « ;{{jeu|…}} »), sauf si le paramètre jeu= du tableau en sort
+      const ctx = lineGames.length ? lineGames : games
+      const own = gamesOf(p['jeu'] ?? '')
+      const teamGames = ctx.length ? (own.length && own.some((g) => !ctx.includes(g)) ? own : ctx) : own
       const party: RawTeam['party'] = []
       for (let k = 1; k <= 6; k++) {
         const name = p[`p${k}-nom`]
@@ -288,7 +299,10 @@ export function parseTeams(text: string): RawTeam[] {
           gender: p[`p${k}-sexe`] ?? null,
         })
       }
-      if (party.length) out.push({ games, label, title: cleanWikitext((p['d-nom'] ?? '').replace(/<br\s*\/?>/g, ' · ')), party })
+      // Sprite du dresseur : « Sprite <d-sprite> <jeu>.png » (ou « VS … » tel quel), d'après le modèle de Poképédia
+      const ds = p['d-sprite']?.trim()
+      const sprite = ds && p['jeu'] ? `${ds.startsWith('VS') ? '' : 'Sprite '}${ds} ${p['jeu'].trim()}.${p['d-fichier']?.trim() || 'png'}` : null
+      if (party.length && teamGames.length) out.push({ games: teamGames, label, title: cleanWikitext((p['d-nom'] ?? '').replace(/\[\[(?:Fichier|File):[^\]]*\]\]/gi, '').replace(/<br\s*\/?>/g, ' · ')).replace(/(\s*·\s*)+$/, ''), sprite, party })
     }
     offset += line.length + 1
   }
@@ -382,6 +396,64 @@ async function categoryMembers(category: string): Promise<string[]> {
     await new Promise((r) => setTimeout(r, 1000))
   } while (cont)
   return out
+}
+
+/** Rôle d'une équipe d'après son titre dans le jeu (« Maître », « Conseil 4 », « Championne », « Doyen »…). */
+export function teamRole(title: string): 'gym' | 'elite' | 'champion' | 'rival' | undefined {
+  if (/Maître|Maîtresse/i.test(title)) return 'champion'
+  if (/Conseil\s*4/i.test(title)) return 'elite'
+  if (/Rival/i.test(title)) return 'rival'
+  if (/Champion|Doyen|Capitaine/i.test(title)) return 'gym'
+  return undefined
+}
+
+// ---------------------------------------------------------------- Sprites des dresseurs
+
+/** Télécharge les sprites cités (imageinfo par lots de 50), les convertit en WebP dans data/trainers/. */
+async function attachTrainerSprites(trainers: { teams: { sprite?: string; img?: string }[] }[]) {
+  const dir = join(ROOT, 'data/trainers')
+  const cache = join(ROOT, '.cache/trainers')
+  mkdirSync(dir, { recursive: true })
+  mkdirSync(cache, { recursive: true })
+  const files = [...new Set(trainers.flatMap((t) => t.teams.map((x) => x.sprite).filter((x): x is string => !!x)))]
+  const urls = new Map<string, string>()
+  for (let i = 0; i < files.length; i += 50) {
+    const batch = files.slice(i, i + 50)
+    const params = new URLSearchParams({ action: 'query', prop: 'imageinfo', iiprop: 'url', titles: batch.map((f) => `Fichier:${f}`).join('|'), format: 'json', formatversion: '2' })
+    const res = await fetch(`${API}?${params}`, { headers: { 'User-Agent': UA } })
+    const json = (await res.json()) as { query: { normalized?: { from: string; to: string }[]; pages: { title: string; imageinfo?: { url: string }[] }[] } }
+    const back = new Map((json.query.normalized ?? []).map((n) => [n.to, n.from]))
+    for (const p of json.query.pages) if (p.imageinfo?.[0]) urls.set((back.get(p.title) ?? p.title).replace(/^Fichier:/, ''), p.imageinfo[0].url)
+    await new Promise((r) => setTimeout(r, 1000))
+  }
+  let ok = 0
+  for (const f of files) {
+    const url = urls.get(f)
+    if (!url) continue
+    const name = `${slug(f.replace(/\.(png|gif)$/i, ''))}.webp`
+    const out = join(dir, name)
+    if (!existsSync(out)) {
+      const raw = join(cache, name)
+      let buf: Buffer
+      if (existsSync(raw)) buf = readFileSync(raw)
+      else {
+        const res = await fetch(url, { headers: { 'User-Agent': UA } })
+        if (!res.ok) continue
+        buf = Buffer.from(await res.arrayBuffer())
+        writeFileSync(raw, buf)
+        await new Promise((r) => setTimeout(r, 300))
+      }
+      try {
+        await sharp(buf, { page: 0 }).resize({ height: 160, withoutEnlargement: true, kernel: 'nearest' }).webp({ quality: 90, alphaQuality: 100 }).toFile(out)
+      } catch {
+        continue
+      }
+    }
+    ok++
+    for (const t of trainers) for (const team of t.teams) if (team.sprite === f) team.img = name
+  }
+  for (const t of trainers) for (const team of t.teams) delete team.sprite
+  console.log(`Sprites de dresseurs : ${ok}/${files.length}`)
 }
 
 // ---------------------------------------------------------------- Assemblage
@@ -508,9 +580,11 @@ async function main() {
     if (!text) continue
     const profession = cleanWikitext(text.match(/\|\s*profession\s*=([^\n]*)/)?.[1] ?? '')
     const teams = parseTeams(text).map((t) => ({
+      role: teamRole(t.title),
       g: t.games,
       label: t.label || undefined,
       title: t.title || undefined,
+      sprite: t.sprite ?? undefined,
       party: t.party.map((m) => {
         const p = pokemonId(m.name, null)
         if (p === null) miss(`pokémon:${m.name}`)
@@ -528,6 +602,7 @@ async function main() {
     const finalRole = role === 'elite' && /Maître/.test(profession) ? 'champion' : role
     trainers.push({ id: slug(title), name: title.replace(/\s*\([^)]*\)$/, ''), role: finalRole, teams })
   }
+  await attachTrainerSprites(trainers as unknown as { teams: { sprite?: string; img?: string }[] }[])
   writeFileSync(join(OUT, 'trainers.json'), JSON.stringify({ source: 'Poképédia (www.pokepedia.fr), CC BY-NC-SA', fetchedAt: new Date().toISOString().slice(0, 10), trainers }))
   console.log(`Dresseurs : ${trainers.length}, ${trainers.reduce((a, t) => a + t.teams.length, 0)} équipes`)
   const top = [...unknown].sort((a, b) => b[1] - a[1]).slice(0, 25)

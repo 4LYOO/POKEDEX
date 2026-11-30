@@ -1,0 +1,85 @@
+{
+  "$source": "Noms des formes de Koraidon et Miraidon : pages Koraidon et Miraidon de Poképédia (www.pokepedia.fr), novembre 2026.",
+  "pokemon": {
+    "koraidon-limited-build": {
+      "n": {
+        "fr": "Koraidon (Forme Limitée)",
+        "en": "Koraidon (Limited Build)"
+      },
+      "fn": {
+        "fr": "Forme Limitée",
+        "en": "Limited Build"
+      }
+    },
+    "koraidon-sprinting-build": {
+      "n": {
+        "fr": "Koraidon (Forme de Course)",
+        "en": "Koraidon (Sprinting Build)"
+      },
+      "fn": {
+        "fr": "Forme de Course",
+        "en": "Sprinting Build"
+      }
+    },
+    "koraidon-swimming-build": {
+      "n": {
+        "fr": "Koraidon (Forme de Nage)",
+        "en": "Koraidon (Swimming Build)"
+      },
+      "fn": {
+        "fr": "Forme de Nage",
+        "en": "Swimming Build"
+      }
+    },
+    "koraidon-gliding-build": {
+      "n": {
+        "fr": "Koraidon (Forme de Vol)",
+        "en": "Koraidon (Gliding Build)"
+      },
+      "fn": {
+        "fr": "Forme de Vol",
+        "en": "Gliding Build"
+      }
+    },
+    "miraidon-low-power-mode": {
+      "n": {
+        "fr": "Miraidon (Mode Bridé)",
+        "en": "Miraidon (Low-Power Mode)"
+      },
+      "fn": {
+        "fr": "Mode Bridé",
+        "en": "Low-Power Mode"
+      }
+    },
+    "miraidon-drive-mode": {
+      "n": {
+        "fr": "Miraidon (Mode Terrestre)",
+        "en": "Miraidon (Drive Mode)"
+      },
+      "fn": {
+        "fr": "Mode Terrestre",
+        "en": "Drive Mode"
+      }
+    },
+    "miraidon-aquatic-mode": {
+      "n": {
+        "fr": "Miraidon (Mode Aquatique)",
+        "en": "Miraidon (Aquatic Mode)"
+      },
+      "fn": {
+        "fr": "Mode Aquatique",
+        "en": "Aquatic Mode"
+      }
+    },
+    "miraidon-glide-mode": {
+      "n": {
+        "fr": "Miraidon (Mode Aérien)",
+        "en": "Miraidon (Glide Mode)"
+      },
+      "fn": {
+        "fr": "Mode Aérien",
+        "en": "Glide Mode"
+      }
+    }
+  }
+}

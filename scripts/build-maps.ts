@@ -208,6 +208,92 @@ export function zoneOf(mask0: Uint8Array, noisy: Uint8Array, w: number, h: numbe
   return best.box
 }
 
+// ---------------------------------------------------------------- Rouge / Bleu / Jaune (décompilation pokered)
+
+/** Entrées de la carte de Kanto (Gén. 1) : nom anglais et case (x, y) de 8 px. */
+export function parseTownMapEntries(asm: string): { name: string; x: number; y: number }[] {
+  const out: { name: string; x: number; y: number }[] = []
+  for (const m of asm.matchAll(/^\s*outdoor_map\s+(\d+),\s*(\d+),\s*(\w+)Name(?!.*unused)/gm)) out.push({ x: +m[1], y: +m[2], name: m[3] })
+  for (const m of asm.matchAll(/^\s*indoor_map\s+\w+,\s*(\d+),\s*(\d+),\s*(\w+)Name/gm)) out.push({ x: +m[1], y: +m[2], name: m[3] })
+  return out
+}
+const camel = (s: string) =>
+  s
+    .replace(/([a-z])([A-Z0-9])/g, '$1 $2')
+    .replace(/([0-9])([A-Z])/g, '$1 $2')
+    .replace(/^Mount /, 'Mt. ')
+const GEN1_ALIASES: Record<string, string> = { 'Route 19': 'Sea Route 19', 'Route 20': 'Sea Route 20', 'Route 21': 'Sea Route 21', 'Pokemon League': 'Indigo Plateau', 'Pokemon Tower': 'Pokémon Tower', 'Pokemon Mansion': 'Pokémon Mansion' }
+/** Lieux dont le nom anglais ne se retrouve pas tel quel dans PokéAPI. */
+const GEN1_FR: Record<string, string> = {
+  DiglettsCave: 'Grotte Taupiqueur',
+  RocketHQ: 'Repaire Rocket',
+  SilphCo: 'Sylphe SARL',
+  PowerPlant: 'Centrale abandonnée',
+  UndergroundPath: 'Souterrain',
+  PokemonMansion: 'Manoir Pokémon',
+  PokemonTower: 'Tour Pokémon',
+  SeafoamIslands: 'Îles Écume',
+  CeruleanCave: 'Caverne Azurée',
+  SafariZone: 'Parc Safari',
+  VictoryRoad: 'Route Victoire',
+  ViridianForest: 'Forêt de Jade',
+  MountMoon: 'Mont Sélénite',
+  SSAnne: "L'Océane",
+  PokemonLeague: 'Plateau Indigo',
+}
+const loose = (s: string) => slug(s).replace(/-/g, '')
+
+async function gen1Map(game: string, all: Img[], places: { id: string; name: string }[]) {
+  const SRC = JSON.parse(readFileSync(join(ROOT, 'data/source.json'), 'utf8')).pokered
+  const asmFile = join(CACHE, 'town_map_entries.asm')
+  if (!existsSync(asmFile)) {
+    const res = await fetch(`https://raw.githubusercontent.com/pret/pokered/${SRC.commit}/data/maps/town_map_entries.asm`)
+    writeFileSync(asmFile, await res.text())
+  }
+  const entries = parseTownMapEntries(readFileSync(asmFile, 'utf8'))
+  // Carte de base : médiane des images « … RBJ » de Poképédia
+  const imgs = all.filter((i) => /_RBJ\.png$/.test(i.name) && i.width === 160 && i.height === 136)
+  if (imgs.length < MIN_IMAGES) return null
+  const W = 160
+  const H = 136
+  const decoded: { name: string; frame: Uint8Array }[] = []
+  for (const img of imgs) decoded.push({ name: img.name, frame: (await frames(await download(img), W, H))[0] })
+  const base = median(decoded.map((d) => d.frame))
+  // Noms anglais → lieux du jeu (via les noms de PokéAPI)
+  const locs = JSON.parse(readFileSync(join(ROOT, 'public/data/locations.json'), 'utf8')).locations as Record<string, { n: { fr: string; en: string }; r?: string }>
+  const frOf = new Map(Object.values(locs).filter((l) => l.r === 'kanto').map((l) => [loose(l.n.en), l.n.fr]))
+  const placeOf = new Map(places.map((p) => [loose(p.name), p.id]))
+  const resolve = (label: string) => {
+    const en = GEN1_ALIASES[camel(label)] ?? camel(label)
+    const fr = GEN1_FR[label] ?? frOf.get(loose(en))
+    return (fr && placeOf.get(loose(fr))) ?? placeOf.get(loose(en)) ?? null
+  }
+  // Calibration mesurée sur la carte de Poképédia (centres des carrés de villes : Bourg Palette (2, 11) →
+  // (36, 91), Azuria (10, 2) → (100, 19.5), Lavanville (14, 5) → (132, 44)) : 8 px par case, origine (16, 0)
+  const ox = 16
+  const oy = 0
+  const offsets = [[ox, oy]]
+  const zones: { id: string; box: number[] }[] = []
+  const unknown: string[] = []
+  for (const e of entries) {
+    const id = resolve(e.name)
+    if (!id) {
+      unknown.push(e.name)
+      continue
+    }
+    if (zones.some((z) => z.id === id)) continue
+    const x = e.x * 8 + ox
+    const y = e.y * 8 + oy
+    zones.push({ id, box: [x / W, y / H, 8 / W, 8 / H].map((v) => Math.round(v * 10000) / 10000) })
+  }
+  const file = `${game}-kanto-gen1.webp`
+  await sharp(Buffer.from(base), { raw: { width: W, height: H, channels: 3 } })
+    .webp({ lossless: true })
+    .toFile(join(OUT, file))
+  console.log(`  ${game} : ${offsets.length ? 'calibrée' : ''} ; non reconnus : ${unknown.join(', ') || 'aucun'}`)
+  return { file, w: W, h: H, region: 'Kanto', zones }
+}
+
 async function main() {
   const all = (await inventory()).filter((i) => /\.(png|gif)$/i.test(i.name))
   mkdirSync(OUT, { recursive: true })
@@ -282,7 +368,7 @@ async function main() {
           .filter((z): z is { id: string; box: [number, number, number, number] } => z.box !== null)
           .map((z) => ({ id: z.id, box: z.box.map((v, i) => Math.round((v / (i % 2 ? h : w)) * 10000) / 10000) }))
         // Carte inexploitable (images non alignées) : on garde le plan schématique
-        if (zones.length < Math.max(MIN_IMAGES / 2, cluster.length * 0.6)) {
+        if (zones.length < Math.max(MIN_IMAGES / 2, cluster.length * 0.5)) {
           console.log(`  ${game} ${width}×${height} : ${zones.length}/${cluster.length} zones, carte écartée`)
           continue
         }
@@ -309,6 +395,11 @@ async function main() {
         console.log(`    carte ${width}×${height} : ${[...tally].map(([r, n]) => `${r} ${n}`).join(', ')}`)
       }
     }
+    // Rouge/Bleu et Jaune : positions exactes de la décompilation
+    if ((game === 'red-blue' || game === 'yellow') && !maps.length) {
+      const m = await gen1Map(game, all, places)
+      if (m) maps.push(m)
+    }
     // Fichiers d'images des cartes retenues seulement
     for (const f of readdirSync(OUT)) if (f.startsWith(`${game}-`) && f.endsWith('.webp') && !maps.some((m) => m.file === f)) rmSync(join(OUT, f))
     if (maps.length) writeFileSync(join(OUT, `${game}.json`), JSON.stringify({ game, source: 'Poképédia (www.pokepedia.fr)', maps }))
@@ -317,4 +408,22 @@ async function main() {
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) await main()
+/** Jeux sans carte exploitable qui partagent la carte d'un autre jeu (mêmes îles d'Alola). */
+const SHARED_MAPS: [string, string][] = [['sun-moon', 'ultra-sun-ultra-moon']]
+
+function shareMaps() {
+  for (const [game, from] of SHARED_MAPS) {
+    const src = join(OUT, `${from}.json`)
+    if (existsSync(join(OUT, `${game}.json`)) || !existsSync(src)) continue
+    const ids = new Set((JSON.parse(readFileSync(join(ROOT, 'data/world', `${game}.json`), 'utf8')) as { places: { id: string }[] }).places.map((p) => p.id))
+    const data = JSON.parse(readFileSync(src, 'utf8')) as { maps: { zones: { id: string }[] }[] }
+    const maps = data.maps.map((m) => ({ ...m, zones: m.zones.filter((z) => ids.has(z.id)) })).filter((m) => m.zones.length)
+    writeFileSync(join(OUT, `${game}.json`), JSON.stringify({ game, source: 'Poképédia (www.pokepedia.fr)', sharedFrom: from, maps }))
+    console.log(`${game} : cartes de ${from} (${maps.reduce((a, m) => a + m.zones.length, 0)} lieux)`)
+  }
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await main()
+  shareMaps()
+}
