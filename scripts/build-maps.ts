@@ -111,8 +111,8 @@ const REGISTERED: Record<string, { code: string; bases: string[]; maps: { base: 
     code: 'EV',
     bases: ['paldea.webp', 'kitakami.webp', 'terarium.webp'],
     maps: [
-      // Paldea : seulement les villes et les zones (demande de l'utilisateur)
-      { base: 0, region: 'Paldea', keep: (p) => p.kind === 'ville' || /^Zone /.test(p.name) },
+      // Paldea : villes, zones et lieux de la carte (déserts, lacs, montagnes, mers, grottes) ; boutiques écartées
+      { base: 0, region: 'Paldea' },
       { base: 1, region: 'Kitakami' },
       { base: 2, region: 'Terarium' },
     ],
@@ -130,7 +130,8 @@ const REGISTERED: Record<string, { code: string; bases: string[]; maps: { base: 
 
 }
 const REG = join(ROOT, 'data/maps/registered')
-const SAME_SPOT: Record<string, string> = { 'zone-zero': 'cratere-de-paldea' }
+/** Lieu situé dans un autre : repère du lieu hôte, décalé (fractions) pour rester touchable séparément. */
+const SAME_SPOT: Record<string, { host: string; dx: number; dy: number }> = { 'zone-zero': { host: 'cratere-de-paldea', dx: 0, dy: 0.05 } }
 const PIN = 0.022 // côté de la zone tactile autour d'un point (fraction de la largeur)
 
 async function registeredMaps(game: string, places: { id: string; name: string; kind?: string }[]) {
@@ -181,9 +182,9 @@ async function registeredMaps(game: string, places: { id: string; name: string; 
         best.set(p.id, { x: (x - cx0) / (cx1 - cx0), y: (y - cy0) / (cy1 - cy0), inliers: 0, id: p.id })
       }
       // Lieu situé dans un autre (Zone Zéro, au fond du Cratère de Paldea) : même repère
-      for (const [id, host] of Object.entries(SAME_SPOT)) {
+      for (const [id, { host, dx, dy }] of Object.entries(SAME_SPOT)) {
         const h = best.get(host) ?? data.zones.find((z) => z.base === bi && z.slug === host)
-        if (ids.has(id) && !best.has(id) && h) best.set(id, { x: h.x, y: h.y, inliers: 0, id })
+        if (ids.has(id) && !best.has(id) && h) best.set(id, { x: h.x + dx, y: h.y + dy, inliers: 0, id })
       }
       const ratio = meta.width! / meta.height!
       const zones = [...best.values()].map((z) => ({

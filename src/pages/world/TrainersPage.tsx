@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useDataFile, useMovesIndex } from '../../data/hooks'
 import { ROLE_LABELS, useTrainers, useWorldGame, type Trainer } from '../../world/world'
+import { gameRoster } from '../../world/roster'
 import { BackTo } from '../../champions/ui'
 import { BallLoader } from '../../components/BallLoader'
 import { PokemonImage } from '../../components/pokedex/PokemonImage'
@@ -24,18 +25,18 @@ export function TrainersPage() {
   const navigate = useNavigate()
   const [role, setRole] = useState<Trainer['role'] | 'all'>('all')
 
-  const list = useMemo(
-    () =>
-      // Une entrée par dresseur et par rôle dans ce jeu (ex. Blue rival puis Maître)
-      (data?.trainers ?? [])
-        .flatMap((t) => {
-          const teams = t.teams.filter((team) => team.g.includes(game))
-          const roles = [...new Set(teams.map((team) => team.role ?? t.role))]
-          return roles.map((r) => ({ ...t, key: `${t.id}-${r}`, role: r, teams: teams.filter((team) => (team.role ?? t.role) === r) }))
-        })
-        .filter((t) => t.teams.length && (role === 'all' || t.role === role)),
-    [data, game, role],
-  )
+  const list = useMemo(() => {
+    const trainers = data?.trainers ?? []
+    // Liste de référence du jeu (ordre des badges, du Conseil 4…) ; sinon classement d'après les équipes
+    const rows =
+      gameRoster(data?.roster, trainers, game)?.map((r) => ({ ...trainers.find((t) => t.id === r.id)!, key: r.key, name: r.name, note: r.note, role: r.role, teams: r.teams })) ??
+      trainers.flatMap((t) => {
+        const teams = t.teams.filter((team) => team.g.includes(game))
+        const roles = [...new Set(teams.map((team) => team.role ?? t.role))]
+        return roles.map((r) => ({ ...t, key: `${t.id}-${r}`, note: undefined as string | undefined, role: r, teams: teams.filter((team) => (team.role ?? t.role) === r) }))
+      }).filter((t) => t.teams.length)
+    return rows.filter((t) => role === 'all' || t.role === role)
+  }, [data, game, role])
   const label = (list: Named[] | null | undefined, v: number | string | undefined) =>
     v === undefined ? null : typeof v === 'string' ? v : (list?.find((x) => x.id === v)?.n.fr ?? '…')
 
@@ -74,8 +75,12 @@ export function TrainersPage() {
                         <img src={`${import.meta.env.BASE_URL}img/trainers/${t.teams.find((x) => x.img)!.img}`} alt="" loading="lazy" />
                       </span>
                     )}
-                    <h3 className={w.trainerName}>{t.name}</h3>
+                    <div>
+                      <h3 className={w.trainerName}>{t.name}</h3>
+                      {t.note && <span className={w.trainerNote}>{t.note}</span>}
+                    </div>
                   </div>
+                  {t.teams.length === 0 && <p className={w.muted}>Équipe non répertoriée pour ce jeu.</p>}
                   {t.teams.map((team, i) => (
                     <div key={i} className={w.team}>
                       {(team.label || t.teams.length > 1) && <span className="readout">{team.label ?? `Équipe ${i + 1}`}</span>}

@@ -249,7 +249,12 @@ export function parseInfobox(text: string) {
 export type RawTeam = { games: string[]; label: string; title: string; sprite: string | null; party: { name: string; level: number | null; item: string | null; ability: string | null; moves: string[]; gender: string | null }[] }
 
 /** Équipes d'un personnage : titres {{Jeu|…}} puis modèles {{Tableau Dresseur …}}. */
-export function parseTeams(text: string): RawTeam[] {
+/**
+ * Équipes des tableaux « Tableau Dresseur ». `pageGames` : sous-page « … /Équipes dans … » (toute la page est lue,
+ * ses jeux viennent de son titre et chaque titre de section, le lieu du combat, sert de libellé).
+ */
+export function parseTeams(text: string, pageGames?: string[]): RawTeam[] {
+  if (pageGames) return parseSubpage(text, pageGames)
   const sec = section(text, /Dans les jeux vidéo/)
   const out: RawTeam[] = []
   let games: string[] = []
@@ -305,6 +310,19 @@ export function parseTeams(text: string): RawTeam[] {
       if (party.length && teamGames.length) out.push({ games: teamGames, label, title: cleanWikitext((p['d-nom'] ?? '').replace(/\[\[(?:Fichier|File):[^\]]*\]\]/gi, '').replace(/<br\s*\/?>/g, ' · ')).replace(/(\s*·\s*)+$/, ''), sprite, party })
     }
     offset += line.length + 1
+  }
+  return out
+}
+
+function parseSubpage(text: string, pageGames: string[]): RawTeam[] {
+  if (!pageGames.length) return [] // Stadium… : hors des jeux couverts
+  const out: RawTeam[] = []
+  let label = ''
+  for (const block of text.split(/^(?==+[^=])/m)) {
+    const h = block.match(/^(=+)\s*(.*?)\s*=+\s*$/m)
+    if (h && block.startsWith('=')) label = cleanWikitext(h[2])
+    // Chaque tableau du bloc : même analyse que sur la page principale, jeux et libellé imposés
+    for (const t of parseTeams(`== Dans les jeux vidéo ==\n${block.replace(/^=+.*=+\s*$/m, '')}`)) out.push({ ...t, games: pageGames, label })
   }
   return out
 }
@@ -510,6 +528,30 @@ const slug = (s: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
 
+type RosterEntry = { page: string; note?: string; name?: string }
+/** Liste de référence des dresseurs importants par jeu (data/trainers-roster.json, relevée à la main). */
+export function readRoster(): Record<string, Record<string, RosterEntry[]>> {
+  const raw = JSON.parse(readFileSync(join(ROOT, 'data/trainers-roster.json'), 'utf8')) as { games: Record<string, Record<string, (string | [string, string] | RosterEntry)[]>> }
+  const norm = (e: string | [string, string] | RosterEntry): RosterEntry => (typeof e === 'string' ? { page: e } : Array.isArray(e) ? { page: e[0], note: e[1] } : e)
+  return Object.fromEntries(Object.entries(raw.games).map(([g, byRole]) => [g, Object.fromEntries(Object.entries(byRole).map(([r, l]) => [r, l.map(norm)]))]))
+}
+
+/** Jeux d'une sous-page « … /Équipes dans Pokémon Or, Argent et Cristal » (le tableau n'indique souvent que « O »). */
+const SUBPAGE_GAMES: [RegExp, string[]][] = [
+  [/Rouge Feu et Vert Feuille/, ['firered-leafgreen']],
+  [/Rouge et Bleu/, ['red-blue']],
+  [/Jaune/, ['yellow']],
+  [/HeartGold/, ['heartgold-soulsilver']],
+  [/Or, Argent et Cristal/, ['gold-silver', 'crystal']],
+  [/Diamant Étincelant/, ['brilliant-diamond-shining-pearl']],
+  [/Diamant et Perle/, ['diamond-pearl']],
+  [/Platine/, ['platinum']],
+  [/Noir 2 et Blanc 2/, ['black-2-white-2']],
+  [/Noir et Blanc/, ['black-white']],
+  [/Épée et Bouclier/, ['sword-shield']],
+]
+export const subpageGames = (title: string) => SUBPAGE_GAMES.find(([re]) => re.test(title))?.[1] ?? []
+
 async function main() {
   const read = (f: string) => JSON.parse(readFileSync(join(ROOT, 'public/data', f), 'utf8'))
   const core = read('core.json') as Core
@@ -535,7 +577,8 @@ async function main() {
   const unknown = new Map<string, number>()
   const miss = (k: string) => unknown.set(k, (unknown.get(k) ?? 0) + 1)
 
-  // --- Lieux par jeu
+  // --- Lieux par jeu (sautés avec --dresseurs : seulement les dresseurs)
+  if (!process.argv.includes('--dresseurs')) {
   const perGame = new Map<string, string[]>()
   for (const [game, cat] of GAME_CATEGORIES) perGame.set(game, await categoryMembers(cat))
   // Versions sœurs : mêmes lieux (Cristal ↔ Or/Argent, Platine ↔ Diamant/Perle…)
@@ -610,23 +653,40 @@ async function main() {
     console.log(`  ${game} : ${out.length} lieux, ${out.filter((p) => p.xy).length} sur la carte, ${out.reduce((a, p) => a + p.items.length, 0)} objets`)
   }
 
+  }
+
   // --- Dresseurs importants
   const trainers: { id: string; name: string; role: string; teams: unknown[] }[] = []
   const rolePages = new Map<string, string>()
   for (const [role, cat] of TRAINER_CATEGORIES) for (const t of await categoryMembers(cat)) if (!rolePages.has(t)) rolePages.set(t, role)
+  // Liste de référence (data/trainers-roster.json) : dresseurs hors catégories (Red, Trace, Menzi…) ajoutés
+  const roster = readRoster()
+  for (const byRole of Object.values(roster)) for (const [role, list] of Object.entries(byRole)) for (const e of list) if (!rolePages.has(e.page)) rolePages.set(e.page, role)
   const tContent = await fetchPages([...rolePages.keys()])
+  // Sous-pages « <Dresseur>/Équipes dans Pokémon … » (équipes des rivaux au fil du jeu)
+  const subOf = new Map([...tContent].map(([title, text]) => [title, [...new Set([...text.matchAll(/\[\[([^\]|]+\/Équipes dans [^\]|]+)/g)].map((m) => m[1].trim()))]]))
+  const subContent = await fetchPages([...subOf.values()].flat())
   for (const [title, role] of rolePages) {
     const text = tContent.get(title)
     if (!text) continue
     const profession = cleanWikitext(text.match(/\|\s*profession\s*=([^\n]*)/)?.[1] ?? '')
-    const teams = parseTeams(text).map((t) => ({
+    const raw = [...parseTeams(text), ...(subOf.get(title) ?? []).flatMap((sub) => parseTeams(subContent.get(sub) ?? '', subpageGames(sub)))]
+    // Même combat présent sur la page et sur une sous-page : une seule fois
+    const seen = new Set<string>()
+    const unique = raw.filter((t) => {
+      const k = `${t.games.join(',')}|${t.party.map((m) => `${m.name}${m.level}`).join(',')}`
+      return !seen.has(k) && seen.add(k)
+    })
+    const teams = unique.map((t) => ({
       role: teamRole(t.title),
       g: t.games,
       label: t.label || undefined,
       title: t.title || undefined,
       sprite: t.sprite ?? undefined,
       party: t.party.map((m) => {
-        const p = pokemonId(m.name, null)
+        // Formes régionales : « Raichu d'Alola », « Galopa de Galar »
+        const regional = m.name.match(/^(.*?)\s+(?:d'|d’|de\s+)(Alola|Galar|Hisui|Paldea)$/)
+        const p = regional ? pokemonId(regional[1], regional[2]) : pokemonId(m.name, null)
         if (p === null) miss(`pokémon:${m.name}`)
         return {
           p,
@@ -643,8 +703,26 @@ async function main() {
     trainers.push({ id: slug(title), name: title.replace(/\s*\([^)]*\)$/, ''), role: finalRole, teams })
   }
   await attachTrainerSprites(trainers as unknown as { teams: { sprite?: string; img?: string }[] }[])
-  writeFileSync(join(OUT, 'trainers.json'), JSON.stringify({ source: 'Poképédia (www.pokepedia.fr), CC BY-NC-SA', fetchedAt: new Date().toISOString().slice(0, 10), trainers }))
+  // Liste de référence par jeu : identifiants des dresseurs, dans l'ordre du jeu
+  const ids = new Set(trainers.map((t) => t.id))
+  const rosterOut: Record<string, Record<string, { id: string; note?: string; name?: string }[]>> = {}
+  for (const [game, byRole] of Object.entries(roster))
+    rosterOut[game] = Object.fromEntries(
+      Object.entries(byRole).map(([role, list]) => [
+        role,
+        list.flatMap((e) => {
+          if (!ids.has(slug(e.page))) {
+            miss(`dresseur sans équipe:${e.page}`)
+            return []
+          }
+          return [{ id: slug(e.page), ...(e.note ? { note: e.note } : {}), ...(e.name ? { name: e.name } : {}) }]
+        }),
+      ]),
+    )
+  writeFileSync(join(OUT, 'trainers.json'), JSON.stringify({ source: 'Poképédia (www.pokepedia.fr), CC BY-NC-SA', fetchedAt: new Date().toISOString().slice(0, 10), roster: rosterOut, trainers }))
   console.log(`Dresseurs : ${trainers.length}, ${trainers.reduce((a, t) => a + t.teams.length, 0)} équipes`)
+  const noTeam = [...unknown.keys()].filter((k) => k.startsWith('dresseur sans équipe:'))
+  if (noTeam.length) console.log('Liste de référence, dresseurs sans équipe :', noTeam.map((k) => k.split(':')[1]).join(', '))
   const top = [...unknown].sort((a, b) => b[1] - a[1]).slice(0, 25)
   if (top.length) console.log('Non reconnus (extrait) :', top.map(([k, n]) => `${k}×${n}`).join(' · '))
 }

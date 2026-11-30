@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useDataFile } from '../data/hooks'
 import { useSettings } from '../state/settings'
+import type { Roster } from './roster'
 
 /** Jeux couverts par les données « monde » (groupes de versions), dans l'ordre de sortie. */
 export const WORLD_GAMES = [
@@ -74,7 +75,7 @@ export function useWorldGame(): [string, (g: string) => void] {
 }
 
 export const useWorld = (game: string) => useDataFile<WorldGame>(`world/${game}.json`)
-export const useTrainers = () => useDataFile<{ trainers: Trainer[]; fetchedAt: string }>('world/trainers.json')
+export const useTrainers = () => useDataFile<{ trainers: Trainer[]; roster?: Roster; fetchedAt: string }>('world/trainers.json')
 
 /** « 50 » → « 50 % » ; textes (« Apparition rare ») inchangés. */
 export const rateLabel = (r?: string) => (!r ? null : /^\d+(\.\d+)?$/.test(r) ? `${r} %` : r)

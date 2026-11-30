@@ -22,6 +22,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - [x] Détails 7 — cartes de Galar, Paldea et Unys (Noir 2/Blanc 2) (0.16.0)
 - [x] Détails 8 — cartes précises : zones dessinées, tout lieu de la carte touchable (0.17.0)
 - [x] Détails 9 — cartes découpées comme dans les jeux (régions, DLC), vue d'ensemble d'Alola (0.18.0)
+- [x] Détails 10 — tous les lieux de Paldea ; dresseurs vérifiés et rangés comme dans les jeux (0.19.0)
 
 ## Règles du projet
 - Interface 100 % en français ; nom anglais en secondaire (classe `.en`). **Aucun émoji** dans l'UI.
@@ -206,16 +207,22 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
   - Galar, Paldea (`REGISTERED` / `registeredMaps`) : cartes complètes de Pokéarth, captures recalées par
     `scripts/register_maps.py` (OpenCV SIFT + RANSAC → `data/maps/registered/<code>.json` ; centre de la capture ou pointe
     du curseur `cursor-EB.png`). Repères ronds (`pins`). Galar et Couronneige : découpes de `galar.webp` ; Isolarmure :
-    `isleofarmor.webp`. Paldea : villes et zones seulement (`keep`) ; Frigao et
+    `isleofarmor.webp`. Paldea : villes, zones et lieux de la carte (boutiques écartées) ; Frigao et
     Sevaro ajoutées à la main dans `EV.json` (`manual`, à conserver si l'on relance le recalage) ; Zone Zéro au cratère
     (`SAME_SPOT`). Boutiques en chaîne écartées ; « Winscor Nord » = Winscor.
   - Appli : `src/world/mapHit.ts` (testé) — toucher = plus petite forme contenant le point, sinon zone la plus proche
     à moins de 22 px. `GameMap` dessine les formes en SVG (contour discret, lieu choisi surligné), zoom de départ
     adapté aux cartes larges. Lieux absents de la carte listés dessous.
   Sans carte : Z-A (plan schématique en grille, `layout`, liaisons réciproques), toujours accessible via « Plan ».
-- Dresseurs : rôle par équipe d'après son titre (`teamRole` : Maître, Conseil 4, Rival, Champion/Doyen/Capitaine),
-  jeux d'une équipe = titre de section, ligne `;{{jeu|…}}` ou paramètre `jeu=` du tableau. Sprites « Sprite <d-sprite>
-  <jeu>.png » téléchargés en WebP (≤ 160 px) dans `data/trainers/`, copiés dans `public/img/trainers/` (précache).
+- Dresseurs : **liste de référence relevée à la main** `data/trainers-roster.json` (par jeu : champions dans l'ordre des
+  badges, Conseil 4, Maîtres, rivaux ; précisions `note` — version, DLC, « après l'aventure » ; `name` — nom propre au
+  jeu, ex. Barry/René), vérifiée sur les pages « Champion d'Arène », « Conseil 4 » et « Rival » de Poképédia. Les pages
+  de la liste sont ajoutées aux catégories ; sous-pages « <Dresseur>/Équipes dans Pokémon … » suivies (rivaux, jeux
+  d'après le titre `subpageGames`, lieu = titre de section). `npm run world -- --dresseurs` : seulement les dresseurs.
+  Appli : `src/world/roster.ts` (testé, `gameRoster`, `teamRoleIn` : équipes d'un dresseur à plusieurs rôles réparties
+  par titre ou lieu — Ligue → Maître) ; jeux sans liste (Z-A) : rôle d'après le titre de l'équipe (`teamRole`). Sprites
+  « Sprite <d-sprite> <jeu>.png » en WebP (≤ 160 px) dans `data/trainers/`, copiés dans `public/img/trainers/` (précache).
+  Formes régionales des équipes (« Raichu d'Alola ») reconnues.
 - Pages : `src/pages/world/` (`/monde/objets`, `/monde/dresseurs`, `/monde/carte?lieu=…`), logique `src/world/world.ts`
   (`useWorldGame` : jeu sélectionné s'il est couvert). Codes 05.7 à 05.9 ; l'onglet Plus reste actif.
 

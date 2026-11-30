@@ -1,0 +1,153 @@
+{
+  "comment": "Dresseurs importants de chaque jeu, relevés à la main et vérifiés sur Poképédia (pages « Champion d'Arène », « Conseil 4 », « Rival » et pages des dresseurs). Titres de pages Poképédia ; ordre = ordre du jeu (badges, combats du Conseil 4). Entrée : \"Page\", [\"Page\", \"précision affichée\"] ou { \"page\", \"note\", \"name\" (nom affiché dans ce jeu) }. Utilisé par scripts/build-world.ts (npm run world).",
+  "games": {
+    "red-blue": {
+      "gym": ["Pierre (Kanto)", "Ondine", "Major Bob", "Erika", "Koga", "Morgane", "Auguste", "Giovanni"],
+      "elite": ["Olga (Conseil 4)", "Aldo", "Agatha (Conseil 4)", "Peter"],
+      "champion": ["Blue"],
+      "rival": ["Blue"]
+    },
+    "yellow": {
+      "gym": ["Pierre (Kanto)", "Ondine", "Major Bob", "Erika", "Koga", "Morgane", "Auguste", "Giovanni"],
+      "elite": ["Olga (Conseil 4)", "Aldo", "Agatha (Conseil 4)", "Peter"],
+      "champion": ["Blue"],
+      "rival": ["Blue"]
+    },
+    "firered-leafgreen": {
+      "gym": ["Pierre (Kanto)", "Ondine", "Major Bob", "Erika", "Koga", "Morgane", "Auguste", "Giovanni"],
+      "elite": ["Olga (Conseil 4)", "Aldo", "Agatha (Conseil 4)", "Peter"],
+      "champion": ["Blue"],
+      "rival": ["Blue"]
+    },
+    "lets-go-pikachu-lets-go-eevee": {
+      "gym": ["Pierre (Kanto)", "Ondine", "Major Bob", "Erika", "Koga", "Morgane", "Auguste", "Giovanni", ["Blue", "Après l’aventure"]],
+      "elite": ["Olga (Conseil 4)", "Aldo", "Agatha (Conseil 4)", "Peter"],
+      "champion": ["Trace"],
+      "rival": ["Trace"]
+    },
+    "gold-silver": {
+      "gym": [
+        ["Albert (Johto)", "Johto"], ["Hector (Johto)", "Johto"], ["Blanche (Johto)", "Johto"], ["Mortimer", "Johto"],
+        ["Chuck", "Johto"], ["Jasmine", "Johto"], ["Frédo", "Johto"], ["Sandra (Johto)", "Johto"],
+        ["Pierre (Kanto)", "Kanto"], ["Ondine", "Kanto"], ["Major Bob", "Kanto"], ["Erika", "Kanto"],
+        ["Jeannine", "Kanto"], ["Morgane", "Kanto"], ["Auguste", "Kanto"], ["Blue", "Kanto"]
+      ],
+      "elite": ["Clément", "Koga", "Aldo", "Marion"],
+      "champion": ["Peter", ["Red", "Mont Argenté, après l’aventure"]],
+      "rival": ["Silver (Johto)"]
+    },
+    "crystal": {
+      "gym": [
+        ["Albert (Johto)", "Johto"], ["Hector (Johto)", "Johto"], ["Blanche (Johto)", "Johto"], ["Mortimer", "Johto"],
+        ["Chuck", "Johto"], ["Jasmine", "Johto"], ["Frédo", "Johto"], ["Sandra (Johto)", "Johto"],
+        ["Pierre (Kanto)", "Kanto"], ["Ondine", "Kanto"], ["Major Bob", "Kanto"], ["Erika", "Kanto"],
+        ["Jeannine", "Kanto"], ["Morgane", "Kanto"], ["Auguste", "Kanto"], ["Blue", "Kanto"]
+      ],
+      "elite": ["Clément", "Koga", "Aldo", "Marion"],
+      "champion": ["Peter", ["Red", "Mont Argenté, après l’aventure"]],
+      "rival": ["Silver (Johto)"]
+    },
+    "heartgold-soulsilver": {
+      "gym": [
+        ["Albert (Johto)", "Johto"], ["Hector (Johto)", "Johto"], ["Blanche (Johto)", "Johto"], ["Mortimer", "Johto"],
+        ["Chuck", "Johto"], ["Jasmine", "Johto"], ["Frédo", "Johto"], ["Sandra (Johto)", "Johto"],
+        ["Pierre (Kanto)", "Kanto"], ["Ondine", "Kanto"], ["Major Bob", "Kanto"], ["Erika", "Kanto"],
+        ["Jeannine", "Kanto"], ["Morgane", "Kanto"], ["Auguste", "Kanto"], ["Blue", "Kanto"]
+      ],
+      "elite": ["Clément", "Koga", "Aldo", "Marion"],
+      "champion": ["Peter", ["Red", "Mont Argenté, après l’aventure"]],
+      "rival": ["Silver (Johto)"]
+    },
+    "ruby-sapphire": {
+      "gym": ["Roxanne", "Bastien (Champion)", "Voltère", "Adriane", "Norman", "Alizée", "Lévy & Tatia", "Marc (Hoenn)"],
+      "elite": ["Damien (Conseil 4)", "Spectra", "Glacia", "Aragon"],
+      "champion": ["Pierre Rochard"],
+      "rival": [["Brice (Hoenn)", "Si vous jouez une fille"], ["Flora (Hoenn)", "Si vous jouez un garçon"], "Timmy"]
+    },
+    "emerald": {
+      "gym": ["Roxanne", "Bastien (Champion)", "Voltère", "Adriane", "Norman", "Alizée", "Lévy & Tatia", "Juan"],
+      "elite": ["Damien (Conseil 4)", "Spectra", "Glacia", "Aragon"],
+      "champion": ["Marc (Hoenn)"],
+      "rival": [["Brice (Hoenn)", "Si vous jouez une fille"], ["Flora (Hoenn)", "Si vous jouez un garçon"], "Timmy"]
+    },
+    "omega-ruby-alpha-sapphire": {
+      "gym": ["Roxanne", "Bastien (Champion)", "Voltère", "Adriane", "Norman", "Alizée", "Lévy & Tatia", "Marc (Hoenn)"],
+      "elite": ["Damien (Conseil 4)", "Spectra", "Glacia", "Aragon"],
+      "champion": ["Pierre Rochard"],
+      "rival": [["Brice (Hoenn)", "Si vous jouez une fille"], ["Flora (Hoenn)", "Si vous jouez un garçon"], "Timmy"]
+    },
+    "diamond-pearl": {
+      "gym": ["Pierrick", "Flo", "Mélina", "Lovis", "Kiméra", "Charles (Champion)", "Gladys", "Tanguy"],
+      "elite": ["Aaron (Conseil 4)", "Terry (Conseil 4)", "Adrien", "Lucio"],
+      "champion": ["Cynthia"],
+      "rival": [{ "page": "René", "name": "Barry" }]
+    },
+    "platinum": {
+      "gym": ["Pierrick", "Flo", "Kiméra", "Mélina", "Lovis", "Charles (Champion)", "Gladys", "Tanguy"],
+      "elite": ["Aaron (Conseil 4)", "Terry (Conseil 4)", "Adrien", "Lucio"],
+      "champion": ["Cynthia"],
+      "rival": [{ "page": "René", "name": "Barry" }]
+    },
+    "brilliant-diamond-shining-pearl": {
+      "gym": ["Pierrick", "Flo", "Mélina", "Lovis", "Kiméra", "Charles (Champion)", "Gladys", "Tanguy"],
+      "elite": ["Aaron (Conseil 4)", "Terry (Conseil 4)", "Adrien", "Lucio"],
+      "champion": ["Cynthia"],
+      "rival": ["René"]
+    },
+    "black-white": {
+      "gym": [
+        ["Noa", "Si vous avez choisi Gruikui"], ["Rachid", "Si vous avez choisi Moustillon"], ["Armando", "Si vous avez choisi Vipélierre"],
+        "Aloé", "Artie", "Inezia", "Bardane", "Carolina (Unys)", "Zhu", ["Iris (Unys)", "Version Blanche"], ["Watson", "Version Noire"]
+      ],
+      "elite": ["Anis", "Pieris", "Percila", "Kunz"],
+      "champion": ["Goyah"],
+      "rival": ["Tcheren", "Bianca (Unys)", "N"]
+    },
+    "black-2-white-2": {
+      "gym": ["Tcheren", "Strykna", "Artie", "Inezia", "Bardane", "Carolina (Unys)", "Watson", "Amana"],
+      "elite": ["Anis", "Pieris", "Percila", "Kunz"],
+      "champion": ["Iris (Unys)"],
+      "rival": ["Matis"]
+    },
+    "x-y": {
+      "gym": ["Violette (Kalos)", "Lino", "Cornélia", "Amaro", "Lem", "Valériane", "Astera", "Urup"],
+      "elite": ["Thyméo", "Dracéna", "Malva", "Narcisse"],
+      "champion": ["Dianthéa"],
+      "rival": [["Kalem", "Si vous jouez une fille"], ["Serena", "Si vous jouez un garçon"], "Sannah", "Tierno", "Trovato"]
+    },
+    "sun-moon": {
+      "gym": [["Pectorius", "Doyen de Mele-Mele"], ["Alyxia", "Doyenne d’Akala"], ["Danh", "Doyen d’Ula-Ula"], ["Paulie", "Doyenne de Poni"]],
+      "elite": ["Pectorius", "Alyxia", "Margie", "Kahili"],
+      "champion": ["Professeur Euphorbe"],
+      "rival": ["Tili", "Gladio"]
+    },
+    "ultra-sun-ultra-moon": {
+      "gym": [["Pectorius", "Doyen de Mele-Mele"], ["Alyxia", "Doyenne d’Akala"], ["Danh", "Doyen d’Ula-Ula"], ["Paulie", "Doyenne de Poni"]],
+      "elite": ["Molène", "Alyxia", "Margie", "Kahili"],
+      "champion": [["Tili", "Combat pour le titre"]],
+      "rival": ["Tili", "Gladio"]
+    },
+    "sword-shield": {
+      "gym": [
+        "Percy", "Donna", "Kabu", ["Faïza", "Version Épée"], ["Alistair", "Version Bouclier"], "Sally",
+        ["Chaz (Galar)", "Version Épée"], ["Lona", "Version Bouclier"], "Peterson", "Roy",
+        ["Travis", "Après l’aventure, à la place de Sally"], ["Rosemary", "Après l’aventure, à la place de Peterson"]
+      ],
+      "elite": [],
+      "champion": ["Tarak"],
+      "rival": ["Nabil", "Travis", "Rosemary", ["Sophora", "Isolarmure, version Épée"], ["Saturnin", "Isolarmure, version Bouclier"]]
+    },
+    "scarlet-violet": {
+      "gym": ["Éra", "Colza", "Mashynn", "Kombu", "Okuba", "Laïm", "Tully", "Grusha"],
+      "elite": ["Cayenn", "Popi", "Okuba", "Hassa", ["Rubépin", "Ligue Myrtille (DLC)"], ["Nérine", "Ligue Myrtille (DLC)"], ["Taro", "Ligue Myrtille (DLC)"], ["Irido", "Ligue Myrtille (DLC)"]],
+      "champion": ["Alisma", ["Kassis", "Ligue Myrtille (DLC)"]],
+      "rival": ["Menzi", ["Roseille", "Le Masque Turquoise (DLC)"], ["Kassis", "DLC"]]
+    },
+    "legends-arceus": {
+      "gym": [],
+      "elite": [],
+      "champion": [],
+      "rival": [["Aurel", "Si vous jouez une fille"], ["Lucia", "Si vous jouez un garçon"]]
+    }
+  }
+}
