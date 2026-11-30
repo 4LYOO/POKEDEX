@@ -61,6 +61,8 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - Données à la demande : `src/data/hooks.ts` (`useGameContext`, `useEntries`, `useLearnsets`, `useMoveLearners`).
 - Panneaux : composant générique `src/components/ui/Sheet.tsx` (sélecteur de jeu, filtres, tri). Les blocs du panneau
   ont `flex-shrink: 0` (sinon un bloc à débordement masqué s'écrase à zéro sur iPhone).
+- Images dans un cadre à ratio fixe : position absolue centrée (`inset: 0; margin: auto`) avec taille fixe — Safari
+  calcule mal les hauteurs en % d'un élément de grille. Les boutons-cartes enveloppés doivent avoir `width: 100%`.
 - Virtualisation : `@tanstack/react-virtual` (`useWindowVirtualizer`), lignes de hauteur fixe.
 
 ## Fiche Pokémon (étape 4)

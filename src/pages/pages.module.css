@@ -221,6 +221,7 @@
 }
 .art {
   position: relative;
+  flex-shrink: 0;
   display: grid;
   place-items: center;
   aspect-ratio: 1;
@@ -477,10 +478,16 @@
 }
 /* Artwork réel dans les cartes */
 .artImg {
-  position: relative;
+  /* Position absolue centrée : taille déterminée quel que soit le moteur (Safari calcule mal
+     les hauteurs en % d'un élément de grille à ratio fixe) */
+  position: absolute;
   z-index: 1;
+  inset: 0;
+  margin: auto;
   width: 86%;
   height: 86%;
+  max-width: 86%;
+  max-height: 86%;
   object-fit: contain;
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
 }
