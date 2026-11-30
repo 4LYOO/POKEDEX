@@ -277,7 +277,7 @@
 }
 .wildRow {
   display: grid;
-  grid-template-columns: 40px 1fr auto 64px;
+  grid-template-columns: 40px minmax(0, 1fr) auto minmax(64px, 112px);
   align-items: center;
   gap: 8px;
   width: 100%;
@@ -299,7 +299,8 @@
 }
 .wildRate {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 11.5px;
+  line-height: 1.35;
   text-align: right;
   color: var(--accent-bright);
 }
