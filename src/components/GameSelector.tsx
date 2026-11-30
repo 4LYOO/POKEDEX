@@ -17,7 +17,7 @@ export function GameSelector({ onClose }: { onClose: () => void }) {
   const { settings, update } = useSettings()
   const { core } = useData()
   const selected = findGame(core, settings.gameId)
-  const [othersOpen, setOthersOpen] = useState(() => !!(selected?.spinOff || selected?.japanOnly))
+  const [othersOpen, setOthersOpen] = useState(() => !!((selected?.spinOff && selected.key !== 'champions') || selected?.japanOnly))
   const [closeKey, setCloseKey] = useState(0)
 
   if (!core) return null
@@ -46,6 +46,7 @@ export function GameSelector({ onClose }: { onClose: () => void }) {
   }
 
   const dlc = selected ? dlcOf(core, selected.key) : []
+  const champions = core.games.find((g) => g.key === 'champions')
 
   return (
     <Sheet
@@ -95,6 +96,22 @@ export function GameSelector({ onClose }: { onClose: () => void }) {
         </button>
       </div>
 
+      {/* Pokémon Champions : à part et en tête, toujours accessible */}
+      {champions && (
+        <section>
+          <h3 className={s.title}>Compétition</h3>
+          <div className={s.group}>
+            <button className={s.row} data-active={settings.gameId === champions.key || undefined} onClick={() => choose(champions.key)}>
+              <span className={s.rowMain}>
+                <span>Pokémon Champions</span>
+                <span className={s.rowMeta}>Pokédex du jeu de combat compétitif</span>
+              </span>
+              {settings.gameId === champions.key && <IconCheck className={s.check} />}
+            </button>
+          </div>
+        </section>
+      )}
+
       {mainGamesByGen(core).map(([gen, games]) => (
         <section key={gen}>
           <h3 className={s.title}>{genLabel(gen)}</h3>
@@ -108,7 +125,7 @@ export function GameSelector({ onClose }: { onClose: () => void }) {
             <span>Autres jeux</span>
             <IconChevronDown style={{ transform: othersOpen ? 'rotate(180deg)' : undefined }} />
           </button>
-          {othersOpen && <div className={s.group}>{otherGames(core).map(row)}</div>}
+          {othersOpen && <div className={s.group}>{otherGames(core).filter((g) => g.key !== 'champions').map(row)}</div>}
         </section>
       )}
     </Sheet>

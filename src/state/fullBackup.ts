@@ -6,7 +6,13 @@ const COMPARE_KEY = 'pokedex.compare'
 
 /** Sauvegarde complète des données personnelles dans un fichier JSON local (rien n'est envoyé). */
 export async function exportAll() {
-  const [settings, teams, captures, favorites] = await Promise.all([db.settings.toArray(), db.teams.toArray(), db.captures.toArray(), db.favorites.toArray()])
+  const [settings, teams, captures, favorites, matches] = await Promise.all([
+    db.settings.toArray(),
+    db.teams.toArray(),
+    db.captures.toArray(),
+    db.favorites.toArray(),
+    db.matches.toArray(),
+  ])
   const data = {
     format: FORMAT,
     version: VERSION,
@@ -15,6 +21,7 @@ export async function exportAll() {
     teams,
     captures,
     favorites,
+    matches,
     compare: JSON.parse(localStorage.getItem(COMPARE_KEY) ?? '[]'),
   }
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
@@ -39,6 +46,8 @@ type BackupFile = {
   teams: unknown[]
   captures: unknown[]
   favorites: unknown[]
+  /** Journal de combats Champions (absent des sauvegardes antérieures) */
+  matches?: unknown[]
   compare?: number[]
 }
 
@@ -57,12 +66,13 @@ export async function readBackup(file: File): Promise<{ data: BackupFile; summar
 
 /** Remplace toutes les données personnelles par celles de la sauvegarde. */
 export async function restoreAll(data: BackupFile) {
-  await db.transaction('rw', [db.settings, db.teams, db.captures, db.favorites], async () => {
-    await Promise.all([db.settings.clear(), db.teams.clear(), db.captures.clear(), db.favorites.clear()])
+  await db.transaction('rw', [db.settings, db.teams, db.captures, db.favorites, db.matches], async () => {
+    await Promise.all([db.settings.clear(), db.teams.clear(), db.captures.clear(), db.favorites.clear(), db.matches.clear()])
     await db.settings.bulkPut(data.settings as never[])
     await db.teams.bulkPut(data.teams as never[])
     await db.captures.bulkPut(data.captures as never[])
     await db.favorites.bulkPut(data.favorites as never[])
+    await db.matches.bulkPut((data.matches ?? []) as never[])
   })
   localStorage.setItem(COMPARE_KEY, JSON.stringify(data.compare ?? []))
   // Réglages lus au lancement (animations, son)

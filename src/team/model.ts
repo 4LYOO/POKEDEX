@@ -35,11 +35,17 @@ export type Constraints = {
   itemClause: boolean
 }
 
+/** Formats de Pokémon Champions. */
+export type ChampionsFormat = 'doubles' | 'singles'
+export const FORMAT_LABELS: Record<ChampionsFormat, string> = { doubles: 'Double · 4 sur 6', singles: 'Simple · 3 sur 6' }
+
 export type Team = {
   id: string
   name: string
   /** Groupe de versions, ou 'all' */
   gameKey: string
+  /** Pokémon Champions : double (VGC, 4 sur 6) ou simple (3 sur 6) */
+  format?: ChampionsFormat
   tags: string[]
   order: number
   constraints: Constraints

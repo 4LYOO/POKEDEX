@@ -13,6 +13,7 @@ import { PokemonImage } from '../components/pokedex/PokemonImage'
 import { PageTitle } from '../components/ui/PageTitle'
 import { TypeChip } from '../components/ui/TypeChip'
 import styles from './pages.module.css'
+import { BackTo } from '../champions/ui'
 import px from '../components/pokedex/pokedex.module.css'
 import ch from './champions.module.css'
 
@@ -53,7 +54,7 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day
 const fmtValue = (v: number | null, kind: 'p' | 'a' | 'pp') => (v === null ? (kind === 'a' ? 'Toujours' : '—') : kind === 'a' ? `${v} %` : String(v))
 
 /** Onglet Pokémon Champions : règlement en vigueur, règles, mécaniques, Pokémon, attaques et objets. */
-export function ChampionsPage() {
+export function ChampionsRulesPage() {
   const { core } = useData()
   const data = useDataFile<ChampionsData>('champions.json')
   const items = useDataFile<ItemEntry[]>('items.json')
@@ -97,7 +98,7 @@ export function ChampionsPage() {
   if (data === undefined) {
     return (
       <>
-        <PageTitle code="04">Champions</PageTitle>
+        <PageTitle code="04.5">Règlement</PageTitle>
         <div className={`glass hud ${styles.empty}`}>
           <h2>Données indisponibles</h2>
           <p>Les données de Pokémon Champions n’ont pas pu être chargées.</p>
@@ -123,8 +124,9 @@ export function ChampionsPage() {
 
   return (
     <>
-      <PageTitle code="04">Champions</PageTitle>
-      <p className={styles.subtitle}>Le jeu de combat compétitif : règlement en vigueur, règles et Pokémon autorisés.</p>
+      <BackTo to="/champions" />
+      <PageTitle code="04.5">Règlement</PageTitle>
+      <p className={styles.subtitle}>Règlement en vigueur, règles du format, mécaniques et Pokémon autorisés.</p>
 
       <section className={`glass hud ${ch.hero}`}>
         <span className="readout">

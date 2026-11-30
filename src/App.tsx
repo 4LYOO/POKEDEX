@@ -20,7 +20,13 @@ import { MemberPage } from './pages/MemberPage'
 import { UndoProvider } from './state/undo'
 import { TrackerGamePage, TrackerPage } from './pages/TrackerPage'
 import { TypesPage } from './pages/TypesPage'
-import { ChampionsPage } from './pages/ChampionsPage'
+import { ChampionsRulesPage } from './pages/ChampionsRulesPage'
+import { ChampionsHub } from './pages/champions/ChampionsHub'
+import { ChampionsTeamsPage } from './pages/champions/ChampionsTeamsPage'
+import { TierListPage } from './pages/champions/TierListPage'
+import { MetaPage, TournamentPage } from './pages/champions/MetaPage'
+import { MetaPokemonPage } from './pages/champions/MetaPokemonPage'
+import { StatsPage } from './pages/champions/StatsPage'
 import { TypeDetailPage } from './pages/TypeDetailPage'
 import { MorePage } from './pages/MorePage'
 import { ComparePage } from './pages/ComparePage'
@@ -78,7 +84,14 @@ function Shell() {
           <Route path="/equipes/:id/membre/:index" element={<MemberPage />} />
           <Route path="/suivi" element={<TrackerPage />} />
           <Route path="/suivi/:game" element={<TrackerGamePage />} />
-          <Route path="/champions" element={<ChampionsPage />} />
+          <Route path="/champions" element={<ChampionsHub />} />
+          <Route path="/champions/equipes" element={<ChampionsTeamsPage />} />
+          <Route path="/champions/tier-list" element={<TierListPage />} />
+          <Route path="/champions/meta" element={<MetaPage />} />
+          <Route path="/champions/tournois/:id" element={<TournamentPage />} />
+          <Route path="/champions/pokemon/:id" element={<MetaPokemonPage />} />
+          <Route path="/champions/stats" element={<StatsPage />} />
+          <Route path="/champions/reglement" element={<ChampionsRulesPage />} />
           <Route path="/types" element={<TypesPage />} />
           <Route path="/types/:key" element={<TypeDetailPage />} />
           <Route path="/plus" element={<MorePage />} />

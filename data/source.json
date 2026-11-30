@@ -21,5 +21,10 @@
     "repo": "https://github.com/kwsch/PKHeX.git",
     "commit": "ab1e177f18e2f998c89568114b358044744eeb10",
     "comment": "Lieux de capture de DEPS, Légendes Arceus, Écarlate/Violet et Légendes Z-A (tables extraites des jeux, lues comme données)"
+  },
+  "smogonStats": {
+    "month": "2026-10",
+    "cutoff": 1760,
+    "comment": "Statistiques d'utilisation de Champions (www.smogon.com/stats) ; changer le mois puis lancer « npm run meta »"
   }
 }

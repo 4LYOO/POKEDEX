@@ -837,6 +837,10 @@ function main() {
     evolutions,
   })
   write('report.json', report)
+  // Méta compétitive figée (scripts/build-meta.ts) : copiée telle quelle
+  const metaDir = join(ROOT, 'data/meta')
+  if (existsSync(metaDir))
+    for (const f of readdirSync(metaDir).filter((x) => x.endsWith('.json'))) write(`meta/${f}`, JSON.parse(readFileSync(join(metaDir, f), 'utf8')))
   writeFileSync(join(ROOT, 'data/REPORT.md'), reportMarkdown(report, meta))
 
   const kb = (n: number) => `${(n / 1024).toFixed(0)} Ko`

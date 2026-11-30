@@ -20,12 +20,15 @@ import { useDataFile } from '../data/hooks'
 import { spriteForGame, useMedia } from '../data/media'
 import type { Names } from '../data/schema'
 import { TeamAnalysis } from '../components/team/Analysis'
+import { ChampionsPanel } from '../components/team/ChampionsPanel'
+import { FORMAT_LABELS, type ChampionsFormat } from '../team/model'
+import px from '../components/pokedex/pokedex.module.css'
 import { ShowdownSheet } from '../components/team/ShowdownSheet'
 import type { MoveData } from '../data/fiche'
 import styles from './pages.module.css'
 import tm from '../components/team/team.module.css'
 
-type Named = { id: number; n: Names }
+type Named = { id: number; n: Names; cat?: string }
 
 export function TeamPage() {
   const { id } = useParams()
@@ -58,7 +61,11 @@ export function TeamPage() {
   return (
     <>
       <div className={tm.teamTop}>
-        <button className={`glass ${styles.iconButton}`} onClick={() => navigate('/equipes')} aria-label="Retour aux équipes">
+        <button
+          className={`glass ${styles.iconButton}`}
+          onClick={() => navigate(team.gameKey === 'champions' ? '/champions/equipes' : '/equipes')}
+          aria-label="Retour aux équipes"
+        >
           <IconBack />
         </button>
         <button className={`glass ${tm.settingsButton}`} onClick={() => setSettingsOpen(true)}>
@@ -73,6 +80,15 @@ export function TeamPage() {
         </span>
         <h1 className={styles.title}>{team.name}</h1>
         <RulesNote rules={rules} gameKey={team.gameKey} />
+        {team.gameKey === 'champions' && (
+          <div className={px.segment} role="radiogroup" aria-label="Format">
+            {(Object.keys(FORMAT_LABELS) as ChampionsFormat[]).map((f) => (
+              <button key={f} role="radio" aria-checked={(team.format ?? 'doubles') === f} onClick={() => updateTeam(team.id, { format: f })}>
+                {FORMAT_LABELS[f]}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className={tm.slots}>
@@ -138,6 +154,8 @@ export function TeamPage() {
           Importer (Showdown)
         </button>
       </div>
+
+      {team.gameKey === 'champions' && <ChampionsPanel core={core} team={team} moves={moves} items={items} />}
 
       <h2 className={styles.sectionTitle}>Analyse de l'équipe</h2>
       <TeamAnalysis core={core} team={team} moves={moves} />

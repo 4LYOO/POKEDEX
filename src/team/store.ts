@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
-import { DEFAULT_CONSTRAINTS, uid, type Member, type Team } from './model'
+import { DEFAULT_CONSTRAINTS, uid, type ChampionsFormat, type Member, type Team } from './model'
 
 /** Toutes les équipes, dans l'ordre choisi (mise à jour en direct). */
 export function useTeams(): Team[] | undefined {
@@ -11,13 +11,14 @@ export function useTeam(id: string | undefined): Team | null | undefined {
   return useLiveQuery(async () => (id ? ((await db.teams.get(id)) ?? null) : null), [id])
 }
 
-export async function createTeam(gameKey: string, name?: string): Promise<Team> {
+export async function createTeam(gameKey: string, name?: string, format?: ChampionsFormat): Promise<Team> {
   const count = await db.teams.count()
   const last = await db.teams.orderBy('order').last()
   const team: Team = {
     id: uid(),
     name: name ?? `Équipe ${count + 1}`,
     gameKey,
+    ...(gameKey === 'champions' ? { format: format ?? 'doubles' } : {}),
     tags: [],
     order: (last?.order ?? 0) + 1,
     constraints: { ...DEFAULT_CONSTRAINTS },

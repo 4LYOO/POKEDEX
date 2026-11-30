@@ -250,3 +250,534 @@
   font-size: 12px;
   color: var(--text-3);
 }
+
+/* ---------- Hub ---------- */
+.topRow {
+  display: flex;
+  gap: 8px;
+  margin: var(--s-3) calc(var(--s-5) * -1) 0;
+  padding: 0 var(--s-5) 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.topMon {
+  position: relative;
+  flex: 0 0 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.topRank {
+  position: absolute;
+  top: 4px;
+  left: 7px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-3);
+}
+.topName {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+}
+.topPct,
+.usage {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent-bright);
+}
+.modules {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+}
+.module {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  min-height: 112px;
+  padding: var(--s-4);
+  border-radius: var(--r-lg);
+  text-align: left;
+}
+.module:active {
+  transform: scale(0.98);
+}
+.moduleTitle {
+  font-size: 17px;
+  font-weight: 700;
+}
+.moduleDetail {
+  font-size: 12.5px;
+  color: var(--text-2);
+  padding-right: 18px;
+}
+.moduleArrow {
+  position: absolute;
+  right: 12px;
+  bottom: 14px;
+  color: var(--text-3);
+}
+
+/* ---------- Tier list ---------- */
+.tier {
+  margin-top: var(--s-5);
+}
+.tierHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 var(--s-2);
+  font-size: 15px;
+}
+.tierBadge {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--tc, #555);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 14px color-mix(in srgb, var(--tc, #555) 45%, transparent);
+}
+.tierHead[data-tier='S'] { --tc: #e8364f; }
+.tierHead[data-tier='A'] { --tc: #f08a24; }
+.tierHead[data-tier='B'] { --tc: #d9b51f; }
+.tierHead[data-tier='C'] { --tc: #3fa66b; }
+.tierHead[data-tier='D'] { --tc: #4f78c9; }
+.tierRule {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+.coreList {
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-lg);
+}
+.coreRow {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+}
+.coreRow + .coreRow {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.coreRank {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-3);
+}
+.corePair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  min-width: 0;
+}
+.corePair button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+}
+.corePair button span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.coreImg,
+.miniImg {
+  position: relative;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+}
+.coreImg img,
+.miniImg img {
+  position: absolute;
+  inset: 0;
+  width: 34px;
+  height: 34px;
+  margin: auto;
+  object-fit: contain;
+}
+.coreStat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+.coreStat small {
+  font-size: 10px;
+  color: var(--text-3);
+}
+
+/* ---------- Barres de parts ---------- */
+.block {
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-lg);
+}
+.shareRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 70px 58px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  font-size: 13.5px;
+}
+.shareRow + .shareRow {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.shareLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.shareLabel small {
+  display: block;
+}
+.shareBar {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.shareBar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--accent-bright));
+}
+.sharePct {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-align: right;
+}
+.sharePct small {
+  color: var(--text-3);
+  font-size: 10px;
+}
+.statsLine {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-3);
+}
+.withImg {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rankNum {
+  width: 20px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+/* ---------- Fiche méta ---------- */
+.metaHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  margin-bottom: var(--s-3);
+  padding: var(--s-4);
+  border-radius: var(--r-lg);
+  background:
+    radial-gradient(100% 140% at 0% 0%, color-mix(in srgb, var(--t) 40%, transparent), transparent 70%),
+    var(--glass-bg);
+}
+.metaImg {
+  position: relative;
+  flex-shrink: 0;
+  width: 110px;
+  height: 110px;
+  border-radius: var(--r-md);
+}
+.metaImg img {
+  position: absolute;
+  inset: 0;
+  width: 96px;
+  height: 96px;
+  margin: auto;
+  object-fit: contain;
+}
+.metaInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.metaInfo h1 {
+  margin: 0;
+  font-size: 24px;
+}
+.metaUsage {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--accent-bright);
+}
+
+/* ---------- Tournois ---------- */
+.tourRow {
+  align-items: center;
+}
+.tourMain {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+}
+.miniTeam {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  margin-top: 2px;
+}
+.tourTeam {
+  margin-bottom: var(--s-3);
+  padding: var(--s-4);
+  border-radius: var(--r-lg);
+}
+.tourTeamHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.placing {
+  min-width: 44px;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--accent-bright);
+}
+.smallBtn {
+  min-width: 44px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: var(--s-3);
+}
+.tag {
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-2);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+.setGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+  margin-top: var(--s-3);
+}
+.setCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 8px;
+  border-radius: var(--r-md);
+  text-align: left;
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+.setHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.setHead small {
+  display: block;
+  font-size: 10.5px;
+  color: var(--text-3);
+}
+.setMoves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 6px;
+  font-size: 11.5px;
+  color: var(--text-2);
+}
+
+/* ---------- Équipes et journal ---------- */
+.teamList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+}
+.teamCard {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  padding: var(--s-4);
+  border-radius: var(--r-lg);
+}
+.matchRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  font-size: 13px;
+}
+.matchRow + .matchRow {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.result {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  color: #fff;
+  background: #3fa66b;
+}
+.result[data-result='loss'] {
+  background: #c2364b;
+}
+.vs {
+  margin: 0 4px;
+  font-size: 11px;
+  color: var(--text-3);
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-radius: var(--r-lg);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field select {
+  min-height: var(--tap);
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: var(--r-md);
+  font: inherit;
+  color: var(--text-1);
+  background: rgba(255, 255, 255, 0.06);
+}
+.pickRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pick {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  opacity: 0.5;
+}
+.pick img {
+  position: absolute;
+  inset: 0;
+  width: 42px;
+  height: 42px;
+  margin: auto;
+}
+.pick[aria-pressed='true'] {
+  opacity: 1;
+  box-shadow: inset 0 0 0 1.5px var(--accent-bright);
+}
+
+/* ---------- Conseils (éditeur d'équipe) ---------- */
+.advice {
+  display: flex;
+  flex-direction: column;
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--r-lg);
+}
+.adviceRow {
+  display: grid;
+  grid-template-columns: 10px 1fr;
+  gap: 10px;
+  padding: 10px 0;
+  font-size: 13.5px;
+}
+.adviceRow + .adviceRow {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.adviceDot {
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: #4f78c9;
+}
+.adviceRow[data-level='warn'] .adviceDot {
+  background: #f0a224;
+  box-shadow: 0 0 8px rgba(240, 162, 36, 0.6);
+}
+.adviceRow[data-level='ok'] .adviceDot {
+  background: #3fa66b;
+}
+.adviceRow small {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+.speedRow {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  font-size: 13px;
+}
+.speedRow[data-mine] {
+  font-weight: 700;
+  color: var(--accent-bright);
+}
+.speedVal {
+  font-family: var(--font-mono);
+  text-align: right;
+}

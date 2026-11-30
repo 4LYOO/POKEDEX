@@ -1,7 +1,7 @@
 {
   "name": "pokedex",
   "private": true,
-  "version": "0.10.0",
+  "version": "0.11.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "test": "vitest run",
-    "data:media": "NODE_USE_ENV_PROXY=1 node scripts/build-media.ts"
+    "data:media": "NODE_USE_ENV_PROXY=1 node scripts/build-media.ts",
+    "meta": "NODE_USE_ENV_PROXY=1 node scripts/build-meta.ts"
   },
   "dependencies": {
     "@tanstack/react-virtual": "^3.14.29",

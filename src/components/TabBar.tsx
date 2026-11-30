@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { IconMore, IconPokedex, IconTeams, IconTracker, IconTrophy } from './icons'
 import { useBallTransition } from './BallTransition'
+import { useTeam } from '../team/store'
 import styles from './layout.module.css'
 
 export const TABS = [
@@ -67,7 +68,15 @@ export function TabBar() {
 
   // Les sous-pages de « Plus » (types, comparateur, index, favoris) gardent l'onglet Plus actif
   const MORE_PAGES = ['/types', '/comparer', '/index', '/favoris']
-  const activeIndex = MORE_PAGES.some((x) => pathname.startsWith(x)) ? TABS.length - 1 : Math.max(0, TABS.findIndex((t) => pathname.startsWith(t.path)))
+  // Une équipe Champions s'édite sous /equipes mais appartient à l'onglet Champions
+  const teamId = pathname.match(/^\/equipes\/([^/]+)/)?.[1]
+  const team = useTeam(teamId)
+  const championsTab = TABS.findIndex((t) => t.path === '/champions')
+  const activeIndex = MORE_PAGES.some((x) => pathname.startsWith(x))
+    ? TABS.length - 1
+    : team?.gameKey === 'champions'
+      ? championsTab
+      : Math.max(0, TABS.findIndex((t) => pathname.startsWith(t.path)))
   const slot = barWidth ? (barWidth - PAD * 2) / TABS.length : 0
   const lensX = dragX ?? PAD + activeIndex * slot
   const hoverIndex = dragX === null ? activeIndex : Math.round((dragX - PAD) / slot)
@@ -119,7 +128,7 @@ export function TabBar() {
       tabIndex={collapsed ? 0 : -1}
       aria-hidden={!collapsed}
     >
-      <IconPokedex size={26} />
+      <IconPokedex size={23} />
     </button>
     <nav
       ref={barRef}
@@ -154,7 +163,7 @@ export function TabBar() {
               if (dragX === null) go(i)
             }}
           >
-            <Icon size={24} />
+            <Icon size={21} />
             <span>{label}</span>
           </button>
         )

@@ -14,6 +14,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - [x] Étape 8 — Suivi de capture, comparateur, favoris, index
 - [x] Étape 9 — Réglages, sauvegarde, hors ligne complet, finitions
 - [x] Détails 1 — barre réductible, onglet Champions, Types dans Plus, lieux des jeux récents (0.10.0)
+- [x] Détails 2 — Champions compétitif : team builder guidé, tier lists, méta et tournois, mes stats (0.11.0)
 
 ## Règles du projet
 - Interface 100 % en français ; nom anglais en secondaire (classe `.en`). **Aucun émoji** dans l'UI.
@@ -36,6 +37,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
   grille et faisceau de balayage (`.app-scan`, traverse tout l'écran — l'utilisateur y tient) en fond, titres d'écran `PageTitle` (« Module 02 »…), jauges segmentées.
 - Barre d'onglets : se réduit en bulle (icône Pokédex, en bas à droite) quand on descend, se rouvre en remontant,
   en haut de page, au changement de page ou au toucher (`useCollapsedOnScroll` dans `TabBar.tsx`).
+- Barre d'onglets : hauteur 54 px (`--tabbar-h`). Sélecteur de jeu : Pokémon Champions à part, sous « Tous les jeux ».
 - Onglets : Pokédex, Équipes, Suivi, Champions, Plus. Types et la table des types sont en tête de Plus (`/types`).
 - Fusionner dans `main` à la fin de chaque étape validée (demande de l'utilisateur).
 - Mises à jour PWA : `src/state/update.tsx` (mode « prompt » : vérification au retour au premier plan et toutes les
@@ -152,7 +154,18 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
   Z-A depuis les tables `.pkl` de PKHeX (commit `pkhex`). Pas de taux ; Écarlate et Violet confondus (signalé sur la
   fiche via `encounterSource` / `encounterVersionsMerged` du rapport). Lieux et méthodes ajoutés avec des identifiants
   ≥ 100000 (lieux), ≥ 900 (méthodes), 9001 (Baron).
-- Réseau de l'environnement de dev : seul GitHub est joignable (Bulbapedia, Poképédia, Serebii, Smogon bloqués).
+- Méta compétitive : `scripts/build-meta.ts` (`npm run meta`, après `npm run data:json`) → `data/meta/champions.json`
+  (versionné, copié dans `public/data/meta/` par build-data). Sources : statistiques Smogon (mois et seuil figés dans
+  `data/source.json` → `smogonStats`), tournois Limitless (API publique documentée). Ne pas lire l'API interne de
+  Coup Critique (refusé) : l'appli propose seulement un lien vers le site.
+- Onglet Champions = hub (`src/pages/champions/`) : Team Builder (`/champions/equipes`), Tier list (Pokémon par
+  usage, cœurs d'équipe), Méta et tournois (`/champions/tournois/:id`, import d'équipe), fiche méta
+  (`/champions/pokemon/:id`), Mes stats (journal `matches`, Dexie v4), Règlement (`ChampionsRulesPage`).
+  Logique testée dans `src/champions/` (`meta.ts`, `sets.ts`, `stats.ts`). Format retenu : `useChampionsFormat()`.
+- Équipe Champions : `team.format` (double 4v4 / simple 3v3), `ChampionsPanel` (conseils, usage, vitesses, partenaires)
+  dans `TeamPage`, `MetaSets` (sets de la méta applicables) dans `MemberPage`. L'onglet Champions reste actif.
+- Réseau de l'environnement de dev « POKEDEX » : GitHub, Poképédia, Coup Critique, Smogon, Limitless, Pikalytics,
+  PokeTools, MunchStats, Bulbapedia, Serebii.
 
 ## Commandes
 - `npm run data` — génère données + images + médias (sprites par jeu, animations, cris ; long la 1re fois)

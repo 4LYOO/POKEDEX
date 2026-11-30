@@ -1,0 +1,83 @@
+import { useEffect, useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
+import type { Core } from '../data/schema'
+import { IconBack } from '../components/icons'
+import type { ChampionsFormat } from '../team/model'
+import styles from '../pages/pages.module.css'
+import px from '../components/pokedex/pokedex.module.css'
+import ch from '../pages/champions.module.css'
+
+const FORMAT_KEY = 'pokedex.championsFormat'
+
+/** Format affiché (double ou simple), mémorisé entre les pages Champions. */
+export function useChampionsFormat(): [ChampionsFormat, (f: ChampionsFormat) => void] {
+  const [format, setFormat] = useState<ChampionsFormat>(() => (localStorage.getItem(FORMAT_KEY) === 'singles' ? 'singles' : 'doubles'))
+  useEffect(() => {
+    try {
+      localStorage.setItem(FORMAT_KEY, format)
+    } catch {
+      /* stockage indisponible */
+    }
+  }, [format])
+  return [format, setFormat]
+}
+
+export function FormatSwitch({ value, onChange }: { value: ChampionsFormat; onChange: (f: ChampionsFormat) => void }) {
+  return (
+    <div className={px.segment} role="radiogroup" aria-label="Format">
+      {(
+        [
+          ['doubles', 'Double · 4v4'],
+          ['singles', 'Simple · 3v3'],
+        ] as const
+      ).map(([k, label]) => (
+        <button key={k} role="radio" aria-checked={value === k} onClick={() => onChange(k)}>
+          {label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export function BackTo({ to, label = 'Retour' }: { to: string; label?: string }) {
+  const navigate = useNavigate()
+  return (
+    <button className={`glass ${styles.iconButton}`} onClick={() => navigate(to)} aria-label={label}>
+      <IconBack />
+    </button>
+  )
+}
+
+/** Barre de part (0-1) avec libellé et pourcentage. */
+export function ShareRow({ label, share, onClick, extra }: { label: ReactNode; share: number; onClick?: () => void; extra?: ReactNode }) {
+  const content = (
+    <>
+      <span className={ch.shareLabel}>{label}</span>
+      <span className={ch.shareBar} aria-hidden>
+        <span style={{ width: `${Math.min(100, share * 100)}%` }} />
+      </span>
+      <span className={ch.sharePct}>{pct(share)}</span>
+      {extra}
+    </>
+  )
+  return onClick ? (
+    <button className={ch.shareRow} onClick={onClick}>
+      {content}
+    </button>
+  ) : (
+    <div className={ch.shareRow}>{content}</div>
+  )
+}
+
+export const pct = (x: number) => `${(x * 100).toLocaleString('fr-FR', { maximumFractionDigits: x < 0.1 ? 1 : 0 })} %`
+
+/** Nom français d'un Pokémon (variété), forme comprise. */
+export function pokemonName(core: Core, id: number): string {
+  const p = core.pokemon.find((x) => x.id === id)
+  if (!p) return '?'
+  const s = core.species.find((x) => x.id === p.sp)
+  return p.def ? (s?.n.fr ?? '?') : (p.n?.fr ?? s?.n.fr ?? '?')
+}
+
+export const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+export const fmtMonth = (ym: string) => new Date(`${ym}-01T12:00:00`).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
