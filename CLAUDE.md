@@ -25,9 +25,11 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - [x] Détails 10 — tous les lieux de Paldea ; dresseurs vérifiés et rangés comme dans les jeux (0.19.0)
 - [x] Vérification globale — données contrôlées contre Showdown et Poképédia, corrections, Capitaines d'Alola (0.20.0)
 - [x] Cartes complétées : Verchamps, Brasswick, Route 9, carte d'ORAS avec grottes, lacs de Hisui (0.21.0)
+- [x] Balls redessinées d'après les dessins officiels, finitions d'interface (0.22.0)
 
 ## Règles du projet
 - Interface 100 % en français ; nom anglais en secondaire (classe `.en`). **Aucun émoji** dans l'UI.
+  Apostrophe typographique (’) dans les textes affichés ; `cleanWikitext` la pose aussi sur les textes de Poképédia.
 - Confidentialité : aucune requête vers un domaine tiers à l'exécution. Données perso dans IndexedDB (Dexie, `src/db/db.ts`).
 - Design : variables centralisées dans `src/styles/tokens.css`. Surfaces de verre via la classe globale `.glass`.
   Rouge Pokédex (`--accent`) avec parcimonie, jamais en aplat. Couleurs de type : `--type-<id>`.
@@ -40,7 +42,9 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
   `BallLoader` (chargement). Choix de Ball via `pickBall()` (aléatoire, jamais deux fois la même).
 - Balls : catalogue dans `src/components/balls/catalog.tsx` (28 Balls : série principale et GS Ball ; pas de Balls de Hisui, à la demande de l'utilisateur). Un seul dessin par Ball, en coordonnées
   200x200 ; les marquages peuvent déborder du cercle pour remplir l'écran en mode plein écran.
-  Contrôle visuel en dev : `#/dev/ball/<kind>`.
+  Contrôle visuel en dev : `#/dev/ball/<kind>` (rideau plein écran) et `#/dev/ball/all` (planche de toutes les icônes).
+  Dessins vérifiés contre les miniatures officielles de Poképédia (« Miniature <Ball> LPZA.png ») en vue de face ;
+  motifs latéraux et verticaux prolongés au-delà du cercle pour le rideau.
 - Barre d'onglets : lentille de verre déplaçable du doigt pour changer d'onglet, voyant sous l'onglet actif.
 - Ambiance « appareil Pokédex » (classes globales) : `.hud` (repères d'angle sur un panneau `.glass`),
   `.readout` (libellé d'affichage en chasse fixe), `.led` (voyant, `data-color` blue/green), `.display` (écran intégré),

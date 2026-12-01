@@ -36,7 +36,7 @@ export function ThemeAndGame() {
       <label className={st.row}>
         <span className={st.rowText}>
           <span>Jeu par défaut</span>
-          <span className={st.desc}>Jeu sélectionné à l'ouverture de l'appli</span>
+          <span className={st.desc}>Jeu sélectionné à l’ouverture de l’appli</span>
         </span>
         <select className={st.select} value={settings.defaultGame} onChange={(e) => update('defaultGame', e.target.value)}>
           <option value="last">Dernier jeu utilisé</option>
@@ -93,7 +93,7 @@ export function OfflineSection() {
     setState((s) => ({ ...s, [p.key]: { ...(s[p.key] ?? { cached: 0, failed: 0 }), downloading: true, done: s[p.key]?.cached ?? 0 } }))
     try {
       const { failed } = await downloadPack(p, (done) => setState((s) => ({ ...s, [p.key]: { ...s[p.key], done } })), ctrl.signal)
-      if (failed) setMessage(`${failed} fichier${failed > 1 ? 's' : ''} n'ont pas pu être téléchargés (connexion ?). Relancez pour réessayer.`)
+      if (failed) setMessage(`${failed} fichier${failed > 1 ? 's' : ''} n’ont pas pu être téléchargés (connexion ?). Relancez pour réessayer.`)
     } catch (e) {
       setMessage((e as Error).message)
     }
@@ -218,7 +218,7 @@ export function BackupSection() {
             Sauvegarde du {new Date(pending.summary.exportedAt).toLocaleString('fr-FR')} : {pending.summary.teams} équipe(s), {pending.summary.captures} capture(s),{' '}
             {pending.summary.favorites} favori(s).
           </p>
-          <p className={st.warn}>Vos données actuelles seront remplacées. Pensez à les sauvegarder d'abord si besoin.</p>
+          <p className={st.warn}>Vos données actuelles seront remplacées. Pensez à les sauvegarder d’abord si besoin.</p>
           <div className={st.actions}>
             <button className={sh.secondary} onClick={() => setClose((n) => n + 1)}>
               Annuler

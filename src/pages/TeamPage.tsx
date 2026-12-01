@@ -43,7 +43,7 @@ export function TeamPage() {
   const items = useDataFile<Named[]>('items.json')
   const media = useMedia()
 
-  if (team === undefined || !core) return <BallLoader label="Chargement de l'équipe…" />
+  if (team === undefined || !core) return <BallLoader label="Chargement de l’équipe…" />
   if (team === null)
     return (
       <div className={`glass hud ${styles.empty}`}>
@@ -157,7 +157,7 @@ export function TeamPage() {
 
       {team.gameKey === 'champions' && <ChampionsPanel core={core} team={team} moves={moves} items={items} />}
 
-      <h2 className={styles.sectionTitle}>Analyse de l'équipe</h2>
+      <h2 className={styles.sectionTitle}>Analyse de l’équipe</h2>
       <TeamAnalysis core={core} team={team} moves={moves} />
 
       {showdown && (
@@ -195,7 +195,7 @@ function RulesNote({ rules, gameKey }: { rules: GameRules; gameKey: string }) {
   if (gameKey === 'all') return <p className={tm.rules}>Aucune restriction : tous les Pokémon, attaques du jeu le plus récent.</p>
   const missing = [!rules.abilities && 'talents', !rules.items && 'objets tenus', !rules.natures && 'natures'].filter(Boolean)
   const extra = [rules.tera && 'Téracristal', rules.mega && 'Méga-Évolution', rules.gmax && 'Gigamax'].filter(Boolean)
-  const training = { ev: 'EV et IV', statexp: 'DV et stat exp', av: 'AV', effort: "niveaux d'effort", sp: 'points de stats (66, 32 par stat), niveau 50' }[rules.training]
+  const training = { ev: 'EV et IV', statexp: 'DV et stat exp', av: 'AV', effort: "niveaux d’effort", sp: 'points de stats (66, 32 par stat), niveau 50' }[rules.training]
   return (
     <p className={tm.rules}>
       {missing.length > 0 && `Pas de ${missing.join(', ')} dans ce jeu. `}
@@ -229,7 +229,7 @@ function TeamSettings({
 
   return (
     <Sheet
-      title="Réglages de l'équipe"
+      title="Réglages de l’équipe"
       onClose={() => {
         void save()
         onClose()
@@ -248,12 +248,12 @@ function TeamSettings({
         aria-label="Étiquettes"
       />
 
-      <h3 className={s.title}>Jeu de l'équipe</h3>
+      <h3 className={s.title}>Jeu de l’équipe</h3>
       <select
         className={`${s.input} ${tm.select}`}
         value={team.gameKey}
         onChange={(e) => updateTeam(team.id, { gameKey: e.target.value })}
-        aria-label="Jeu de l'équipe"
+        aria-label="Jeu de l’équipe"
       >
         <option value="all">Tous les jeux (aucune restriction)</option>
         {mainGamesByGen(core).map(([gen, games]) => (
@@ -293,10 +293,10 @@ function TeamSettings({
         <Toggle label="Exclure les légendaires" checked={c.excludeLegendary} onChange={(v) => set({ excludeLegendary: v })} />
         <Toggle label="Exclure les fabuleux" checked={c.excludeMythical} onChange={(v) => set({ excludeMythical: v })} />
         <Toggle label="Exclure les paradoxes" checked={c.excludeParadox} onChange={(v) => set({ excludeParadox: v })} />
-        <Toggle label="Pas de doublon d'espèce" checked={c.speciesClause} onChange={(v) => set({ speciesClause: v })} />
-        <Toggle label="Pas de doublon d'objet" checked={c.itemClause} onChange={(v) => set({ itemClause: v })} />
+        <Toggle label="Pas de doublon d’espèce" checked={c.speciesClause} onChange={(v) => set({ speciesClause: v })} />
+        <Toggle label="Pas de doublon d’objet" checked={c.itemClause} onChange={(v) => set({ itemClause: v })} />
       </div>
-      <p className={tm.hint}>Les contraintes s'appliquent au choix des prochains membres.</p>
+      <p className={tm.hint}>Les contraintes s’appliquent au choix des prochains membres.</p>
 
       {team.members.length > 0 && (
         <div className={s.group} style={{ marginTop: 'var(--s-4)' }}>

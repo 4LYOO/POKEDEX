@@ -76,7 +76,7 @@ export function TeamsPage() {
         <div className={`glass hud ${styles.empty}`}>
           <Ball kind="great" size={64} />
           <h2>Aucune équipe</h2>
-          <p>Créez une équipe pour le jeu sélectionné en haut de l'écran, ou pour tous les jeux.</p>
+          <p>Créez une équipe pour le jeu sélectionné en haut de l’écran, ou pour tous les jeux.</p>
         </div>
       ) : (
         groups.map(([gameKey, list]) => (
@@ -133,7 +133,7 @@ export function TeamsPage() {
           <span>Exporter toutes les équipes (JSON)</span>
         </button>
         <label className={styles.menuRow} style={{ cursor: 'pointer' }}>
-          <span>Importer un fichier d'équipes</span>
+          <span>Importer un fichier d’équipes</span>
           <input
             type="file"
             accept="application/json,.json"
@@ -178,7 +178,7 @@ function TeamMenu({ team, teams, onClose, onOpen }: { team: Team; teams: Team[];
           done()
         }}
       >
-        <input className={s.input} value={name} onChange={(e) => setName(e.target.value)} maxLength={40} aria-label="Nom de l'équipe" />
+        <input className={s.input} value={name} onChange={(e) => setName(e.target.value)} maxLength={40} aria-label="Nom de l’équipe" />
         <button className={s.secondary} type="submit">
           Renommer
         </button>

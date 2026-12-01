@@ -229,7 +229,7 @@ const NO_ABILITIES = new Set(['lets-go-pikachu-lets-go-eevee', 'legends-arceus']
 
 export function AbilitiesSection({ p, ctx }: Props) {
   const abilities = useDataFile<Ability[]>('abilities.json')
-  if (ctx.game && (ctx.gen <= 2 || NO_ABILITIES.has(ctx.game.key))) return <Missing>{`Les talents n'existent pas dans ${ctx.game.n.fr}.`}</Missing>
+  if (ctx.game && (ctx.gen <= 2 || NO_ABILITIES.has(ctx.game.key))) return <Missing>{`Les talents n’existent pas dans ${ctx.game.n.fr}.`}</Missing>
   if (abilities === null) return <BallLoader size={32} />
 
   const list = ctx.game ? abilitiesInGen(p, ctx.gen) : abilitiesInGen(p, 9)

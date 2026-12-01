@@ -102,7 +102,7 @@ export function FilterSheet({ core, ctx, filters: f, setFilters, reset, count, o
         })}
       </div>
 
-      <h3 className={s.title}>Région d'origine</h3>
+      <h3 className={s.title}>Région d’origine</h3>
       <div className={s.chips}>
         {REGION_ORDER.map((r) => chip(regionNames[r]?.fr ?? r, f.regions.includes(r), () => setFilters({ regions: toggle(f.regions, r) })))}
       </div>
@@ -119,7 +119,7 @@ export function FilterSheet({ core, ctx, filters: f, setFilters, reset, count, o
       {ctx.game ? (
         <MovePicker value={f.move} onChange={(move) => setFilters({ move })} gameName={ctx.game.n.fr} />
       ) : (
-        <p className={styles.note}>Choisissez un jeu en haut de l'écran pour filtrer par attaque apprise.</p>
+        <p className={styles.note}>Choisissez un jeu en haut de l’écran pour filtrer par attaque apprise.</p>
       )}
 
       <h3 className={s.title}>Statistiques</h3>
@@ -141,7 +141,7 @@ export function FilterSheet({ core, ctx, filters: f, setFilters, reset, count, o
         )}
       </div>
 
-      <h3 className={s.title}>Stade d'évolution</h3>
+      <h3 className={s.title}>Stade d’évolution</h3>
       <div className={s.chips}>
         {(Object.keys(STAGE_LABELS) as Stage[]).map((st) =>
           chip(STAGE_LABELS[st], f.stages.includes(st), () => setFilters({ stages: toggle(f.stages, st) })),

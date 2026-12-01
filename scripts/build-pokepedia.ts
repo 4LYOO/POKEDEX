@@ -71,6 +71,8 @@ export function cleanWikitext(raw: string): string {
     })
   t = t.replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, '$1')
   t = t.replace(/'''?/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ')
+  // Apostrophe typographique, comme dans les noms de PokéAPI (« Grotte de l’Îlot », « Combat d’Arène »)
+  t = t.replace(/(?<=[A-Za-zÀ-ÿ])'(?=[A-Za-zÀ-ÿ])/g, '’')
   return t.trim()
 }
 

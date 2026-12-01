@@ -38,12 +38,24 @@ import { CompareProvider } from './state/compare'
 import { SettingsPage } from './pages/SettingsPage'
 import layout from './components/layout.module.css'
 import { BallCurtain } from './components/balls/BallCurtain'
-import type { BallKind } from './components/balls/Ball'
+import { Ball, BALL_KINDS, type BallKind } from './components/balls/Ball'
 import { useParams } from 'react-router-dom'
 
 /** Page de contrôle visuel, uniquement en développement */
 function DevBall() {
   const { kind } = useParams()
+  // « all » : planche de toutes les Balls en icônes (comparaison avec les dessins officiels)
+  if (kind === 'all')
+    return (
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, padding: 12, position: 'relative', zIndex: 5 }}>
+        {BALL_KINDS.map((k) => (
+          <div key={k} data-ball={k} style={{ textAlign: 'center', fontSize: 11 }}>
+            <Ball kind={k} size={110} />
+            <div>{k}</div>
+          </div>
+        ))}
+      </div>
+    )
   return <BallCurtain kind={kind as BallKind} phase="closed" />
 }
 

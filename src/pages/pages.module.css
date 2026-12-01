@@ -373,9 +373,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--s-3);
   width: 100%;
   min-height: 52px;
-  padding: 0 var(--s-4);
+  padding: var(--s-3) var(--s-4);
   text-align: left;
 }
 .menuRow + .menuRow {

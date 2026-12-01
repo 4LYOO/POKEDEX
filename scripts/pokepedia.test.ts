@@ -3,7 +3,7 @@ import { cleanWikitext, parseDescriptions } from './build-pokepedia'
 
 describe('Descriptions de Poképédia', () => {
   it('nettoie les modèles et liens courants', () => {
-    expect(cleanWikitext("Un {{PCap|Pok}}é{{PCap|mon}} créé par l'[[Homme|homme]].<ref>source</ref>")).toBe("Un Pokémon créé par l'homme.")
+    expect(cleanWikitext("Un {{PCap|Pok}}é{{PCap|mon}} créé par l'[[Homme|homme]].<ref>source</ref>")).toBe("Un Pokémon créé par l’homme.")
     expect(cleanWikitext('{{Infobulle|Texte affiché|bulle}}{{infobulle|*|note}}')).toBe('Texte affiché')
     expect(cleanWikitext('Intimidation (talent){{!}}Intimidation')).toBe('Intimidation')
   })

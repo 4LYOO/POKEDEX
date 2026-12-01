@@ -14,6 +14,8 @@ import w from './world.module.css'
 
 type Named = { id: number; n: { fr: string } }
 const ROLES: Trainer['role'][] = ['gym', 'elite', 'champion', 'rival']
+/** Libellés courts des filtres (« Champions » se confondait avec l'onglet Champions) */
+const SHORT: Record<Trainer['role'], string> = { gym: 'Arènes', elite: 'Conseil 4', champion: 'Maîtres', rival: 'Rivaux' }
 
 /** Dresseurs importants d'un jeu (Champions d'Arène, Conseil 4, Maîtres, rivaux) et leurs équipes. */
 export function TrainersPage() {
@@ -52,7 +54,7 @@ export function TrainersPage() {
         </button>
         {ROLES.map((r) => (
           <button key={r} role="radio" aria-checked={role === r} onClick={() => setRole(r)}>
-            {roleLabel(r, game).split(' ')[0]}
+            {SHORT[r] === 'Arènes' && (game === 'sun-moon' || game === 'ultra-sun-ultra-moon') ? 'Îles' : SHORT[r]}
           </button>
         ))}
       </div>

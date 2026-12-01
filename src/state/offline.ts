@@ -58,7 +58,7 @@ export function offlinePacks(core: Core, images: ImagesInfo, media: Media, gameK
   packs.push({
     key: 'cries',
     label: 'Cris',
-    detail: `${media.cries.latest.length} cris actuels et ${media.cries.legacy.length} cris d'origine`,
+    detail: `${media.cries.latest.length} cris actuels et ${media.cries.legacy.length} cris d’origine`,
     bytes: media.cries.bytes ?? 0,
     urls: [...media.cries.latest.map((id) => cryUrl(id, false)), ...media.cries.legacy.map((id) => cryUrl(id, true))],
     cache: AUDIO_CACHE,

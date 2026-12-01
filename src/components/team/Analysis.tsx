@@ -35,7 +35,7 @@ export function TeamAnalysis({ core, team, moves }: { core: Core; team: Team; mo
   const coverage = useMemo(() => offensiveCoverage(core, members, moveMap, rules, ctx.game ? ctx.maxOrder : Infinity), [core, members, moveMap, rules, ctx])
   const balance = useMemo(() => teamBalance(core, members, moveMap, rules), [core, members, moveMap, rules])
 
-  if (!members.length) return <p className={styles.empty}>Ajoutez des Pokémon pour analyser l'équipe.</p>
+  if (!members.length) return <p className={styles.empty}>Ajoutez des Pokémon pour analyser l’équipe.</p>
 
   const shared = defense.filter((d) => d.shared)
   const uncovered = coverage.filter((c) => c.best <= 1)
@@ -129,7 +129,7 @@ export function TeamAnalysis({ core, team, moves }: { core: Core; team: Team; mo
                     <TypeChip key={c.defense} type={typeKey(c.defense)} size="sm" />
                   ))}
                 </div>
-                <p className={styles.note}>Aucune attaque offensive de l'équipe ne les touche en super efficace.</p>
+                <p className={styles.note}>Aucune attaque offensive de l’équipe ne les touche en super efficace.</p>
               </div>
             ) : (
               <p className={styles.ok}>Tous les types sont touchés en super efficace par au moins une attaque.</p>
@@ -238,14 +238,14 @@ function Suggestions({
     return suggestions(core, rows.map((r) => r.e.p), def, coverage, rules, (t) => TYPE_NAMES[typeKey(t)]?.fr ?? '?')
   }, [allowed, entries, ctx, core, team.members, rules, coverage])
 
-  if (team.members.length >= 6) return <p className={styles.empty}>L'équipe est complète. Retirez un membre pour voir des suggestions.</p>
+  if (team.members.length >= 6) return <p className={styles.empty}>L’équipe est complète. Retirez un membre pour voir des suggestions.</p>
   if (!defenseShared && !uncovered) return <p className={styles.ok}>Pas de faiblesse partagée à compenser.</p>
   if (!list) return <p className={styles.empty}>Calcul…</p>
   if (!list.length) return <p className={styles.empty}>Aucun Pokémon disponible ne compense ces faiblesses avec les contraintes actuelles.</p>
 
   return (
     <>
-      <p className={styles.note}>Pokémon disponibles dans le jeu de l'équipe et respectant ses contraintes, classés selon leurs types.</p>
+      <p className={styles.note}>Pokémon disponibles dans le jeu de l’équipe et respectant ses contraintes, classés selon leurs types.</p>
       <div className={styles.suggestions}>
         {list.map((sg) => {
           const p = core.pokemon.find((x) => x.id === sg.pokemonId)!

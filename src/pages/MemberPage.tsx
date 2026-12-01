@@ -118,7 +118,7 @@ export function MemberPage() {
   return (
     <div style={{ ['--t' as string]: `var(--type-${typeKey(types[0])})` }}>
       <div className={tm.teamTop}>
-        <button className={`glass ${styles.iconButton}`} onClick={() => navigate(`/equipes/${team.id}`)} aria-label="Retour à l'équipe">
+        <button className={`glass ${styles.iconButton}`} onClick={() => navigate(`/equipes/${team.id}`)} aria-label="Retour à l’équipe">
           <IconBack />
         </button>
         <span className="readout">
@@ -354,7 +354,7 @@ export function MemberPage() {
       <h2 className={styles.sectionTitle}>Statistiques</h2>
       <div className={`glass hud ${styles.group} ${tm.statsBlock}`}>
         {rules.training === 'effort' ? (
-          <p className={tm.hint}>Légendes Arceus utilise des niveaux d'effort : stats de base seulement.</p>
+          <p className={tm.hint}>Légendes Arceus utilise des niveaux d’effort : stats de base seulement.</p>
         ) : (
           <>
             <div className={tm.presets}>

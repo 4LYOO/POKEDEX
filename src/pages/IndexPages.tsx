@@ -216,7 +216,7 @@ export function MoveDetailPage() {
       {learnsets === null ? (
         <BallLoader size={32} />
       ) : learnerList.length === 0 ? (
-        <p className={styles.subtitle}>Aucun Pokémon ne l'apprend dans ce jeu (ou données indisponibles).</p>
+        <p className={styles.subtitle}>Aucun Pokémon ne l’apprend dans ce jeu (ou données indisponibles).</p>
       ) : (
         <div className={`glass hud ${ix.list}`}>
           {learnerList.map(({ p, how }) => {
@@ -495,7 +495,7 @@ export function FavoritesPage() {
       )}
       <h2 className={styles.sectionTitle}>Attaques ({favMoves.length})</h2>
       {favMoves.length === 0 ? (
-        <p className={styles.subtitle}>Touchez le cœur sur la page d'une attaque.</p>
+        <p className={styles.subtitle}>Touchez le cœur sur la page d’une attaque.</p>
       ) : (
         <div className={`glass hud ${ix.list}`}>
           {favMoves.map((m) => (

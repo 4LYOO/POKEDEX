@@ -99,7 +99,7 @@ export function MoveSheet({
               setClose((n) => n + 1)
             }}
           >
-            <span className={tm.danger}>Retirer l'attaque</span>
+            <span className={tm.danger}>Retirer l’attaque</span>
           </button>
         )}
         {list.map((m) => {

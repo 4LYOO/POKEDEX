@@ -67,7 +67,7 @@ export function SettingsPage({ onReplaySplash }: { onReplaySplash: () => void })
           label="Animations"
           description={
             reduced
-              ? "Désactivées : « Réduire les animations » est actif sur l'appareil"
+              ? "Désactivées : « Réduire les animations » est actif sur l’appareil"
               : 'Ouverture du Pokédex et transitions Ball'
           }
           checked={settings.ballAnimations && !reduced}
@@ -76,7 +76,7 @@ export function SettingsPage({ onReplaySplash }: { onReplaySplash: () => void })
         />
         <Toggle
           label="Son de clic"
-          description="Coupé si l'iPhone est en mode silencieux"
+          description="Coupé si l’iPhone est en mode silencieux"
           checked={settings.clickSound}
           onChange={(v) => {
             update('clickSound', v)
@@ -108,7 +108,7 @@ export function SettingsPage({ onReplaySplash }: { onReplaySplash: () => void })
           ))}
         </div>
         <button className={styles.menuRow} onClick={onReplaySplash} disabled={reduced || !settings.ballAnimations}>
-          <span>Rejouer l'ouverture du Pokédex</span>
+          <span>Rejouer l’ouverture du Pokédex</span>
         </button>
         <button
           className={styles.menuRow}
@@ -147,7 +147,7 @@ export function SettingsPage({ onReplaySplash }: { onReplaySplash: () => void })
       <h2 className={styles.sectionTitle}>À propos</h2>
       <div className={`glass hud ${styles.group}`}>
         <div className={styles.about}>
-          <strong>Version de l'appli</strong> {__APP_VERSION__}
+          <strong>Version de l’appli</strong> {__APP_VERSION__}
           <br />
           <strong>Build</strong> {new Date(__BUILD_DATE__).toLocaleString('fr-FR')}
           <br />
@@ -166,11 +166,11 @@ export function SettingsPage({ onReplaySplash }: { onReplaySplash: () => void })
 }
 
 const UPDATE_TEXT: Record<UpdateStatus, string> = {
-  idle: "L'appli vérifie les mises à jour à chaque retour au premier plan.",
+  idle: "L’appli vérifie les mises à jour à chaque retour au premier plan.",
   checking: 'Recherche en cours…',
   downloading: 'Nouvelle version en cours de téléchargement…',
   ready: 'Une nouvelle version est prête.',
-  uptodate: "L'appli est à jour.",
+  uptodate: "L’appli est à jour.",
   offline: 'Hors ligne : impossible de vérifier pour le moment.',
   unavailable: "Mises à jour gérées par le navigateur (mode développement ou navigateur non compatible).",
 }

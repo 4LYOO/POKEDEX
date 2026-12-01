@@ -49,7 +49,7 @@ export function PokedexPage() {
       <div className={`glass hud ${styles.empty}`}>
         <Ball kind="poke" size={56} />
         <h2>Données indisponibles</h2>
-        <p>Les données du Pokédex n'ont pas pu être chargées. Vérifiez la connexion lors de la première ouverture.</p>
+        <p>Les données du Pokédex n’ont pas pu être chargées. Vérifiez la connexion lors de la première ouverture.</p>
       </div>
     )
   }

@@ -73,25 +73,36 @@ export const BALLS = {
   },
   dusk: {
     name: 'Sombre Ball',
-    top: ['#3f5a3c', '#1b2a1a', '#070c07'],
+    // Coque noire, grand disque vert autour du bouton, flancs verts, bande et bague orange
+    top: ['#3a3d38', '#16181a', '#050506'],
     bottom: BLACK,
+    band: '#e8661c',
+    buttonRing: '#e8661c',
     marks: () => (
-      <g fill="none" stroke="#7bd94a" strokeLinecap="round">
-        <path d="M30 84 A72 72 0 0 1 170 84" strokeWidth="7" />
-        <path d="M58 44 Q100 22 142 44" strokeWidth="5" opacity="0.85" />
-        <circle cx="38" cy="54" r="6" fill="#ff7a2e" stroke="none" />
-        <circle cx="162" cy="54" r="6" fill="#ff7a2e" stroke="none" />
+      <g fill="#49a43a">
+        <circle cx="100" cy="100" r="58" />
+        <path d="M-400 -600 H22 Q6 40 14 100 H-400 Z" />
+        <path d="M600 -600 H178 Q194 40 186 100 H600 Z" />
+        <circle cx="100" cy="100" r="44" fill="#6cc24f" />
+      </g>
+    ),
+    bottomMarks: () => (
+      <g fill="#49a43a">
+        <circle cx="100" cy="100" r="58" />
+        <circle cx="100" cy="100" r="44" fill="#6cc24f" />
       </g>
     ),
   },
   timer: {
     name: 'Chrono Ball',
+    // Coque blanche, calotte noire, aiguille rouge au centre, flancs rouges
     top: WHITE,
     marks: () => (
       <g>
-        <path d="M-400 -600 H600 V46 Q100 26 -400 46 Z" fill="#e3132b" />
-        <path d="M-400 58 Q100 38 600 58" stroke="#14141b" strokeWidth="5" fill="none" />
-        <path d="M-400 74 Q100 56 600 74" stroke="#14141b" strokeWidth="5" fill="none" />
+        <path d="M-400 -600 H600 V28 Q100 8 -400 28 Z" fill="#1c1c21" />
+        <path d="M-400 -600 H40 Q22 40 30 100 H-400 Z" fill="#e3132b" />
+        <path d="M600 -600 H160 Q178 40 170 100 H600 Z" fill="#e3132b" />
+        <path d="M88 -600 H112 V58 Q100 66 88 58 Z" fill="#e3132b" />
       </g>
     ),
   },
@@ -103,13 +114,18 @@ export const BALLS = {
   },
   heal: {
     name: 'Soin Ball',
-    top: ['#ffb6d4', '#f06aa6', '#a8336a'],
+    // Rose pâle, deux bandes jaune pâle, bande et bouton bleu lavande ; bas rose puis jaune sable
+    top: ['#ffe1ef', '#f5b8d8', '#b9708f'],
+    bottom: ['#ffe1ef', '#f5b8d8', '#b9708f'],
+    band: '#6aaee8',
+    buttonRing: '#7f86d6',
     marks: () => (
-      <g>
-        <path d="M-400 70 Q100 52 600 70 L600 82 Q100 64 -400 82 Z" fill="#ffe7f1" />
-        <path d="M92 24 h16 v14 h14 v16 h-14 v14 h-16 v-14 h-14 v-16 h14 z" fill="#ffe7f1" />
+      <g fill="#fbefa8">
+        <path d="M44 100 Q30 40 60 -600 L84 -600 Q58 40 68 100 Z" />
+        <path d="M156 100 Q170 40 140 -600 L116 -600 Q142 40 132 100 Z" />
       </g>
     ),
+    bottomMarks: () => <path d="M-400 150 Q100 132 600 150 V700 H-400 Z" fill="#e2c98a" />,
   },
   net: {
     name: 'Filet Ball',
@@ -133,15 +149,16 @@ export const BALLS = {
   },
   luxury: {
     name: 'Luxe Ball',
+    // Noire, calotte rayée rouge et or, bague dorée
     top: ['#40404a', '#17171c', '#000000'],
     bottom: BLACK,
-    band: '#c9a23f',
+    buttonRing: '#d9a93a',
     marks: () => (
       <g>
-        <path d="M-400 62 Q100 44 600 62 L600 80 Q100 62 -400 80 Z" fill="#d8202f" />
-        <path d="M-400 58 Q100 40 600 58" stroke="#e2bd55" strokeWidth="3" fill="none" />
-        <path d="M-400 84 Q100 66 600 84" stroke="#e2bd55" strokeWidth="3" fill="none" />
-        <path d="M84 36 L92 24 L100 34 L108 24 L116 36 Z" fill="#e2bd55" />
+        <path d="M-400 -600 H600 V44 Q100 24 -400 44 Z" fill="#d8202f" />
+        <path d="M-400 18 Q100 -2 600 18" stroke="#e2bd55" strokeWidth="5" fill="none" />
+        <path d="M-400 34 Q100 14 600 34" stroke="#e2bd55" strokeWidth="5" fill="none" />
+        <path d="M-400 50 Q100 30 600 50" stroke="#e2bd55" strokeWidth="4" fill="none" />
       </g>
     ),
   },
@@ -182,99 +199,116 @@ export const BALLS = {
   },
   moon: {
     name: 'Lune Ball',
-    top: ['#a9bde2', '#4f6aa6', '#26365e'],
+    // Gris anthracite, croissant jaune au sommet, flancs bleu-vert
+    top: ['#6a6a72', '#3c3c44', '#141418'],
     marks: () => (
       <g>
-        <path d="M100 20 A26 26 0 1 0 126 54 A21 21 0 1 1 100 20 Z" fill="#ffd94a" />
-        <circle cx="146" cy="44" r="7" fill="#8ea2c9" />
-        <circle cx="56" cy="40" r="5" fill="#8ea2c9" />
-        <circle cx="160" cy="74" r="4" fill="#8ea2c9" />
+        <path d="M-400 -600 H26 Q8 40 16 100 H-400 Z" fill="#2bb7c9" />
+        <path d="M600 -600 H174 Q192 40 184 100 H600 Z" fill="#2bb7c9" />
+        <path d="M-400 -600 H600 V36 Q150 70 100 44 Q50 70 -400 36 Z" fill="#ffd94a" />
+        <ellipse cx="112" cy="40" rx="46" ry="26" fill="#3c3c44" />
       </g>
     ),
   },
   level: {
     name: 'Niveau Ball',
-    top: ['#ff6a5a', '#d8231f', '#7c0c0c'],
-    bottom: BLACK,
+    // Jaune, calotte noire marquée d'une coche rouge
+    top: ['#ffe98a', '#f5c518', '#9a7406'],
     marks: () => (
       <g>
-        <path d="M-400 70 Q100 52 600 70 L600 84 Q100 66 -400 84 Z" fill="#ffcf2e" />
-        <path d="M-400 40 Q100 22 600 40 L600 48 Q100 30 -400 48 Z" fill="#ffcf2e" />
+        <path d="M-400 -600 H600 V38 Q100 18 -400 38 Z" fill="#1c1c21" />
+        <path d="M70 34 L88 52 L134 12 L124 2 L88 34 L80 26 Z" fill="#e3283c" />
       </g>
     ),
   },
   lure: {
     name: 'Appât Ball',
-    top: ['#7fb8ff', '#2f6fd6', '#123a80'],
+    // Turquoise, large bande saumon au centre marquée de trois traits jaunes
+    top: ['#8ff0f2', '#2bbcc6', '#126a74'],
     marks: () => (
       <g>
-        <path d="M-400 56 Q100 36 600 56 L600 76 Q100 56 -400 76 Z" fill="#e3283c" />
-        <path d="M-400 52 Q100 32 600 52" stroke="#ffd34a" strokeWidth="4" fill="none" />
-        <path d="M-400 80 Q100 60 600 80" stroke="#ffd34a" strokeWidth="4" fill="none" />
+        <path d="M58 100 L58 -600 H142 V100 Z" fill="#ee6a6a" />
+        <g stroke="#ffd34a" strokeWidth="7" strokeLinecap="round">
+          <path d="M76 70 L90 24" />
+          <path d="M94 70 L108 24" />
+          <path d="M112 70 L126 24" />
+        </g>
       </g>
     ),
   },
   heavy: {
     name: 'Masse Ball',
-    top: ['#c3ccd6', '#7d8894', '#3a424c'],
+    // Gris acier, gros rivets bleus
+    top: ['#c3ccd6', '#8a949e', '#3a424c'],
     marks: () => (
-      <g>
-        <path d="M-400 64 Q100 46 600 64 L600 80 Q100 62 -400 80 Z" fill="#2f6fd6" />
-        {[30, 70, 130, 170].map((x) => (
-          <circle key={x} cx={x} cy="46" r="5" fill="#4b545e" stroke="#e1e6ec" strokeWidth="1.5" />
-        ))}
+      <g fill="#1f5fd0" stroke="#0c2d70" strokeWidth="2">
+        <circle cx="22" cy="62" r="20" />
+        <circle cx="178" cy="62" r="20" />
+        <circle cx="62" cy="34" r="11" />
+        <circle cx="138" cy="34" r="11" />
+        <circle cx="62" cy="72" r="8" />
+        <circle cx="138" cy="72" r="8" />
       </g>
     ),
   },
   friend: {
     name: 'Copain Ball',
+    // Vert, feuilles rouges en goutte et baies jaunes
     top: ['#8be08a', '#2f9e44', '#145224'],
     marks: () => (
-      <g fill="#e8283c">
-        <ellipse cx="100" cy="40" rx="16" ry="26" />
-        <ellipse cx="46" cy="66" rx="22" ry="12" transform="rotate(-25 46 66)" />
-        <ellipse cx="154" cy="66" rx="22" ry="12" transform="rotate(25 154 66)" />
+      <g>
+        <g fill="#e8283c">
+          <path d="M60 30 q10 -14 20 0 q-10 18 -20 0 Z" transform="rotate(-30 70 30)" />
+          <path d="M120 30 q10 -14 20 0 q-10 18 -20 0 Z" transform="rotate(30 130 30)" />
+          <path d="M28 64 q10 -14 20 0 q-10 18 -20 0 Z" transform="rotate(-40 38 64)" />
+          <path d="M152 64 q10 -14 20 0 q-10 18 -20 0 Z" transform="rotate(40 162 64)" />
+        </g>
+        <g fill="#ffd21f">
+          <circle cx="100" cy="22" r="7" />
+          <circle cx="86" cy="50" r="5" />
+          <circle cx="114" cy="50" r="5" />
+        </g>
       </g>
     ),
   },
   fast: {
     name: 'Speed Ball',
-    top: WHITE,
+    // Rouge, flancs jaunes et éclair jaune au centre
+    top: ['#ff7a6a', '#e8402c', '#8e1a0c'],
     marks: () => (
-      <g>
-        <path d="M-400 -600 H600 V36 Q100 16 -400 36 Z" fill="#e3132b" />
-        <path d="M60 50 L140 50 L128 62 L72 62 Z" fill="#ffcf2e" />
-        <path d="M72 70 L128 70 L118 80 L82 80 Z" fill="#ffcf2e" />
+      <g fill="#ffd21f">
+        <path d="M-400 -600 H40 Q20 40 30 100 H-400 Z" />
+        <path d="M600 -600 H160 Q180 40 170 100 H600 Z" />
+        <path d="M84 20 L128 20 L110 44 L132 44 L80 84 L96 54 L74 54 Z" />
       </g>
     ),
   },
   sport: {
-    name: "Compét'Ball",
-    top: ['#ffb45a', '#f07a1a', '#8a3a06'],
-    defs: (id) => (
-      <pattern id={`${id}-sport`} width="30" height="26" patternUnits="userSpaceOnUse">
-        <circle cx="8" cy="8" r="4.5" fill="#7a3006" />
-        <circle cx="23" cy="20" r="4.5" fill="#7a3006" />
-      </pattern>
-    ),
-    marks: (id) => <rect x="-600" y="-900" width="1400" height="1000" fill={`url(#${id}-sport)`} />,
-  },
-  park: {
-    name: 'Parc Ball',
-    top: ['#ffd88a', '#f5a623', '#9a5a06'],
-    bottom: ['#d6ecff', '#7fb8e8', '#2f5f8a'],
+    name: "Compét’Ball",
+    // Rouge, emblème blanc : anneau ouvert et point central
+    top: ['#ff7a6a', '#e8402c', '#8e1a0c'],
     marks: () => (
-      <g fill="none" stroke="#2f9e44" strokeWidth="7" strokeLinecap="round">
-        <path d="M-400 72 Q100 50 600 72" />
-        <path d="M100 100 L100 -600" />
+      <g>
+        <path d="M122 30 A26 26 0 1 0 122 66" fill="none" stroke="#ffffff" strokeWidth="10" strokeLinecap="round" />
+        <circle cx="100" cy="48" r="8" fill="#ffffff" />
+        <path d="M108 48 H140" stroke="#ffffff" strokeWidth="8" strokeLinecap="round" />
       </g>
     ),
   },
+  park: {
+    name: 'Parc Ball',
+    // Jaune, bande bleue, bague orange
+    top: ['#ffe98a', '#f5c518', '#9a7406'],
+    band: '#2f5fc8',
+    buttonRing: '#f07a1a',
+  },
   dream: {
     name: 'Rêve Ball',
+    // Rose, bulles rose pâle ; bas mauve
     top: ['#ffc7e6', '#f27cbf', '#9c3577'],
+    bottom: ['#e9d4ff', '#b88ee0', '#5e3d85'],
     marks: () => (
-      <g fill="#c86fe0">
+      <g fill="#ffd6ec">
         <circle cx="62" cy="58" r="13" />
         <circle cx="100" cy="36" r="16" />
         <circle cx="138" cy="58" r="13" />
@@ -298,12 +332,12 @@ export const BALLS = {
   },
   nest: {
     name: 'Faiblo Ball',
-    top: ['#a6e07a', '#4f9a2c', '#1f4a10'],
+    // Vert, larges bandes beiges ondulées
+    top: ['#a6d48a', '#5f9a3c', '#2a4a18'],
     marks: () => (
-      <g fill="none" stroke="#e6d24a" strokeWidth="6" strokeLinecap="round">
-        <path d="M100 100 Q60 60 30 -20" />
-        <path d="M100 100 Q140 60 170 -20" />
-        <path d="M100 100 L100 -600" />
+      <g fill="#d9b884">
+        <path d="M-400 18 Q100 -6 600 18 L600 40 Q100 16 -400 40 Z" />
+        <path d="M-400 62 Q100 38 600 62 L600 84 Q100 60 -400 84 Z" />
       </g>
     ),
   },
