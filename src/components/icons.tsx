@@ -15,11 +15,15 @@ const base = ({ size = 24, ...rest }: P) => ({
   ...rest,
 })
 
+/** Pokédex : boîtier, en-tête à découpe en escalier, objectif, deux voyants et écran à coin coupé (même dessin que l'icône de l'appli). */
 export const IconPokedex = (p: P) => (
   <svg {...base(p)}>
     <rect x="4" y="2.5" width="16" height="19" rx="3" />
-    <circle cx="8.5" cy="7" r="2" />
-    <rect x="7.5" y="11.5" width="9" height="6" rx="1.5" />
+    <path d="M4 9.5 H10 L12 7.5 H20" />
+    <circle cx="7.6" cy="6" r="1.6" />
+    <circle cx="12" cy="5" r="0.4" fill="currentColor" />
+    <circle cx="14.4" cy="5" r="0.4" fill="currentColor" />
+    <path d="M7.5 12.5 H16.5 V16.6 L15.1 18 H7.5 Z" />
   </svg>
 )
 export const IconTeams = (p: P) => (

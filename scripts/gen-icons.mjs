@@ -23,8 +23,10 @@ const ball = (r) => `
     <circle cx="100" cy="100" r="91" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
   </g>`
 
-const icon = (scale) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="url(#bg)"/>${ball(scale)}</svg>`
+import { VARIANTS } from './icon-variants.mjs'
+/** Variante retenue de l'icône (voir scripts/icon-variants.mjs) */
+const ICON_VARIANT = process.env.ICON_VARIANT ?? 'A'
+const icon = () => VARIANTS[ICON_VARIANT]
 const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">${ball(1).replace(/<circle cx="100" cy="100" r="120" fill="url\(#glow\)"\/>/, '')}</svg>`
 
 writeFileSync('public/favicon.svg', favicon)
@@ -39,7 +41,7 @@ const out = [
 ]
 for (const [file, size, scale] of out) {
   await page.setViewportSize({ width: size, height: size })
-  await page.setContent(`<style>html,body{margin:0}svg{display:block;width:${size}px;height:${size}px}</style>${icon(scale)}`)
+  await page.setContent(`<style>html,body{margin:0}svg{display:block;width:${size}px;height:${size}px}</style>${icon()}`)
   await page.screenshot({ path: file, omitBackground: false })
   console.log('ok', file)
 }

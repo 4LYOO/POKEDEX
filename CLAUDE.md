@@ -27,6 +27,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - [x] Cartes complétées : Verchamps, Brasswick, Route 9, carte d'ORAS avec grottes, lacs de Hisui (0.21.0)
 - [x] Balls redessinées d'après les dessins officiels, finitions d'interface (0.22.0)
 - [x] Sept Balls retouchées (Filet, Rapide, Scuba, Safari, Ultra, Bis, Mémoire), entrée immersive (0.23.0)
+- [x] Pokédex d'ouverture plus grand et plus proche, icône graphite au symbole Pokédex (0.24.0)
 
 ## Règles du projet
 - Interface 100 % en français ; nom anglais en secondaire (classe `.en`). **Aucun émoji** dans l'UI.
@@ -265,4 +266,5 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - `npm run dev` — serveur de dev
 - `npm test` — tests (Vitest)
 - `npm run build` — vérification TypeScript + build de production
-- `node scripts/gen-icons.mjs` — régénère les icônes PWA (utilise Playwright)
+- `ICON_VARIANT=A node scripts/gen-icons.mjs` — régénère les icônes PWA (variantes A à D dans `scripts/icon-variants.mjs`,
+  style graphite assorti à l'écran d'accueil de l'utilisateur ; même dessin que `IconPokedex` de la barre d'onglets)
