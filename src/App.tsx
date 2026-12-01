@@ -143,6 +143,7 @@ function Shell() {
         <PokedexSplash
           key={splashKey}
           ready={ready}
+          species={core?.species.length}
           sound={readBootSetting('clickSound')}
           onDone={() => setSplash(false)}
         />

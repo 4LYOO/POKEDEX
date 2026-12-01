@@ -26,6 +26,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - [x] Vérification globale — données contrôlées contre Showdown et Poképédia, corrections, Capitaines d'Alola (0.20.0)
 - [x] Cartes complétées : Verchamps, Brasswick, Route 9, carte d'ORAS avec grottes, lacs de Hisui (0.21.0)
 - [x] Balls redessinées d'après les dessins officiels, finitions d'interface (0.22.0)
+- [x] Sept Balls retouchées (Filet, Rapide, Scuba, Safari, Ultra, Bis, Mémoire), entrée immersive (0.23.0)
 
 ## Règles du projet
 - Interface 100 % en français ; nom anglais en secondaire (classe `.en`). **Aucun émoji** dans l'UI.
@@ -37,13 +38,16 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - Cibles tactiles ≥ 44 px, zones sûres via `--safe-*`, respect de `prefers-reduced-motion`.
 - Fond noir ; rappels du design des Pokédex (jeux et anime) : en-tête en verre rouge à découpe en escalier,
   objectif bleu + 3 voyants, écran à coin coupé avec bouton rouge (cri) sur la fiche.
-- Animations : `PokedexSplash` (lancement à froid : un Pokédex en 3D entre, s'allume, son capot s'ouvre et la caméra plonge dans l'écran),
+- Animations : `PokedexSplash` (lancement à froid : un Pokédex en 3D entre, s'allume, son capot s'ouvre avec rebond et
+  secousse, l'écran intérieur s'allume en ligne cathodique et affiche son démarrage — en-tête de l'appli, nombre d'espèces,
+  version, emblème qui se dessine, barre de chargement, « Prêt » — puis la caméra plonge dans l'écran ; sons synthétisés
+  `playWhoosh`, `playPowerOn`, `playChime` dans `src/audio/click.ts` ; ~3,3 s, passable d'un toucher),
   `useBallTransition()` (Ball plein écran qui se ferme puis se rouvre : changement d'onglet, ouverture d'équipe),
   `BallLoader` (chargement). Choix de Ball via `pickBall()` (aléatoire, jamais deux fois la même).
 - Balls : catalogue dans `src/components/balls/catalog.tsx` (28 Balls : série principale et GS Ball ; pas de Balls de Hisui, à la demande de l'utilisateur). Un seul dessin par Ball, en coordonnées
   200x200 ; les marquages peuvent déborder du cercle pour remplir l'écran en mode plein écran.
   Contrôle visuel en dev : `#/dev/ball/<kind>` (rideau plein écran) et `#/dev/ball/all` (planche de toutes les icônes).
-  Dessins vérifiés contre les miniatures officielles de Poképédia (« Miniature <Ball> LPZA.png ») en vue de face ;
+  Bouton coloré possible (`button`, ex. Mémoire Ball). Dessins vérifiés contre les miniatures officielles de Poképédia (« Miniature <Ball> LPZA.png ») en vue de face ;
   motifs latéraux et verticaux prolongés au-delà du cercle pour le rideau.
 - Barre d'onglets : lentille de verre déplaçable du doigt pour changer d'onglet, voyant sous l'onglet actif.
 - Ambiance « appareil Pokédex » (classes globales) : `.hud` (repères d'angle sur un panneau `.glass`),

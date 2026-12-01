@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { playBeep, playClick, unlockAudio } from '../audio/click'
+import { playBeep, playChime, playClick, playPowerOn, playWhoosh, unlockAudio } from '../audio/click'
 import styles from './PokedexSplash.module.css'
 
 type Phase = 'intro' | 'boot' | 'hold' | 'open' | 'done'
@@ -7,14 +7,17 @@ type Phase = 'intro' | 'boot' | 'hold' | 'open' | 'done'
 type Props = {
   /** Vrai quand les données de démarrage sont chargées */
   ready: boolean
+  /** Nombre d'espèces enregistrées (écran de démarrage), une fois les données chargées */
+  species?: number
   sound: boolean
   onDone: () => void
 }
 
-// Entrée 450 ms, démarrage 800 ms, ouverture + plongée dans l'écran 850 ms, fondu 250 ms
-const T_INTRO = 450
+// Entrée 550 ms, démarrage 800 ms ; ouverture : capot (0-700 ms), allumage de l'écran (250-500 ms),
+// écran de démarrage (500-1200 ms), plongée dans l'écran (1100-1850 ms) ; fondu 250 ms
+const T_INTRO = 550
 const T_BOOT = 800
-const T_OPEN = 850
+const T_OPEN = 1850
 const T_FADE = 250
 
 /** Taille de l'appareil et zoom final calculés selon l'écran. */
@@ -38,10 +41,11 @@ function useGeometry() {
 
 /**
  * Lancement à froid : un Pokédex en 3D entre dans le champ, s'allume (objectif, voyants,
- * reflet), puis son capot s'ouvre et la caméra plonge dans l'écran, qui devient l'appli.
- * Passable d'un toucher.
+ * reflet), puis son capot s'ouvre (rebond, secousse, souffle) ; l'écran intérieur s'allume comme un
+ * écran cathodique, affiche son démarrage (en-tête de l'appli, état du système, barre de chargement,
+ * carillon) et la caméra plonge dans l'écran, qui devient l'appli. Passable d'un toucher.
  */
-export function PokedexSplash({ ready, sound: soundProp, onDone }: Props) {
+export function PokedexSplash({ ready, species, sound: soundProp, onDone }: Props) {
   const [phase, setPhase] = useState<Phase>('intro')
   const [bootDone, setBootDone] = useState(false)
   const [sound] = useState(soundProp)
@@ -63,6 +67,11 @@ export function PokedexSplash({ ready, sound: soundProp, onDone }: Props) {
     if (opened.current) return
     opened.current = true
     setPhase('open')
+    if (sound) {
+      playWhoosh()
+      setTimeout(playPowerOn, 250)
+      setTimeout(playChime, 1050)
+    }
     setTimeout(() => setPhase('done'), T_OPEN)
     setTimeout(onDone, T_OPEN + T_FADE)
   }
@@ -82,12 +91,41 @@ export function PokedexSplash({ ready, sound: soundProp, onDone }: Props) {
 
   return (
     <div className={styles.stage} data-phase={phase} style={geometry} onClick={skip} aria-hidden>
+      <div className={styles.dust} />
+      <div className={styles.halo} />
       <div className={styles.floor} />
       <div className={styles.camera}>
         <div className={styles.device}>
           {/* Corps : écran intérieur, visible une fois le capot ouvert */}
           <div className={styles.body}>
             <div className={styles.screen}>
+              {/* Écran de démarrage : allumage cathodique, en-tête rouge comme l'appli, état du système */}
+              <div className={styles.boot}>
+                <div className={styles.bootHeader}>
+                  <span className={styles.bootLens} />
+                  <span className={styles.bootDots}>
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  <span className={styles.bootTitle}>Pokédex</span>
+                </div>
+                <div className={styles.bootLines}>
+                  <span>Système national</span>
+                  <span>{species ? `${species.toLocaleString('fr-FR')} espèces enregistrées` : 'Données en mémoire'}</span>
+                  <span>Version {__APP_VERSION__}</span>
+                </div>
+                <svg className={styles.bootEmblem} viewBox="0 0 200 200">
+                  <circle cx="100" cy="100" r="88" pathLength="100" />
+                  <path d="M12 100 H72 M128 100 H188" pathLength="100" />
+                  <circle cx="100" cy="100" r="28" pathLength="100" />
+                </svg>
+                <div className={styles.bootBar}>
+                  <i />
+                </div>
+                <span className={styles.bootReady}>Prêt</span>
+              </div>
+              <div className={styles.crtLine} />
               <div className={styles.scan} />
             </div>
             <div className={styles.bodyControls}>

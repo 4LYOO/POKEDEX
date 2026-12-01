@@ -68,9 +68,9 @@ export function Ball({
           <stop offset="100%" stopColor={bd} />
         </radialGradient>
         <radialGradient id={`${id}-btn`} cx="40%" cy="35%" r="75%">
-          <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="70%" stopColor="#e9ebf2" />
-          <stop offset="100%" stopColor="#a9aec0" />
+          <stop offset="0%" stopColor={def.button?.[0] ?? '#ffffff'} />
+          <stop offset="70%" stopColor={def.button?.[1] ?? '#e9ebf2'} />
+          <stop offset="100%" stopColor={def.button?.[2] ?? '#a9aec0'} />
         </radialGradient>
         <radialGradient id={`${id}-spec`} cx="32%" cy="22%" r="45%">
           <stop offset="0%" stopColor="#ffffff" stopOpacity="0.75" />

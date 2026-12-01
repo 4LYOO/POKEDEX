@@ -81,3 +81,66 @@ export function playBeep(freq = 1200) {
   osc.start(t)
   osc.stop(t + 0.08)
 }
+
+/** Montée de tension à l'allumage de l'écran (balayage de fréquence doux). */
+export function playPowerOn() {
+  const c = getContext()
+  if (!c || c.state !== 'running') return
+  const t = c.currentTime
+  const osc = c.createOscillator()
+  osc.type = 'sine'
+  osc.frequency.setValueAtTime(120, t)
+  osc.frequency.exponentialRampToValueAtTime(1400, t + 0.45)
+  const g = c.createGain()
+  g.gain.setValueAtTime(0.0001, t)
+  g.gain.exponentialRampToValueAtTime(0.06, t + 0.12)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5)
+  osc.connect(g).connect(c.destination)
+  osc.start(t)
+  osc.stop(t + 0.52)
+}
+
+/** Souffle du capot qui pivote (bruit filtré qui monte puis retombe). */
+export function playWhoosh() {
+  const c = getContext()
+  if (!c || c.state !== 'running') return
+  const t = c.currentTime
+  const len = Math.floor(c.sampleRate * 0.5)
+  const buf = c.createBuffer(1, len, c.sampleRate)
+  const data = buf.getChannelData(0)
+  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1
+  const noise = c.createBufferSource()
+  noise.buffer = buf
+  const band = c.createBiquadFilter()
+  band.type = 'bandpass'
+  band.Q.value = 0.9
+  band.frequency.setValueAtTime(400, t)
+  band.frequency.exponentialRampToValueAtTime(2200, t + 0.25)
+  band.frequency.exponentialRampToValueAtTime(600, t + 0.5)
+  const g = c.createGain()
+  g.gain.setValueAtTime(0.0001, t)
+  g.gain.exponentialRampToValueAtTime(0.12, t + 0.18)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5)
+  noise.connect(band).connect(g).connect(c.destination)
+  noise.start(t)
+}
+
+/** Carillon de démarrage : trois notes montantes (do, mi, sol), comme un système qui s'allume. */
+export function playChime() {
+  const c = getContext()
+  if (!c || c.state !== 'running') return
+  const t = c.currentTime
+  ;[523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+    const at = t + i * 0.09
+    const osc = c.createOscillator()
+    osc.type = 'triangle'
+    osc.frequency.setValueAtTime(f, at)
+    const g = c.createGain()
+    g.gain.setValueAtTime(0.0001, at)
+    g.gain.exponentialRampToValueAtTime(0.07, at + 0.01)
+    g.gain.exponentialRampToValueAtTime(0.0001, at + (i === 3 ? 0.6 : 0.25))
+    osc.connect(g).connect(c.destination)
+    osc.start(at)
+    osc.stop(at + 0.65)
+  })
+}
