@@ -24,6 +24,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - [x] Détails 9 — cartes découpées comme dans les jeux (régions, DLC), vue d'ensemble d'Alola (0.18.0)
 - [x] Détails 10 — tous les lieux de Paldea ; dresseurs vérifiés et rangés comme dans les jeux (0.19.0)
 - [x] Vérification globale — données contrôlées contre Showdown et Poképédia, corrections, Capitaines d'Alola (0.20.0)
+- [x] Cartes complétées : Verchamps, Brasswick, Route 9, carte d'ORAS avec grottes, lacs de Hisui (0.21.0)
 
 ## Règles du projet
 - Interface 100 % en français ; nom anglais en secondaire (classe `.en`). **Aucun émoji** dans l'UI.
@@ -199,17 +200,23 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
   `public/data/maps/` et `public/img/maps/` (précache).
   - Kanto → Kalos (`POKEARTH`) : cartes de Serebii Pokéarth et leurs zones `<area>` dessinées à la main, instantanées
     dans `data/maps/pokearth/<région>.{webp,json}`. Découpes en pixels (`crop`) : Kanto (haut de l'image) et îles Sevii (bas). Titres anglais → lieux par `peResolver` (nom anglais de l'infobox `en`, nom français,
-    « Route N » → « Chenal N », `PE_ALIAS`, `PE_FALLBACK`) ; erreurs de Pokéarth corrigées dans `PE_FIX`.
+    « Route N » → « Chenal N », `PE_ALIAS`, `PE_FALLBACK`) ; erreurs de Pokéarth corrigées dans `PE_FIX` ; lieux dessinés
+    sans zone ajoutés dans `PE_ADD` (Verchamps) ; zones reportées depuis les captures de Poképédia dans
+    `data/maps/pokearth/<région>-extra.json` (`scripts/extra_zones.py` : affine RANSAC sur les lieux communs, gardée
+    seulement si l'écart médian < 5 px : Caverne Azurée, Amaillide).
+  - Omega Rubis / Alpha Saphir : carte du jeu reconstituée (`scripts/oras_map.py`, captures ROSA) — grottes et monts
+    compris ; curseur rouge retiré de la différence, zone = carré du lieu désigné ou partie recolorée (chenaux).
+    Rubis/Saphir/Émeraude gardent la carte de Pokéarth (les grottes n'y sont pas dessinées : listées sous la carte).
   - Alola : `scripts/alola_map.py` — captures USUL = APNG à 2 images (le contour jaune clignote : lire toutes les
     images, Pillow), médiane par île, contour du lieu → polygone ; écran du bas = carte de l'île ; écran du haut = vue d'ensemble
     (contour jaune de l'île surlignée, pixels jaunes seulement : les nuages bougent). Hisui :
-    `scripts/hisui_map.py` (trait vert des captures LPA, Rusti-Cité relevée à la main). Résultats versionnés dans
+    `scripts/hisui_map.py` (trait vert des captures LPA ; Rusti-Cité et les trois lacs relevés à la main). Résultats versionnés dans
     `data/maps/registered/{alola,alola-<île>,hisui}.{webp,json}` (format Pokéarth).
   - Galar, Paldea (`REGISTERED` / `registeredMaps`) : cartes complètes de Pokéarth, captures recalées par
     `scripts/register_maps.py` (OpenCV SIFT + RANSAC → `data/maps/registered/<code>.json` ; centre de la capture ou pointe
     du curseur `cursor-EB.png`). Repères ronds (`pins`). Galar et Couronneige : découpes de `galar.webp` ; Isolarmure :
     `isleofarmor.webp`. Paldea : villes, zones et lieux de la carte (boutiques écartées) ; Frigao et
-    Sevaro ajoutées à la main dans `EV.json` (`manual`, à conserver si l'on relance le recalage) ; Zone Zéro au cratère
+    Sevaro ajoutées à la main dans `EV.json`, Brasswick et Route 9 dans `EB.json` (`manual`, à conserver si l'on relance le recalage) ; Zone Zéro au cratère
     (`SAME_SPOT`). Boutiques en chaîne écartées ; « Winscor Nord » = Winscor.
   - Appli : `src/world/mapHit.ts` (testé) — toucher = plus petite forme contenant le point, sinon zone la plus proche
     à moins de 22 px. `GameMap` dessine les formes en SVG (contour discret, lieu choisi surligné), zoom de départ

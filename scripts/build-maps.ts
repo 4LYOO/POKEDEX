@@ -231,7 +231,8 @@ const POKEARTH: Record<string, { maps: Drawn[]; source?: string }> = {
   'heartgold-soulsilver': { maps: [JOHTO, KANTO] },
   'ruby-sapphire': { maps: [HOENN] },
   emerald: { maps: [HOENN] },
-  'omega-ruby-alpha-sapphire': { maps: [HOENN] },
+  // Omega Rubis / Alpha Saphir : carte du jeu reconstituée depuis ses captures, grottes et monts compris (scripts/oras_map.py)
+  'omega-ruby-alpha-sapphire': { maps: [{ region: 'Hoenn', src: 'registered/hoenn-rosa' }], source: POKEPEDIA },
   'diamond-pearl': { maps: [SINNOH] },
   platinum: { maps: [SINNOH] },
   'brilliant-diamond-shining-pearl': { maps: [SINNOH] },
@@ -257,6 +258,8 @@ const PE_ALIAS: Record<string, string> = {
 /** Zones erronées de Pokéarth : l'Aire de Détente y reprend les coordonnées de Bonaugure ; c'est le repère bleu
  * resté sans zone au sud-est de la Zone de Combat. */
 const PE_FIX: Record<string, Record<string, number[]>> = { 'pokearth/sinnoh': { 'Resort Area': [177, 60, 183, 66] } }
+/** Lieux dessinés sur la carte de Pokéarth mais sans zone : Verchamps (carré de la ville au sud de Sinnoh). */
+const PE_ADD: Record<string, PeArea[]> = { 'pokearth/sinnoh': [{ title: 'Verchamps', shape: 'rect', coords: [129, 138, 140, 149] }] }
 /** Second essai quand le lieu a changé de nom (Tour Pokémon devenue Tour Radio de Kanto dans HGSS). */
 const PE_FALLBACK: Record<string, string> = {
   'Pokémon Tower': 'Lavender Radio Tower',
@@ -302,7 +305,10 @@ async function pokearthMap(game: string, places: { id: string; name: string; en?
     const tx = (x: number) => (Math.min(Math.max(x, x0), x1) - x0) / W
     const ty = (y: number) => (Math.min(Math.max(y, y0), y1) - y0) / H
     const zones: Zone[] = []
-    for (const a of data.areas) {
+    // Zones ajoutées : relevées à la main (PE_ADD) ou reportées depuis les captures (<région>-extra.json, scripts/extra_zones.py)
+    const extraFile = join(PE, `${m.src}-extra.json`)
+    const extra = existsSync(extraFile) ? (JSON.parse(readFileSync(extraFile, 'utf8')) as { areas: PeArea[] }).areas : []
+    for (const a of [...data.areas, ...(PE_ADD[m.src] ?? []), ...extra]) {
       const c = PE_FIX[m.src]?.[a.title] ?? a.coords
       const pts: [number, number][] =
         a.shape === 'rect'
