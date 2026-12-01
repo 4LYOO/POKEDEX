@@ -24,7 +24,7 @@ const ball = (r) => `
   </g>`
 
 import { VARIANTS } from './icon-variants.mjs'
-/** Variante retenue de l'icône (voir scripts/icon-variants.mjs) */
+/** Variante retenue par l'utilisateur : A (symbole de l'onglet en trait clair sur fond graphite) */
 const ICON_VARIANT = process.env.ICON_VARIANT ?? 'A'
 const icon = () => VARIANTS[ICON_VARIANT]
 const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">${ball(1).replace(/<circle cx="100" cy="100" r="120" fill="url\(#glow\)"\/>/, '')}</svg>`

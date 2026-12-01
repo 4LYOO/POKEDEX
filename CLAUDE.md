@@ -266,5 +266,5 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - `npm run dev` — serveur de dev
 - `npm test` — tests (Vitest)
 - `npm run build` — vérification TypeScript + build de production
-- `ICON_VARIANT=A node scripts/gen-icons.mjs` — régénère les icônes PWA (variantes A à D dans `scripts/icon-variants.mjs`,
+- `node scripts/gen-icons.mjs` — régénère les icônes PWA (variante retenue : **A** ; variantes A à D dans `scripts/icon-variants.mjs`,
   style graphite assorti à l'écran d'accueil de l'utilisateur ; même dessin que `IconPokedex` de la barre d'onglets)
