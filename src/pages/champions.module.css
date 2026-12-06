@@ -781,3 +781,13 @@
   font-family: var(--font-mono);
   text-align: right;
 }
+
+/* Changements d'une attaque (effets, catégories) sous la ligne chiffrée */
+.notes {
+  grid-column: 1 / -1;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-2);
+  text-align: left;
+}

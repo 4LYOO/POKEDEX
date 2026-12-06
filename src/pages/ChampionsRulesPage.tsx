@@ -21,11 +21,17 @@ import ch from './champions.module.css'
 /** Contenu de public/data/champions.json (scripts/showdown.ts). */
 export type ChampionsData = {
   source: { commit: string; date: string }
-  regulations: { key: string; label: string; format: string; pokemon: number[] }[]
+  regulations: { key: string; label: string; format: string; pokemon: number[]; items?: number[]; from?: string; to?: string }[]
   items: number[]
-  moveChanges: { id: number; p?: [number | null, number | null]; a?: [number | null, number | null]; pp?: [number | null, number | null] }[]
+  moveChanges: { id: number; notes?: string[]; p?: [number | null, number | null]; a?: [number | null, number | null]; pp?: [number | null, number | null] }[]
+  abilityChanges?: { id: number; notes: string[] }[]
+  itemChanges?: { id: number; notes: string[] }[]
   abilities: number[]
 }
+
+/** « 2 décembre 2026 » ; la fin est exclue (le règlement s'arrête la veille au soir en Europe). */
+const fmtDay = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+export const regulationPeriod = (r?: { from?: string; to?: string }) => (r?.from && r.to ? `Du ${fmtDay(r.from)} au ${fmtDay(r.to)}` : null)
 
 type ItemEntry = { id: number; n: { fr: string; en: string }; cat?: string }
 type AbilityEntry = { id: number; n: { fr: string; en: string }; d?: string; e?: string }
@@ -117,6 +123,8 @@ export function ChampionsRulesPage({ mode = 'rules' }: { mode?: 'rules' | 'roste
   const berries = itemList.filter((i) => i.cat?.includes('berr') || /^Baie /.test(i.n.fr))
   const others = itemList.filter((i) => !megaStones.includes(i) && !berries.includes(i))
   const isChampionsGame = settings.gameId === 'champions'
+  // Objets autorisés qui ne l'étaient pas au règlement précédent
+  const newItems = previous?.items ? itemList.filter((i) => !previous.items!.includes(i.id)) : []
 
   const selectChampions = () => {
     update('gameId', 'champions')
@@ -178,6 +186,7 @@ export function ChampionsRulesPage({ mode = 'rules' }: { mode?: 'rules' | 'roste
         </span>
         <h2 className={ch.reg}>{current.label}</h2>
         <p className={ch.format}>{current.format.replace('[Gen 9 Champions] ', '')}</p>
+        {regulationPeriod(current) && <p className={ch.format}>{regulationPeriod(current)}</p>}
         <div className={ch.counters}>
           <span>
             <strong>{speciesCount}</strong> espèces
@@ -191,7 +200,8 @@ export function ChampionsRulesPage({ mode = 'rules' }: { mode?: 'rules' | 'roste
         </div>
         {previous && newSpecies > 0 && (
           <p className={ch.note}>
-            {newSpecies} espèces de plus qu’au règlement {previous.key}.
+            {newSpecies} espèces de plus qu’au règlement {previous.key}
+            {newItems.length > 0 && `, ${newItems.length} nouveaux objets`}.
           </p>
         )}
         <div className={ch.actions}>
@@ -278,10 +288,37 @@ export function ChampionsRulesPage({ mode = 'rules' }: { mode?: 'rules' | 'roste
                       )}
                     </span>
                   ))}
+                  {c.notes && c.notes.length > 0 && (
+                    <span role="cell" className={ch.notes}>
+                      {c.notes.join(' · ')}
+                    </span>
+                  )}
                 </button>
               ))}
           </div>
         </>
+      )}
+
+      {(['abilityChanges', 'itemChanges'] as const).map((k) =>
+        data[k]?.length ? (
+          <div key={k}>
+            <h2 className={styles.sectionTitle}>{k === 'abilityChanges' ? 'Talents modifiés' : 'Objets modifiés'}</h2>
+            <div className={`glass hud ${styles.group}`}>
+              {data[k]!.map((c) => {
+                const name = k === 'abilityChanges' ? abilities?.find((x) => x.id === c.id)?.n.fr : items?.find((x) => x.id === c.id)?.n.fr
+                return (
+                  <button key={c.id} className={styles.menuRow} onClick={() => navigate(`/index/${k === 'abilityChanges' ? 'talents' : 'objets'}/${c.id}`)}>
+                    <span>
+                      {name ?? '…'}
+                      <span className={ch.desc}>{c.notes.join(' · ')}</span>
+                    </span>
+                    <IconChevronRight />
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        ) : null,
       )}
 
       {data.abilities.length > 0 && (
@@ -308,6 +345,18 @@ export function ChampionsRulesPage({ mode = 'rules' }: { mode?: 'rules' | 'roste
         <p className={ch.muted}>
           {megaStones.length} Méga-Gemmes, {berries.length} baies et {others.length} autres objets.
         </p>
+        {newItems.length > 0 && (
+          <div className={ch.itemGroup}>
+            <span className="readout">Nouveaux au règlement {current.key}</span>
+            <div className={ch.chips}>
+              {newItems.map((i) => (
+                <button key={i.id} className={ch.chip} onClick={() => navigate(`/index/objets/${i.id}`)}>
+                  {i.n.fr}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <button className={`glass ${ch.secondary}`} aria-expanded={showItems} onClick={() => setShowItems((v) => !v)}>
           {showItems ? 'Masquer la liste' : 'Afficher la liste'}
         </button>

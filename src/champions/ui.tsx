@@ -80,4 +80,21 @@ export function pokemonName(core: Core, id: number): string {
 }
 
 export const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+/**
+ * Statistiques d'un règlement plus ancien que celui en vigueur (Smogon publie un mois après coup) : phrase d'avertissement.
+ */
+export function statsLag(meta: { sources: { smogon: { regulation?: string }; limitless: { regulation?: string | null } } } | null | undefined) {
+  const stats = meta?.sources.smogon.regulation
+  const current = meta?.sources.limitless.regulation
+  return stats && current && stats !== current
+    ? `Statistiques du règlement ${stats} : celles du règlement ${current}, en vigueur, seront publiées le mois prochain. Les tournois sont ceux du règlement ${current}.`
+    : null
+}
+/** « tournois du règlement M-D (depuis le 2 décembre) » ou « tournois des 45 derniers jours » */
+export function tournamentsScope(meta: { sources: { limitless: { days: number; regulation?: string | null; since?: string | null } } }) {
+  const l = meta.sources.limitless
+  return l.regulation && l.since
+    ? `tournois du règlement ${l.regulation} (depuis le ${new Date(`${l.since}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })})`
+    : `tournois des ${l.days} derniers jours`
+}
 export const fmtMonth = (ym: string) => new Date(`${ym}-01T12:00:00`).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })

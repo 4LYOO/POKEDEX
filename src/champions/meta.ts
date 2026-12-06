@@ -23,7 +23,10 @@ export type MetaTournament = { id: string; name: string; date: string; players: 
 export type MetaFormat = { key: ChampionsFormat; label: string; detail: string; battles: number; pokemon: MetaPokemon[]; tournaments: MetaTournament[] }
 export type Meta = {
   updatedAt: string
-  sources: { smogon: { month: string; cutoff: number }; limitless: { days: number; minPlayers: number } }
+  sources: {
+    smogon: { month: string; cutoff: number; regulation?: string }
+    limitless: { days: number; minPlayers: number; regulation?: string | null; since?: string | null }
+  }
   formats: MetaFormat[]
 }
 

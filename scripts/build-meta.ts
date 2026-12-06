@@ -17,9 +17,10 @@ const CACHE = join(ROOT, '.cache/meta')
 const OUT = join(ROOT, 'data/meta/champions.json')
 const PUB = join(ROOT, 'public/data')
 
+/** Formats suivis ; identifiants Smogon d'après le règlement (« M-D » → gen9championsvgc2026regmd). */
 const FORMATS = [
-  { key: 'doubles', label: 'Double', detail: 'VGC · 6 inscrits, 4 choisis', smogon: 'gen9championsvgc2026regmc', limitless: 'M-C' },
-  { key: 'singles', label: 'Simple', detail: 'BSS · 6 inscrits, 3 choisis', smogon: 'gen9championsbssregmc', limitless: null },
+  { key: 'doubles', label: 'Double', detail: 'VGC · 6 inscrits, 4 choisis', smogon: (reg: string) => `gen9championsvgc2026reg${toId(reg)}`, limitless: true },
+  { key: 'singles', label: 'Simple', detail: 'BSS · 6 inscrits, 3 choisis', smogon: (reg: string) => `gen9championsbssreg${toId(reg)}`, limitless: false },
 ] as const
 
 const TOP_POKEMON = 150
@@ -151,11 +152,22 @@ export type MetaMember = { p: number; item: number | null; ability: number | nul
 export type MetaTeam = { placing: number; player: string; country: string | null; record: [number, number, number]; members: MetaMember[] }
 export type MetaTournament = { id: string; name: string; date: string; players: number; format: string; teams: MetaTeam[] }
 
-async function limitless(format: string, r: Resolvers): Promise<MetaTournament[]> {
-  const list = await getJson<LTournament[]>(`https://play.limitlesstcg.com/api/tournaments?game=VGC&format=${format}&limit=200`, `limitless-${format}.json`)
-  const since = Date.now() - TOURNAMENT_DAYS * 86400e3
-  const chosen = list
-    .filter((t) => t.players >= TOURNAMENT_MIN_PLAYERS && Date.parse(t.date) >= since)
+/**
+ * Tournois Limitless du règlement en vigueur : Limitless range parfois un nouveau règlement sous l'ancien code de format
+ * (« M-C » pour des tournois « REG M-D ») ; on interroge donc les deux codes, puis on garde les tournois joués pendant la
+ * période du règlement (data/source.json), en écartant ceux dont le nom annonce un autre règlement.
+ */
+async function limitless(reg: { key: string; from?: string }, previous: string | undefined, r: Resolvers): Promise<MetaTournament[]> {
+  const codes = [reg.key, previous].filter((x): x is string => !!x)
+  const lists = await Promise.all(codes.map((c) => getJson<LTournament[]>(`https://play.limitlesstcg.com/api/tournaments?game=VGC&format=${c}&limit=200`, `limitless-${c}.json`)))
+  const since = Math.max(Date.now() - TOURNAMENT_DAYS * 86400e3, reg.from ? Date.parse(reg.from) : 0)
+  const letter = reg.key.slice(-1)
+  const otherReg = (name: string) => [...name.toUpperCase().matchAll(/\bM-?([A-Z])\b|REG(?:ULATION)?\s*M?-?([A-Z])\b/g)].some((m) => (m[1] ?? m[2]) !== letter)
+  const seen = new Set<string>()
+  const chosen = lists
+    .flat()
+    .filter((t) => !seen.has(t.id) && seen.add(t.id))
+    .filter((t) => t.players >= TOURNAMENT_MIN_PLAYERS && Date.parse(t.date) >= since && (t.format === reg.key || !otherReg(t.name)))
     .sort((a, b) => b.players - a.players)
     .slice(0, TOURNAMENT_MAX)
     .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
@@ -185,7 +197,7 @@ async function limitless(format: string, r: Resolvers): Promise<MetaTournament[]
         }),
       }))
       .filter((team) => team.members.every((m) => m.p))
-    if (teams.length) out.push({ id: t.id, name: t.name, date: t.date.slice(0, 10), players: t.players, format: t.format, teams })
+    if (teams.length) out.push({ id: t.id, name: t.name, date: t.date.slice(0, 10), players: t.players, format: reg.key, teams })
   }
   return out
 }
@@ -213,12 +225,33 @@ async function main() {
     nature: nameIndex(core.natures),
     unknown: new Set(),
   }
-  const month: string = SOURCE.smogonStats.month
+  // Règlements connus (le plus récent d'abord), d'après public/data/champions.json (Showdown)
+  const regs: { key: string; from?: string }[] = read('champions.json').regulations
   const cutoff: number = SOURCE.smogonStats.cutoff
+  let month: string = SOURCE.smogonStats.month
+  let statsReg: string = SOURCE.smogonStats.regulation ?? 'M-C'
+  if (process.argv.includes('--auto')) {
+    // Dernier mois publié par Smogon contenant le règlement le plus récent possible
+    const index = await fetch('https://www.smogon.com/stats/').then((res) => res.text())
+    const months = [...index.matchAll(/href="(\d{4}-\d{2})\/"/g)].map((m) => m[1]).sort().reverse().slice(0, 3)
+    found: for (const reg of regs)
+      for (const m of months) {
+        const list = await fetch(`https://www.smogon.com/stats/${m}/chaos/`).then((res) => (res.ok ? res.text() : ''))
+        if (list.includes(`${FORMATS[0].smogon(reg.key)}-${cutoff}.json`)) {
+          month = m
+          statsReg = reg.key
+          break found
+        }
+      }
+    SOURCE.smogonStats = { ...SOURCE.smogonStats, month, regulation: statsReg }
+    writeFileSync(join(ROOT, 'data/source.json'), JSON.stringify(SOURCE, null, 2) + '\n')
+    console.log(`  Statistiques Smogon retenues : ${month}, règlement ${statsReg}`)
+  }
+  const current = regs[0]
   const formats = []
   for (const f of FORMATS) {
-    const chaos = await getJson<Chaos>(`https://www.smogon.com/stats/${month}/chaos/${f.smogon}-${cutoff}.json`, `${month}-${f.smogon}-${cutoff}.json`, 24 * 365)
-    const tournaments = f.limitless ? await limitless(f.limitless, r) : []
+    const chaos = await getJson<Chaos>(`https://www.smogon.com/stats/${month}/chaos/${f.smogon(statsReg)}-${cutoff}.json`, `${month}-${f.smogon(statsReg)}-${cutoff}.json`, 24 * 365)
+    const tournaments = f.limitless && current ? await limitless(current, regs[1]?.key, r) : []
     formats.push({
       key: f.key,
       label: f.label,
@@ -231,7 +264,10 @@ async function main() {
   }
   const data = {
     updatedAt: new Date().toISOString(),
-    sources: { smogon: { month, cutoff }, limitless: { days: TOURNAMENT_DAYS, minPlayers: TOURNAMENT_MIN_PLAYERS } },
+    sources: {
+      smogon: { month, cutoff, regulation: statsReg },
+      limitless: { days: TOURNAMENT_DAYS, minPlayers: TOURNAMENT_MIN_PLAYERS, regulation: current?.key ?? null, since: current?.from ?? null },
+    },
     formats,
     unknown: [...r.unknown].sort(),
   }

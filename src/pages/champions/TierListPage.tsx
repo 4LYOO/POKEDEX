@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useData } from '../../data/store'
 import { typeKey } from '../../data/types'
 import { cores, tierOf, TIERS, tournamentCores, useMeta } from '../../champions/meta'
-import { BackTo, FormatSwitch, fmtMonth, pct, pokemonName, useChampionsFormat } from '../../champions/ui'
+import { BackTo, FormatSwitch, fmtMonth, pct, pokemonName, statsLag, useChampionsFormat } from '../../champions/ui'
 import { BallLoader } from '../../components/BallLoader'
 import { PokemonImage } from '../../components/pokedex/PokemonImage'
 import { PageTitle } from '../../components/ui/PageTitle'
@@ -33,6 +33,7 @@ export function TierListPage() {
         Classement par taux d’utilisation chez les joueurs les mieux classés
         {meta ? ` (≥ ${meta.sources.smogon.cutoff}, ${fmtMonth(meta.sources.smogon.month)})` : ''}.
       </p>
+      {statsLag(meta) && <p className={styles.subtitle}>{statsLag(meta)}</p>}
       <FormatSwitch value={format} onChange={setFormat} />
       <div className={px.segment} role="radiogroup" aria-label="Classement">
         <button role="radio" aria-checked={view === 'pokemon'} onClick={() => setView('pokemon')}>

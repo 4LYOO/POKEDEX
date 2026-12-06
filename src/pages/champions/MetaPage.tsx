@@ -2,7 +2,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useDataFile, useMovesIndex } from '../../data/hooks'
 import { useData } from '../../data/store'
 import { aggregate, CHAMPIONS_RULES, teamTags, useMeta, type MetaTeam } from '../../champions/meta'
-import { BackTo, FormatSwitch, fmtDate, fmtMonth, pokemonName, ShareRow, useChampionsFormat } from '../../champions/ui'
+import { BackTo, FormatSwitch, fmtDate, fmtMonth, pokemonName, ShareRow, statsLag, tournamentsScope, useChampionsFormat } from '../../champions/ui'
 import { baseOf, megaForItem } from '../../champions/sets'
 import { createTeam, updateTeam } from '../../team/store'
 import { newMember } from '../../team/newMember'
@@ -32,7 +32,8 @@ export function MetaPage() {
     <>
       <BackTo to="/champions" />
       <PageTitle code="04.3">Méta et tournois</PageTitle>
-      <p className={styles.subtitle}>{meta ? `Combats classés de ${fmtMonth(meta.sources.smogon.month)} et tournois des ${meta.sources.limitless.days} derniers jours.` : ''}</p>
+      <p className={styles.subtitle}>{meta ? `Combats classés de ${fmtMonth(meta.sources.smogon.month)} et ${tournamentsScope(meta)}.` : ''}</p>
+      {statsLag(meta) && <p className={styles.subtitle}>{statsLag(meta)}</p>}
       <FormatSwitch value={format} onChange={setFormat} />
       {!f ? (
         <div className={`glass hud ${styles.empty}`}>

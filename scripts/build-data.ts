@@ -675,21 +675,26 @@ function main() {
       moves,
       items,
       abilities,
+      types,
       dexPokemon: dexSpecies.map((sp: number) => defaultVariety.get(sp)).filter(Boolean),
-      learned: new Set([...byVg].filter(([, l]) => l.length).map(([pid]) => pid)),
+      learned: new Map([...byVg].map(([pid, l]) => [pid, new Set(l.map((x: number[]) => x[0]))])),
     })
-    for (const [pid, list] of Object.entries(champions.extraLearnsets)) byVg.set(Number(pid), list)
+    // Ajout (sans retrait) des attaques de Showdown absentes de PokéAPI
+    for (const [pid, list] of Object.entries(champions.extraLearnsets)) byVg.set(Number(pid), [...(byVg.get(Number(pid)) ?? []), ...list])
     // Talents absents de PokéAPI (Méga récentes) : Pokédex de Showdown
     const abilityByName = new Map(abilities.map((a) => [toId(a.n.en), a.id]))
     const filled = missingAbilities(pokemon, (n) => abilityByName.get(toId(n)) ?? null)
     for (const p of pokemon) if (filled.has(p.key)) p.a = filled.get(p.key)
     if (filled.size) console.log(`Talents complétés depuis Showdown : ${[...filled.keys()].join(', ')}`)
     learn.set(vg, byVg)
+    // Périodes officielles des règlements (data/source.json)
+    for (const r of champions.data.regulations) Object.assign(r, SOURCE.championsRegulations?.[r.key] ?? {})
     write('champions.json', champions.data)
     console.log(
       `Champions (Showdown ${SOURCE.showdown.commit.slice(0, 7)}) : ${champions.data.regulations.map((r) => `${r.key} ${r.pokemon.length} Pokémon`).join(', ')}, ` +
-        `${champions.data.items.length} objets, ${champions.data.moveChanges.length} attaques modifiées, ` +
-        `${Object.keys(champions.extraLearnsets).length} learnsets ajoutés, ${champions.data.unmatched.length} non reconnus`,
+        `${champions.data.items.length} objets, ${champions.data.moveChanges.length} attaques, ${champions.data.abilityChanges.length} talents et ` +
+        `${champions.data.itemChanges.length} objets modifiés, ${Object.values(champions.extraLearnsets).flat().length} attaques apprises ajoutées ` +
+        `(${Object.keys(champions.extraLearnsets).length} Pokémon), non reconnus : ${champions.data.unmatched.join(', ') || 'aucun'}`,
     )
   }
   let learnBytes = 0

@@ -1,0 +1,58 @@
+name: Mise à jour hebdomadaire de Champions
+
+# Chaque dimanche à 19 h UTC (20 h à Paris en hiver, 21 h en été) ; lançable à la main depuis l'onglet Actions.
+on:
+  schedule:
+    - cron: '0 19 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: champions-weekly
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # Sources PokéAPI déjà téléchargées par le déploiement (évite de tout reprendre)
+      - uses: actions/cache/restore@v4
+        with:
+          path: .cache
+          key: pokedex-media-weekly
+          restore-keys: |
+            pokedex-media-
+
+      # 1. Données de Champions : dernier commit de Pokémon Showdown (règlements, attaques, talents, objets)
+      - run: node scripts/weekly-champions.ts
+      - run: npm run data:json
+      # 2. Méta : dernières statistiques Smogon publiées, tournois Limitless du règlement en vigueur
+      - run: npm run meta -- --auto
+      - run: npm test
+
+      # 3. Enregistrement dans main puis redéploiement du site
+      - name: Enregistrer et redéployer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- data/source.json data/meta/champions.json; then
+            echo "Rien de nouveau cette semaine."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/source.json data/meta/champions.json
+          git commit -m "Champions : mise à jour hebdomadaire ($(date -u +%Y-%m-%d))"
+          git push origin HEAD:main
+          gh workflow run deploy.yml --ref main

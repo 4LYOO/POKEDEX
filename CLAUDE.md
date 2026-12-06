@@ -28,6 +28,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - [x] Balls redessinées d'après les dessins officiels, finitions d'interface (0.22.0)
 - [x] Sept Balls retouchées (Filet, Rapide, Scuba, Safari, Ultra, Bis, Mémoire), entrée immersive (0.23.0)
 - [x] Pokédex d'ouverture plus grand et plus proche, icône graphite au symbole Pokédex (0.24.0)
+- [x] Champions : règlement M-D (mise à jour de décembre 2026), changements décrits, mise à jour hebdomadaire automatique (0.25.0)
 
 ## Règles du projet
 - Interface 100 % en français ; nom anglais en secondaire (classe `.en`). **Aucun émoji** dans l'UI.
@@ -164,8 +165,18 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 
 ## Champions et sources complémentaires
 - `scripts/showdown.ts` : Pokémon Showdown (commit figé `showdown` dans `data/source.json`), fichiers **lus comme du
-  texte** (ne jamais exécuter de code tiers). Produit `public/data/champions.json` (règlements M-C/M-B et Pokémon
-  autorisés, objets, attaques modifiées, talents inédits) et complète les learnsets de Champions absents de PokéAPI.
+  texte** (ne jamais exécuter de code tiers). Produit `public/data/champions.json` : règlements VGC lus dans
+  `config/formats.ts` (le plus récent = en vigueur ; Pokémon et objets du mod du format moins sa `banlist` ; périodes
+  officielles dans `data/source.json` → `championsRegulations`, à compléter à chaque règlement), attaques / talents /
+  objets modifiés (`describeChange` : chiffres, type, effet secondaire, catégories, stats décrits automatiquement ;
+  comportements dans `NOTES`, relus à la main — un changement inconnu s'affiche « Fonctionnement modifié »), talents
+  inédits ; ajoute aux learnsets de Champions les attaques de Showdown absentes de PokéAPI (méthode 12).
+- **Mise à jour hebdomadaire** (`.github/workflows/champions-weekly.yml`, dimanche 19 h UTC, lançable à la main) :
+  `scripts/weekly-champions.ts` avance le commit Showdown, `npm run data:json`, `npm run meta -- --auto` (dernier mois
+  Smogon couvrant le règlement le plus récent, tournois Limitless de la période du règlement en vigueur — Limitless range
+  parfois un nouveau règlement sous l'ancien code), tests, commit de `data/source.json` + `data/meta/champions.json`
+  dans main puis `gh workflow run deploy.yml`. L'appli signale quand les statistiques sont d'un règlement antérieur
+  (`statsLag`).
 - `ChampionsPage` (`/champions`) : règlement en vigueur, règles (Flat Rules VGC), mécaniques, Pokémon, attaques, objets.
 - Team Builder Champions : `training: 'sp'` (66 points, 32 par stat), niveau 50 et IV imposés (`fixedLevel`,
   `fixedIvs`), formule de Showdown (PV = base + PS + 75 ; autres = ⌊(base + PS + 20) × nature⌋), Méga sans Téracristal.

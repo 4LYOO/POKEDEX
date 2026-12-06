@@ -14,7 +14,7 @@
   },
   "showdown": {
     "repo": "https://github.com/smogon/pokemon-showdown.git",
-    "commit": "51d66c4096cbc62343fd76d075810e5bf269a8d1",
+    "commit": "7aa073fb2e466ad984fa24619312f87e42543a46",
     "comment": "Pokémon Champions : règlements, objets, attaques modifiées, attaques apprises manquantes (fichiers lus comme du texte)"
   },
   "pkhex": {
@@ -23,8 +23,28 @@
     "comment": "Lieux de capture de DEPS, Légendes Arceus, Écarlate/Violet et Légendes Z-A (tables extraites des jeux, lues comme données)"
   },
   "smogonStats": {
-    "month": "2026-10",
+    "month": "2026-11",
     "cutoff": 1760,
-    "comment": "Statistiques d'utilisation de Champions (www.smogon.com/stats) ; changer le mois puis lancer « npm run meta »"
+    "comment": "Statistiques d’utilisation de Champions (www.smogon.com/stats) : mois et règlement choisis automatiquement par « npm run meta -- --auto » (dernier mois publié qui couvre le règlement le plus récent)",
+    "regulation": "M-C"
+  },
+  "championsRegulations": {
+    "comment": "Périodes officielles des règlements de Pokémon Champions (Bulbapedia, « Regulation Sets in Pokémon Champions »), début inclus, fin exclue, en UTC. À compléter à chaque nouveau règlement (sinon : affiché sans dates).",
+    "M-A": {
+      "from": "2026-04-08",
+      "to": "2026-06-17"
+    },
+    "M-B": {
+      "from": "2026-06-17",
+      "to": "2026-09-09"
+    },
+    "M-C": {
+      "from": "2026-09-09",
+      "to": "2026-12-02"
+    },
+    "M-D": {
+      "from": "2026-12-02",
+      "to": "2027-03-03"
+    }
   }
 }

@@ -13,7 +13,7 @@ import { IconChevronRight } from '../../components/icons'
 import styles from '../pages.module.css'
 import ch from '../champions.module.css'
 
-type Regulations = { regulations: { key: string }[] }
+type Regulations = { regulations: { key: string; from?: string; to?: string }[] }
 
 /** Onglet Champions : point d'entrée de la partie compétitive. */
 export function ChampionsHub() {
@@ -63,8 +63,12 @@ export function ChampionsHub() {
       <section className={`glass hud ${ch.hero}`}>
         <span className="readout">
           <span className="led" data-color="green" aria-hidden /> Règlement {champions?.regulations[0]?.key ?? '…'}
+          {champions?.regulations[0]?.to && ` · jusqu’au ${new Date(`${champions.regulations[0].to}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`}
         </span>
-        <h2 className={ch.reg}>Méta {meta ? fmtMonth(meta.sources.smogon.month) : ''}</h2>
+        <h2 className={ch.reg}>
+          Méta {meta ? fmtMonth(meta.sources.smogon.month) : ''}
+          {meta?.sources.smogon.regulation && meta.sources.smogon.regulation !== champions?.regulations[0]?.key && ` (règlement ${meta.sources.smogon.regulation})`}
+        </h2>
         <p className={ch.format}>
           {f ? `${f.battles.toLocaleString('fr-FR')} combats classés analysés (joueurs ≥ ${meta!.sources.smogon.cutoff})` : 'Données de méta indisponibles'}
         </p>
