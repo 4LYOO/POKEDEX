@@ -29,17 +29,21 @@ import px from '../components/pokedex/pokedex.module.css'
 const GAP = 12
 
 /** Largeur d'un élément, suivie au redimensionnement. */
-function useWidth(ref: React.RefObject<HTMLElement | null>) {
+/**
+ * Largeur d'un élément qui peut n'apparaître qu'après coup (liste encore vide au premier affichage, ex. sélecteur de
+ * membre d'équipe dont les Pokémon autorisés se chargent ensuite) : la mesure suit l'élément via une ref « callback ».
+ */
+function useWidth<T extends HTMLElement>(): [(el: T | null) => void, T | null, number] {
+  const [el, setEl] = useState<T | null>(null)
   const [w, setW] = useState(0)
   useLayoutEffect(() => {
-    const el = ref.current
     if (!el) return
     const ro = new ResizeObserver(() => setW(el.clientWidth))
     ro.observe(el)
     setW(el.clientWidth)
     return () => ro.disconnect()
-  }, [ref])
-  return w
+  }, [el])
+  return [setEl, el, w]
 }
 
 export function PokedexPage() {
@@ -100,16 +104,15 @@ export function PokedexList({ core, pick }: { core: Core; pick?: PickMode }) {
   const count = activeFilterCount(filters)
 
   // ---- Virtualisation (fenêtre entière)
-  const listRef = useRef<HTMLDivElement>(null)
-  const width = useWidth(listRef)
+  const [listRef, listEl, width] = useWidth<HTMLDivElement>()
   const cols = isGrid ? (width >= 900 ? 5 : width >= 600 ? 3 : 2) : 1
   const cardW = cols > 0 && width ? (width - GAP * (cols - 1)) / cols : 0
   const rowH = isGrid ? Math.round(cardW + 100 + GAP) : 72
   const rowCount = Math.ceil(rows.length / cols)
   const [margin, setMargin] = useState(0)
   useLayoutEffect(() => {
-    if (listRef.current) setMargin(listRef.current.getBoundingClientRect().top + window.scrollY)
-  }, [width, count, rows.length === 0])
+    if (listEl) setMargin(listEl.getBoundingClientRect().top + window.scrollY)
+  }, [listEl, width, count, rows.length === 0])
   const virt = useWindowVirtualizer({ count: rowCount, estimateSize: () => rowH, overscan: 4, scrollMargin: margin })
   useEffect(() => virt.measure(), [rowH, virt])
 
