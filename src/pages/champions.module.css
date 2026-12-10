@@ -643,6 +643,17 @@
   gap: var(--s-2);
   margin-top: var(--s-4);
 }
+.teamRow {
+  display: flex;
+  align-items: stretch;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.teamRow .teamCard {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
 .teamCard {
   display: flex;
   align-items: center;

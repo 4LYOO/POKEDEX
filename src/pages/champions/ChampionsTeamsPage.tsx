@@ -1,13 +1,16 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useData } from '../../data/store'
-import { FORMAT_LABELS } from '../../team/model'
+import { FORMAT_LABELS, type Team } from '../../team/model'
 import { createTeam, useTeams } from '../../team/store'
 import { BackTo, FormatSwitch, pokemonName, useChampionsFormat } from '../../champions/ui'
 import { useBallTransition } from '../../components/BallTransition'
 import { BallLoader } from '../../components/BallLoader'
 import { PokemonImage } from '../../components/pokedex/PokemonImage'
 import { PageTitle } from '../../components/ui/PageTitle'
-import { IconChevronRight } from '../../components/icons'
+import { IconChevronRight, IconMore } from '../../components/icons'
+import { TeamMenu } from '../TeamsPage'
+import tm from '../../components/team/team.module.css'
 import styles from '../pages.module.css'
 import ch from '../champions.module.css'
 
@@ -18,6 +21,7 @@ export function ChampionsTeamsPage() {
   const navigate = useNavigate()
   const ballTransition = useBallTransition()
   const [format, setFormat] = useChampionsFormat()
+  const [menu, setMenu] = useState<Team | null>(null)
 
   if (!core || !teams) return <BallLoader label="Chargement des équipes…" />
   const list = teams.filter((t) => t.gameKey === 'champions' && (t.format ?? 'doubles') === format).sort((a, b) => b.updatedAt - a.updatedAt)
@@ -49,25 +53,31 @@ export function ChampionsTeamsPage() {
       ) : (
         <div className={ch.teamList}>
           {list.map((t) => (
-            <button key={t.id} className={`glass hud ${ch.teamCard}`} onClick={() => ballTransition(() => navigate(`/equipes/${t.id}`))}>
-              <span className={ch.tourMain}>
-                <strong>{t.name}</strong>
-                <span className={ch.desc}>
-                  {t.members.length}/6 · {t.members.map((m) => pokemonName(core, m.mega ?? m.pokemonId)).join(', ') || 'vide'}
+            <div key={t.id} className={`glass hud ${ch.teamRow}`}>
+              <button className={ch.teamCard} onClick={() => ballTransition(() => navigate(`/equipes/${t.id}`))}>
+                <span className={ch.tourMain}>
+                  <strong>{t.name}</strong>
+                  <span className={ch.desc}>
+                    {t.members.length}/6 · {t.members.map((m) => pokemonName(core, m.mega ?? m.pokemonId)).join(', ') || 'vide'}
+                  </span>
+                  <span className={ch.miniTeam}>
+                    {t.members.map((m) => (
+                      <span key={m.uid} className={ch.miniImg}>
+                        <PokemonImage id={m.mega ?? m.pokemonId} kind="thumb" />
+                      </span>
+                    ))}
+                  </span>
                 </span>
-                <span className={ch.miniTeam}>
-                  {t.members.map((m) => (
-                    <span key={m.uid} className={ch.miniImg}>
-                      <PokemonImage id={m.mega ?? m.pokemonId} kind="thumb" />
-                    </span>
-                  ))}
-                </span>
-              </span>
-              <IconChevronRight />
-            </button>
+                <IconChevronRight />
+              </button>
+              <button className={tm.menuButton} onClick={() => setMenu(t)} aria-label={`Actions pour ${t.name} (renommer, dupliquer, supprimer)`}>
+                <IconMore />
+              </button>
+            </div>
           ))}
         </div>
       )}
+      {menu && <TeamMenu reorder={false} team={menu} teams={list} onClose={() => setMenu(null)} onOpen={() => ballTransition(() => navigate(`/equipes/${menu.id}`))} />}
     </>
   )
 }

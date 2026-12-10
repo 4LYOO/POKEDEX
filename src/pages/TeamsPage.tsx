@@ -159,8 +159,8 @@ export function TeamsPage() {
   )
 }
 
-/** Actions d'une équipe : ouvrir, renommer, dupliquer, réordonner, supprimer (avec annulation). */
-function TeamMenu({ team, teams, onClose, onOpen }: { team: Team; teams: Team[]; onClose: () => void; onOpen: () => void }) {
+/** Actions d'une équipe : ouvrir, renommer, dupliquer, réordonner (si `reorder`), supprimer (avec annulation). */
+export function TeamMenu({ team, teams, onClose, onOpen, reorder = true }: { team: Team; teams: Team[]; onClose: () => void; onOpen: () => void; reorder?: boolean }) {
   const undo = useUndo()
   const [name, setName] = useState(team.name)
   const [close, setClose] = useState(0)
@@ -204,16 +204,20 @@ function TeamMenu({ team, teams, onClose, onOpen }: { team: Team; teams: Team[];
         >
           <span>Dupliquer</span>
         </button>
-        <button className={s.row} disabled={index <= 0} onClick={async () => index > 0 && (await swapOrder(team, teams[index - 1]))}>
-          <span>Monter</span>
-        </button>
-        <button
-          className={s.row}
-          disabled={index >= teams.length - 1}
-          onClick={async () => index < teams.length - 1 && (await swapOrder(team, teams[index + 1]))}
-        >
-          <span>Descendre</span>
-        </button>
+        {reorder && (
+          <>
+            <button className={s.row} disabled={index <= 0} onClick={async () => index > 0 && (await swapOrder(team, teams[index - 1]))}>
+              <span>Monter</span>
+            </button>
+            <button
+              className={s.row}
+              disabled={index >= teams.length - 1}
+              onClick={async () => index < teams.length - 1 && (await swapOrder(team, teams[index + 1]))}
+            >
+              <span>Descendre</span>
+            </button>
+          </>
+        )}
         <button
           className={`${s.row} ${tm.danger}`}
           onClick={async () => {

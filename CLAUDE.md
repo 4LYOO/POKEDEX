@@ -34,6 +34,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - [x] Champions : données de Coup Critique — équipes publiées, sets stratégiques, points de stats, équipes proches (0.27.0)
 - [x] Champions : tier list, Méta, fiche méta, accueil et Mes stats sur les tournois du règlement en vigueur (0.28.0)
 - [x] Correctif : écran noir à la création d’une équipe Champions (hook appelé après un retour anticipé) (0.28.1)
+- [x] Team Builder Champions : menu « … » par équipe (renommer, dupliquer, supprimer avec annulation) (0.28.2)
 
 ## Règles du projet
 - Interface 100 % en français ; nom anglais en secondaire (classe `.en`). **Aucun émoji** dans l'UI.
