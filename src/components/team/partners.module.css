@@ -1,0 +1,325 @@
+/* Partenaires suggérés (Champions) */
+.diag {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-radius: var(--r-lg);
+}
+.diagRow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.diagVal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.ok {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.views {
+  margin-top: var(--s-4);
+}
+.views button {
+  padding: 0 4px;
+  font-size: 13px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.head {
+  display: grid;
+  grid-template-columns: 18px 56px 1fr 28px;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: 72px;
+  padding: var(--s-2) var(--s-3) 0;
+  text-align: left;
+}
+.rank {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  color: var(--text-3);
+  text-align: center;
+}
+.img,
+.mini {
+  position: relative;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+}
+.mini {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.mini[data-shared] {
+  box-shadow: inset 0 0 0 1.5px var(--accent-bright);
+  background: var(--accent-soft);
+}
+.img img,
+.mini img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: auto;
+  object-fit: contain;
+}
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.name {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-1);
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.tag {
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-2);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+.tag[data-kind='synergy'],
+.tag[data-kind='tournament'] {
+  color: #9fd0ff;
+  box-shadow: inset 0 0 0 1px rgba(110, 180, 255, 0.35);
+}
+.tag[data-kind='defense'] {
+  color: #93e0a8;
+  box-shadow: inset 0 0 0 1px rgba(100, 210, 140, 0.35);
+}
+.tag[data-kind='offense'] {
+  color: #ffb08a;
+  box-shadow: inset 0 0 0 1px rgba(255, 150, 100, 0.35);
+}
+.tag[data-kind='role'],
+.tag[data-kind='strategy'] {
+  color: #e2b8ff;
+  box-shadow: inset 0 0 0 1px rgba(200, 150, 255, 0.35);
+}
+.bar {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.8));
+}
+.more {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 18px;
+  color: var(--text-2);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.reasons {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: var(--s-2) var(--s-4) var(--s-3) calc(var(--s-4) + 2px);
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+.reasons li {
+  position: relative;
+  padding-left: 14px;
+}
+.reasons li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+}
+.reasons li[data-kind='synergy']::before,
+.reasons li[data-kind='tournament']::before {
+  background: #6eb4ff;
+}
+.reasons li[data-kind='defense']::before {
+  background: #64d28c;
+}
+.reasons li[data-kind='offense']::before {
+  background: #ff9664;
+}
+.reasons li[data-kind='role']::before,
+.reasons li[data-kind='strategy']::before {
+  background: #c896ff;
+}
+.reasons li[data-kind='warning'] {
+  color: #ffb3a0;
+}
+.reasons li[data-kind='warning']::before {
+  background: var(--accent-bright);
+}
+.reasons .hint {
+  color: var(--text-3);
+  font-size: 12px;
+}
+.reasons .hint::before {
+  display: none;
+}
+
+.set {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--s-3) var(--s-4) var(--s-4);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.set p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-1);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+  padding: 0 var(--s-4) var(--s-4);
+}
+.set .actions {
+  padding: 0;
+}
+.secondary {
+  min-height: var(--tap);
+  padding: 0 var(--s-4);
+  border-radius: var(--r-pill);
+  font-weight: 600;
+  color: var(--text-1);
+}
+.showMore {
+  width: 100%;
+  min-height: var(--tap);
+  margin-top: var(--s-3);
+  border-radius: var(--r-pill);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+/* Duos */
+.duo {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-3) 0;
+}
+.duoMon {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.duoMon .name {
+  font-size: 15px;
+}
+.plus {
+  margin-right: 4px;
+  font-size: 18px;
+  color: var(--text-3);
+}
+
+/* Équipes de tournoi proches */
+.similar {
+  display: flex;
+  flex-direction: column;
+  padding: var(--s-1) var(--s-3);
+  border-radius: var(--r-lg);
+}
+.simRow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: var(--s-3) var(--s-1);
+  text-align: left;
+}
+.simRow + .simRow {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.simHead {
+  font-size: 13.5px;
+  color: var(--text-1);
+}
+.simHead small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.simMons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.source {
+  margin: var(--s-3) var(--s-2) 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+/* Thème clair : couleurs des critères assombries pour rester lisibles */
+:global(:root[data-theme='light']) .tag[data-kind='synergy'],
+:global(:root[data-theme='light']) .tag[data-kind='tournament'] {
+  color: #1d5fa8;
+}
+:global(:root[data-theme='light']) .tag[data-kind='defense'] {
+  color: #1d7a3d;
+}
+:global(:root[data-theme='light']) .tag[data-kind='offense'] {
+  color: #b04a12;
+}
+:global(:root[data-theme='light']) .tag[data-kind='role'],
+:global(:root[data-theme='light']) .tag[data-kind='strategy'] {
+  color: #7a3db8;
+}
+:global(:root[data-theme='light']) .reasons li[data-kind='warning'] {
+  color: #b3261e;
+}

@@ -1,0 +1,307 @@
+import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import type { MoveData } from '../../data/fiche'
+import { useDataFile } from '../../data/hooks'
+import type { Core } from '../../data/schema'
+import { TYPE_NAMES, typeKey } from '../../data/types'
+import type { Team } from '../../team/model'
+import { updateTeam } from '../../team/store'
+import type { MetaFormat } from '../../champions/meta'
+import { KIND_LABEL, partnerReport, type Partner, type ReasonKind } from '../../champions/partners'
+import { memberFromMeta, metaSet } from '../../champions/sets'
+import { pct, pokemonName } from '../../champions/ui'
+import { PokemonImage } from '../pokedex/PokemonImage'
+import { TypeChip } from '../ui/TypeChip'
+import styles from '../../pages/pages.module.css'
+import px from '../pokedex/pokedex.module.css'
+import s from './partners.module.css'
+
+type Named = { id: number; key?: string; n: { fr: string }; cat?: string }
+
+/** Tris proposés : critère(s) dont les points classent la liste. */
+const VIEWS: { key: string; label: string; kinds: ReasonKind[] | null }[] = [
+  { key: 'all', label: 'Tous', kinds: null },
+  { key: 'synergy', label: 'Synergie', kinds: ['synergy', 'tournament'] },
+  { key: 'defense', label: 'Défense', kinds: ['defense'] },
+  { key: 'offense', label: 'Attaque', kinds: ['offense'] },
+  { key: 'role', label: 'Rôles', kinds: ['role', 'strategy'] },
+]
+const SHOWN = 8
+
+/**
+ * Partenaires suggérés (Champions) : diagnostic de l'équipe, propositions expliquées et triables, duos à ajouter
+ * ensemble, équipes de tournoi proches. Calcul : src/champions/partners.ts.
+ */
+export function PartnerSuggestions({ core, team, meta, moves, items }: { core: Core; team: Team; meta: MetaFormat; moves: MoveData[]; items: Named[] | null | undefined }) {
+  const navigate = useNavigate()
+  const abilities = useDataFile<Named[]>('abilities.json')
+  const champions = useDataFile<{ regulations: { key: string; pokemon: number[] }[] }>('champions.json')
+  const [view, setView] = useState('all')
+  const [open, setOpen] = useState<number | null>(null)
+  const [more, setMore] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const slots = 6 - team.members.length
+
+  const moveMap = useMemo(() => new Map(moves.map((m) => [m.id, m])), [moves])
+  const report = useMemo(() => {
+    if (!abilities || !champions) return null
+    const ability = new Map(abilities.map((a) => [a.id, a]))
+    return partnerReport({
+      core,
+      meta,
+      members: team.members,
+      format: team.format ?? 'doubles',
+      moves: moveMap,
+      abilityKey: (id) => ability.get(id)?.key,
+      allowed: new Set(champions.regulations[0]?.pokemon ?? []),
+      names: {
+        pokemon: (id) => pokemonName(core, id),
+        type: (t) => TYPE_NAMES[typeKey(t)]?.fr ?? '?',
+        move: (id) => moveMap.get(id)?.n.fr ?? '?',
+        ability: (id) => ability.get(id)?.n.fr ?? '?',
+      },
+    })
+  }, [core, meta, team.members, team.format, moveMap, abilities, champions])
+  if (!report) return null
+
+  const v = VIEWS.find((x) => x.key === view)!
+  const points = (p: Partner) => (v.kinds ? v.kinds.reduce((a, k) => a + p.by[k], 0) : p.score)
+  const list = report.partners.filter((p) => points(p) > 0).sort((a, b) => points(b) - points(a))
+  const shown = list.slice(0, more ? 24 : SHOWN)
+  const max = Math.max(...list.map(points), 1)
+
+  const taken = () => new Set(team.members.map((m) => m.item).filter((x): x is number => x !== null))
+  const entry = (id: number) => meta.pokemon.find((x) => x.id === id)
+  const add = async (ids: number[]) => {
+    if (busy || ids.length > slots) return
+    setBusy(true)
+    const items = taken()
+    const members = [...team.members]
+    for (const id of ids) {
+      const e = entry(id)
+      if (!e) continue
+      const m = memberFromMeta(core, e, items)
+      if (m.item) items.add(m.item)
+      members.push(m)
+    }
+    await updateTeam(team.id, { members })
+    setBusy(false)
+    setOpen(null)
+  }
+  const itemName = (id: number | null | undefined) => (id ? (items?.find((x) => x.id === id)?.n.fr ?? '?') : null)
+  const abilityName = (id: number | null | undefined) => (id ? (abilities?.find((x) => x.id === id)?.n.fr ?? '?') : null)
+  const d = report.diagnosis
+  const kindsOf = (p: Partner) => (Object.keys(p.by) as ReasonKind[]).filter((k) => k !== 'usage' && k !== 'warning' && p.by[k] > 0)
+
+  return (
+    <>
+      <h2 className={styles.sectionTitle}>Partenaires suggérés</h2>
+
+      {team.members.length > 0 && (
+        <div className={`glass hud ${s.diag}`}>
+          <span className="readout">Ce que cherche votre équipe</span>
+          {d.sharedWeak.length > 0 && (
+            <div className={s.diagRow}>
+              <span>Faiblesse partagée</span>
+              <span className={s.diagVal}>
+                {d.sharedWeak.map((t) => (
+                  <TypeChip key={t} type={typeKey(t)} size="sm" />
+                ))}
+              </span>
+            </div>
+          )}
+          {d.threats.length > 0 && (
+            <div className={s.diagRow}>
+              <span>Menaces du top 12 sans attaque super efficace</span>
+              <span className={s.diagVal}>
+                {d.threats.map((id) => (
+                  <span key={id} className={s.mini} title={pokemonName(core, id)}>
+                    <PokemonImage id={id} kind="thumb" />
+                  </span>
+                ))}
+              </span>
+            </div>
+          )}
+          {d.missingRoles.length > 0 && (
+            <div className={s.diagRow}>
+              <span>Rôles absents</span>
+              <span className={s.diagVal}>
+                {d.missingRoles.map((r) => (
+                  <span key={r} className={s.tag}>
+                    {r}
+                  </span>
+                ))}
+              </span>
+            </div>
+          )}
+          {d.strategies.length > 0 && (
+            <div className={s.diagRow}>
+              <span>Stratégies en place</span>
+              <span className={s.diagVal}>
+                {d.strategies.map((x) => (
+                  <span key={x.label} className={s.tag} data-kind="strategy">
+                    {x.label}
+                  </span>
+                ))}
+              </span>
+            </div>
+          )}
+          {!d.sharedWeak.length && !d.threats.length && !d.missingRoles.length && <p className={s.ok}>Aucun manque évident : les suggestions suivent surtout la synergie.</p>}
+        </div>
+      )}
+
+      <div className={`${px.segment} ${s.views}`} role="radiogroup" aria-label="Trier les suggestions" data-noswipe>
+        {VIEWS.map((x) => (
+          <button key={x.key} role="radio" aria-checked={view === x.key} onClick={() => setView(x.key)}>
+            {x.label}
+          </button>
+        ))}
+      </div>
+
+      <div className={s.list}>
+        {shown.map((p, i) => {
+          const isOpen = open === p.id
+          const e = entry(p.id)
+          const set = e ? metaSet(core, e, taken()) : null
+          const reasons = p.reasons.filter((r) => r.kind !== 'usage' || isOpen)
+          return (
+            <div key={p.id} className={`glass ${s.card}`} data-open={isOpen || undefined}>
+              <button className={s.head} onClick={() => setOpen(isOpen ? null : p.id)} aria-expanded={isOpen}>
+                <span className={s.rank}>{i + 1}</span>
+                <span className={s.img}>
+                  <PokemonImage id={p.id} kind="thumb" />
+                </span>
+                <span className={s.main}>
+                  <span className={s.name}>{pokemonName(core, p.id)}</span>
+                  <span className={s.tags}>
+                    {kindsOf(p).map((k) => (
+                      <span key={k} className={s.tag} data-kind={k}>
+                        {KIND_LABEL[k]}
+                      </span>
+                    ))}
+                  </span>
+                  <span className={s.bar} aria-hidden>
+                    <span style={{ width: `${(points(p) / max) * 100}%` }} />
+                  </span>
+                </span>
+                <span className={s.more} aria-hidden>
+                  {isOpen ? '−' : '+'}
+                </span>
+              </button>
+              <ul className={s.reasons}>
+                {(isOpen ? reasons : reasons.slice(0, 2)).map((r, j) => (
+                  <li key={j} data-kind={r.kind}>
+                    {r.text}
+                  </li>
+                ))}
+                {!isOpen && reasons.length > 2 && <li className={s.hint}>Toucher pour {reasons.length - 2} autre{reasons.length > 3 ? 's' : ''} raison{reasons.length > 3 ? 's' : ''} et le set</li>}
+              </ul>
+              {isOpen && set && (
+                <div className={s.set}>
+                  <span className="readout">Set le plus joué{e ? ` · ${pct(e.usage)} d’utilisation` : ''}</span>
+                  <p>
+                    {[itemName(set.item), abilityName(set.ability)].filter(Boolean).join(' · ')}
+                    <br />
+                    {(set.moves ?? [])
+                      .filter((x): x is number => x !== null)
+                      .map((id) => moveMap.get(id)?.n.fr ?? '?')
+                      .join(' · ')}
+                  </p>
+                  <div className={s.actions}>
+                    {slots > 0 && (
+                      <button className={styles.primary} disabled={busy} onClick={() => add([p.id])}>
+                        Ajouter à l’équipe
+                      </button>
+                    )}
+                    <button className={`glass ${s.secondary}`} onClick={() => navigate(`/champions/pokemon/${p.id}`)}>
+                      Fiche méta
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )
+        })}
+        {list.length === 0 && <p className={s.ok}>Aucune suggestion pour ce critère.</p>}
+      </div>
+      {list.length > SHOWN && (
+        <button className={`glass ${s.showMore}`} onClick={() => setMore(!more)}>
+          {more ? 'Afficher moins' : `Afficher ${Math.min(24, list.length) - SHOWN} suggestions de plus`}
+        </button>
+      )}
+
+      {slots >= 2 && report.combos.length > 0 && (
+        <>
+          <h2 className={styles.sectionTitle}>Duos à ajouter ensemble</h2>
+          <div className={s.list}>
+            {report.combos.map((c) => (
+              <div key={c.ids.join('-')} className={`glass ${s.card}`}>
+                <div className={s.duo}>
+                  {c.ids.map((id, j) => (
+                    <span key={id} className={s.duoMon}>
+                      {j === 1 && (
+                        <span className={s.plus} aria-hidden>
+                          +
+                        </span>
+                      )}
+                      <span className={s.img}>
+                        <PokemonImage id={id} kind="thumb" />
+                      </span>
+                      <span className={s.name}>{pokemonName(core, id)}</span>
+                    </span>
+                  ))}
+                </div>
+                <ul className={s.reasons}>
+                  {c.reasons.map((r, j) => (
+                    <li key={j}>{r}</li>
+                  ))}
+                </ul>
+                <div className={s.actions}>
+                  <button className={styles.primary} disabled={busy} onClick={() => add(c.ids)}>
+                    Ajouter les deux
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      {report.similar.length > 0 && (
+        <>
+          <h2 className={styles.sectionTitle}>Équipes de tournoi proches de la vôtre</h2>
+          <div className={`glass hud ${s.similar}`}>
+            {report.similar.map((t) => (
+              <button key={`${t.tournament}-${t.placing}`} className={s.simRow} onClick={() => navigate(`/champions/tournois/${t.tournament}`)}>
+                <span className={s.simHead}>
+                  <strong>{t.placing === 1 ? '1er' : `${t.placing}e`}</strong> · {t.player} · {t.players} joueurs
+                  <small>{t.tournamentName}</small>
+                </span>
+                <span className={s.simMons}>
+                  {t.shared.map((id) => (
+                    <span key={id} className={s.mini} data-shared>
+                      <PokemonImage id={id} kind="thumb" />
+                    </span>
+                  ))}
+                  {t.others.map((id) => (
+                    <span key={id} className={s.mini}>
+                      <PokemonImage id={id} kind="thumb" />
+                    </span>
+                  ))}
+                </span>
+              </button>
+            ))}
+          </div>
+          <p className={s.source}>Pokémon cerclés : en commun avec votre équipe. Les autres sont des idées de compléments éprouvées en tournoi.</p>
+        </>
+      )}
+
+      <p className={s.source}>
+        Chaque suggestion additionne des critères indépendants : partenaires fréquents dans les combats classés (Smogon) et en tournoi (Limitless),
+        résistance aux faiblesses partagées (talent habituel compris), attaques habituelles contre les menaces du top 12 non couvertes, rôles absents,
+        stratégies (climat, champ, Distorsion) et popularité. Une attaque ou un talent compte s’il figure dans au moins 25 % (attaque) ou 40 % (talent)
+        des sets joués. Toucher « Ajouter » reprend le set le plus joué, avec un objet encore libre.
+      </p>
+    </>
+  )
+}

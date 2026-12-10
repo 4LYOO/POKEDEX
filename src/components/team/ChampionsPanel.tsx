@@ -4,11 +4,10 @@ import type { MoveData } from '../../data/fiche'
 import type { Core } from '../../data/schema'
 import type { Team } from '../../team/model'
 import { battleForm } from '../../team/analysis'
-import { setMember } from '../../team/store'
-import { championsAdvice, metaFor, partnerSuggestions, speedOf, useMeta } from '../../champions/meta'
-import { memberFromMeta } from '../../champions/sets'
+import { championsAdvice, metaFor, speedOf, useMeta } from '../../champions/meta'
 import { pct, pokemonName } from '../../champions/ui'
 import { PokemonImage } from '../pokedex/PokemonImage'
+import { PartnerSuggestions } from './PartnerSuggestions'
 import styles from '../../pages/pages.module.css'
 import ch from '../../pages/champions.module.css'
 
@@ -43,12 +42,6 @@ export function ChampionsPanel({ core, team, moves, items }: { core: Core; team:
     }) ?? []),
   ].sort((a, b) => b.speed - a.speed)
 
-  const partners = f && team.members.length < 6 ? partnerSuggestions(core, f, team.members) : []
-  const add = async (id: number) => {
-    const entry = f?.pokemon.find((x) => x.id === id)
-    if (!entry) return
-    await setMember(team, team.members.length, memberFromMeta(core, entry))
-  }
 
   return (
     <>
@@ -108,24 +101,7 @@ export function ChampionsPanel({ core, team, moves, items }: { core: Core; team:
         </>
       )}
 
-      {partners.length > 0 && (
-        <>
-          <h2 className={styles.sectionTitle}>Partenaires suggérés</h2>
-          <div className={ch.grid}>
-            {partners.map((s) => (
-              <button key={s.id} className={`glass ${ch.mon}`} onClick={() => add(s.id)} aria-label={`Ajouter ${pokemonName(core, s.id)} avec son set le plus joué`}>
-                <span className={ch.monImg}>
-                  <PokemonImage id={s.id} kind="thumb" />
-                </span>
-                <span className={ch.monName}>{pokemonName(core, s.id)}</span>
-                <span className={ch.desc}>avec {s.with.map((w) => pokemonName(core, w)).join(', ')}</span>
-                <span className={ch.usage}>+ Ajouter</span>
-              </button>
-            ))}
-          </div>
-          <p className={ch.source}>Souvent joués avec vos Pokémon dans les combats classés. Toucher ajoute le Pokémon avec son set le plus joué.</p>
-        </>
-      )}
+      {f && moves && team.members.length < 6 && <PartnerSuggestions core={core} team={team} meta={f} moves={moves} items={items} />}
     </>
   )
 }

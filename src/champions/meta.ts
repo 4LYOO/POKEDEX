@@ -218,25 +218,3 @@ export function championsAdvice({ core, members, format, meta, moves, itemName, 
   if (!out.some((a) => a.level === 'warn')) out.push({ level: 'ok', title: 'Équipe conforme aux règles du format' })
   return out
 }
-
-/** Partenaires suggérés : somme des parts de partenaires des membres déjà présents. */
-export function partnerSuggestions(core: Core, meta: MetaFormat, members: Member[], n = 6): { id: number; score: number; with: number[] }[] {
-  const present = new Set(members.map((m) => core.pokemon.find((p) => p.id === m.pokemonId)?.sp))
-  const score = new Map<number, { score: number; with: number[] }>()
-  for (const m of members) {
-    const entry = metaFor(meta, m)
-    if (!entry) continue
-    for (const [id, share] of entry.teammates) {
-      const sp = core.pokemon.find((p) => p.id === id)?.sp
-      if (present.has(sp)) continue
-      const prev = score.get(id) ?? { score: 0, with: [] }
-      prev.score += share
-      prev.with.push(m.pokemonId)
-      score.set(id, prev)
-    }
-  }
-  return [...score]
-    .map(([id, v]) => ({ id, ...v }))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, n)
-}

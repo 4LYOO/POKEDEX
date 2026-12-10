@@ -29,6 +29,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - [x] Sept Balls retouchées (Filet, Rapide, Scuba, Safari, Ultra, Bis, Mémoire), entrée immersive (0.23.0)
 - [x] Pokédex d'ouverture plus grand et plus proche, icône graphite au symbole Pokédex (0.24.0)
 - [x] Champions : règlement M-D (mise à jour de décembre 2026), changements décrits, mise à jour hebdomadaire automatique (0.25.0)
+- [x] Champions : partenaires suggérés approfondis — diagnostic, critères expliqués, tris, duos, équipes de tournoi proches (0.26.0)
 
 ## Règles du projet
 - Interface 100 % en français ; nom anglais en secondaire (classe `.en`). **Aucun émoji** dans l'UI.
@@ -194,7 +195,10 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
   autorisés (`/champions/autorises`, même composant en `mode="roster"`, module 04.6).
   Logique testée dans `src/champions/` (`meta.ts`, `sets.ts`, `stats.ts`). Format retenu : `useChampionsFormat()`.
 - Équipe Champions : `team.format` (double 4v4 / simple 3v3), `ChampionsPanel` (conseils, usage, vitesses, partenaires)
-  dans `TeamPage`, `MetaSets` (sets de la méta applicables) dans `MemberPage`. L'onglet Champions reste actif.
+  dans `TeamPage`, partenaires suggérés `PartnerSuggestions` + `src/champions/partners.ts` (testé : diagnostic de l'équipe,
+  critères notés et expliqués — synergie Smogon, tournois, défense talent compris, menaces du top 12, rôles absents,
+  stratégies climat/champ/Distorsion `STRATEGIES`, popularité ; règlement en vigueur seulement ; duos ; équipes de tournoi
+  proches ; « Ajouter » prend un objet encore libre), `MetaSets` (sets de la méta applicables) dans `MemberPage`. L'onglet Champions reste actif.
 - Réseau de l'environnement de dev « POKEDEX » : GitHub, Poképédia, Coup Critique, Smogon, Limitless, Pikalytics,
   PokeTools, MunchStats, Bulbapedia, Serebii.
 

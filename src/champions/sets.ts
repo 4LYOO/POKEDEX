@@ -16,7 +16,7 @@ export function baseOf(core: Core, id: number): { base: number; mega: number | n
  * Set le plus joué d'après la méta : objet, talent, nature et points de stats, 4 attaques les plus jouées.
  * Pour une Méga, le Pokémon reste sous sa forme normale avec la Méga activée (le talent doit être celui de la forme normale).
  */
-export function metaSet(core: Core, entry: MetaPokemon): Partial<Member> {
+export function metaSet(core: Core, entry: MetaPokemon, takenItems: Set<number> = new Set()): Partial<Member> {
   const { base, mega } = baseOf(core, entry.id)
   const p = core.pokemon.find((x) => x.id === base)!
   const allowed = new Set(abilitiesInGen(p, CHAMPIONS_GEN).map(([id]) => id))
@@ -25,7 +25,8 @@ export function metaSet(core: Core, entry: MetaPokemon): Partial<Member> {
   return {
     pokemonId: base,
     mega,
-    item: entry.items[0]?.[0] ?? null,
+    // Clause d'objet : premier objet le plus joué qui n'est pas déjà tenu dans l'équipe
+    item: entry.items.find(([id]) => !takenItems.has(id))?.[0] ?? null,
     ...(ability ? { ability } : {}),
     ...(spread ? { nature: spread[0], evs: spread[1].map((v) => Math.min(32, v)) } : {}),
     moves: [...entry.moves.slice(0, 4).map(([id]) => id), null, null, null, null].slice(0, 4),
@@ -35,8 +36,8 @@ export function metaSet(core: Core, entry: MetaPokemon): Partial<Member> {
 }
 
 /** Nouveau membre construit avec le set le plus joué. */
-export function memberFromMeta(core: Core, entry: MetaPokemon): Member {
-  const set = metaSet(core, entry)
+export function memberFromMeta(core: Core, entry: MetaPokemon, takenItems?: Set<number>): Member {
+  const set = metaSet(core, entry, takenItems)
   return { ...newMember(core, set.pokemonId!, CHAMPIONS_RULES), ...set }
 }
 
