@@ -30,6 +30,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - [x] Pokédex d'ouverture plus grand et plus proche, icône graphite au symbole Pokédex (0.24.0)
 - [x] Champions : règlement M-D (mise à jour de décembre 2026), changements décrits, mise à jour hebdomadaire automatique (0.25.0)
 - [x] Champions : partenaires suggérés approfondis — diagnostic, critères expliqués, tris, duos, équipes de tournoi proches (0.26.0)
+- [x] Champions : statistiques du règlement en vigueur tirées de toutes les équipes de tournoi (priment sur Smogon en retard), noms ♀ de Limitless (0.26.1)
 
 ## Règles du projet
 - Interface 100 % en français ; nom anglais en secondaire (classe `.en`). **Aucun émoji** dans l'UI.
@@ -185,6 +186,11 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
   Z-A depuis les tables `.pkl` de PKHeX (commit `pkhex`). Pas de taux ; Écarlate et Violet confondus (signalé sur la
   fiche via `encounterSource` / `encounterVersionsMerged` du rapport). Lieux et méthodes ajoutés avec des identifiants
   ≥ 100000 (lieux), ≥ 900 (méthodes), 9001 (Baron).
+- Statistiques fraîches (`fresh` du format double) : toutes les équipes publiées sur Limitless des tournois du règlement en
+  vigueur (≥ 16 joueurs), au format Smogon (`teamStats`, Méga d'après la gemme tenue `megaResolver`, `n` = équipes du
+  Pokémon, natures sans points de stats). Tant que Smogon n'a que le règlement précédent (`statsRegulation` ≠ `fresh.regulation`),
+  partenaires suggérés, menaces et vitesses s'appuient d'abord sur elles. Noms Limitless : l'`id` (« indeedee-f ») avant le
+  nom affiché (« Indeedee ♀ »).
 - Méta compétitive : `scripts/build-meta.ts` (`npm run meta`, après `npm run data:json`) → `data/meta/champions.json`
   (versionné, copié dans `public/data/meta/` par build-data). Sources : statistiques Smogon (mois et seuil figés dans
   `data/source.json` → `smogonStats`), tournois Limitless (API publique documentée). Ne pas lire l'API interne de

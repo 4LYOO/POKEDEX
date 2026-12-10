@@ -8,7 +8,7 @@ import { chartForGen, effectiveness, typesInGen } from '../data/logic'
 import type { Core, Pokemon } from '../data/schema'
 import { defenseTable, memberMultiplier } from '../team/analysis'
 import type { Member } from '../team/model'
-import { CHAMPIONS_GEN, CHAMPIONS_RULES, metaFor, type MetaFormat, type MetaPokemon } from './meta'
+import { CHAMPIONS_GEN, CHAMPIONS_RULES, metaFor, type FreshPokemon, type MetaFormat, type MetaPokemon } from './meta'
 
 // ---------------------------------------------------------------- Rôles et stratégies
 
@@ -103,7 +103,20 @@ export type ReasonKind = 'synergy' | 'tournament' | 'defense' | 'offense' | 'rol
 /** `short` : version courte pour les duos (« Résiste à Électrik », « Intimidation »). */
 export type Reason = { kind: ReasonKind; text: string; points: number; short?: string }
 /** `cover` : multiplicateur reçu pour chaque faiblesse partagée de l'équipe. */
-export type Partner = { id: number; score: number; reasons: Reason[]; by: Record<ReasonKind, number>; cover: Record<number, number> }
+/**
+ * `cover` : multiplicateur reçu pour chaque faiblesse partagée de l'équipe.
+ * `set` : statistiques de set retenues (tournois du règlement en vigueur si les statistiques classées sont en retard) ;
+ * `source` : leur provenance, affichée.
+ */
+export type Partner = {
+  id: number
+  score: number
+  reasons: Reason[]
+  by: Record<ReasonKind, number>
+  cover: Record<number, number>
+  set: MetaPokemon
+  source: string
+}
 export type Combo = { ids: [number, number]; score: number; reasons: string[] }
 export type SimilarTeam = { tournament: string; tournamentName: string; placing: number; player: string; players: number; shared: number[]; others: number[] }
 export type Diagnosis = {
@@ -134,6 +147,8 @@ type Input = {
   abilityKey: (id: number) => string | undefined
   /** Variétés autorisées par le règlement en vigueur (formes Méga comprises) */
   allowed: Set<number> | null
+  /** Variétés apparues avec le règlement en vigueur */
+  newcomers?: Set<number>
   names: { pokemon: (id: number) => string; type: (id: number) => string; move: (id: number) => string; ability: (id: number) => string }
 }
 
@@ -185,17 +200,28 @@ function abuses(s: Strategy, p: Pokemon, kit: Kit): boolean {
 
 // ---------------------------------------------------------------- Calcul
 
-export function partnerReport({ core, meta, members, format, moves, abilityKey, allowed, names }: Input, limit = 24): PartnerReport {
+export function partnerReport({ core, meta, members, format, moves, abilityKey, allowed, newcomers, names }: Input, limit = 24): PartnerReport {
+  // Statistiques classées (Smogon) d'un règlement antérieur : les tournois du règlement en vigueur prennent le relais
+  const fresh = meta.fresh && meta.fresh.teams > 0 ? meta.fresh : null
+  const lag = !!fresh && !!meta.statsRegulation && meta.statsRegulation !== fresh.regulation
+  const ranked = lag ? ` (combats classés du règlement ${meta.statsRegulation})` : ''
+  const freshOf = (id: number) => fresh?.pokemon.find((x) => x.id === id)
   const byId = new Map(core.pokemon.map((p) => [p.id, p]))
   const speciesOf = (id: number) => byId.get(id)?.sp
   const present = new Set(members.map((m) => speciesOf(m.pokemonId)))
   const chart = chartForGen(core, CHAMPIONS_GEN)
-  const memberKits = members.map((m) => ({ m, kit: kitOfMember(m, moves, abilityKey), entry: metaFor(meta, m), form: byId.get(m.mega ?? m.pokemonId)! }))
+  const memberKits = members.map((m) => ({
+    m,
+    kit: kitOfMember(m, moves, abilityKey),
+    entry: metaFor(meta, m),
+    fresh: fresh ? (metaFor({ ...meta, pokemon: fresh.pokemon }, m) as FreshPokemon | undefined) : undefined,
+    form: byId.get(m.mega ?? m.pokemonId)!,
+  }))
 
   // ---- Diagnostic de l'équipe
   const defense = defenseTable(core, members, CHAMPIONS_RULES)
   const shared = defense.filter((d) => d.shared)
-  const threats = meta.pokemon
+  const threats = (lag ? fresh!.pokemon : meta.pokemon)
     .filter((t) => !present.has(speciesOf(t.id)))
     .slice(0, 12)
     .filter((t) => {
@@ -216,14 +242,21 @@ export function partnerReport({ core, meta, members, format, moves, abilityKey, 
 
   // ---- Candidats : Pokémon de la méta autorisés, espèce absente de l'équipe
   const partners: Partner[] = []
-  for (const e of meta.pokemon) {
-    const p = byId.get(e.id)
-    if (!p || present.has(p.sp) || (allowed && !allowed.has(e.id))) continue
+  const candidates = [...new Set([...meta.pokemon.map((x) => x.id), ...(fresh?.pokemon.map((x) => x.id) ?? [])])]
+  for (const cid of candidates) {
+    const p = byId.get(cid)
+    if (!p || present.has(p.sp) || (allowed && !allowed.has(cid))) continue
+    const ranked0 = meta.pokemon.find((x) => x.id === cid)
+    const fr = freshOf(cid)
+    // Set retenu : tournois du règlement en vigueur (assez d'équipes) si les statistiques classées sont en retard
+    const useFresh = !!fr && (lag ? fr.n >= 8 || !ranked0 : !ranked0)
+    const e: MetaPokemon = useFresh ? { ...fr!, spreads: ranked0?.spreads ?? [] } : ranked0!
+    const source = useFresh ? `${fr!.n} équipes de tournoi ${fresh!.regulation}` : `combats classés${lag ? ` du règlement ${meta.statsRegulation}` : ''}`
     const kit = kitOfMeta(e, moves, abilityKey)
     const reasons: Reason[] = []
     const add = (kind: ReasonKind, points: number, text: string, short?: string) => reasons.push({ kind, points, text, short })
     // Fiabilité des parts de partenaires d'un Pokémon rare (peu d'équipes) : réduite sous 5 % d'utilisation
-    const reliability = Math.min(1, e.usage / 0.05)
+    const reliability = Math.min(1, (ranked0?.usage ?? 0) / 0.05)
 
     // Synergie (Smogon) : part des équipes d'un membre qui jouent le candidat, ou l'inverse
     const often: string[] = []
@@ -231,15 +264,30 @@ export function partnerReport({ core, meta, members, format, moves, abilityKey, 
     let synergy = 0
     for (const { entry, form } of memberKits) {
       const there = entry?.teammates.find(([id]) => speciesOf(id) === p.sp)?.[1] ?? 0
-      const back = (e.teammates.find(([id]) => speciesOf(id) === form.sp)?.[1] ?? 0) * reliability
+      const back = (ranked0?.teammates.find(([id]) => speciesOf(id) === form.sp)?.[1] ?? 0) * reliability
       if (Math.max(there, back) < 0.05) continue
-      synergy += Math.max(there, back) * 8
+      synergy += Math.max(there, back) * (lag ? 4 : 8)
       if (there >= back) often.push(`${names.pokemon(form.id)} (${pctFr(there)})`)
-      else oftenBack.push(`${names.pokemon(form.id)} (${pctFr(e.teammates.find(([id]) => speciesOf(id) === form.sp)![1])})`)
+      else oftenBack.push(`${names.pokemon(form.id)} (${pctFr(ranked0!.teammates.find(([id]) => speciesOf(id) === form.sp)![1])})`)
     }
-    if (often.length) add('synergy', synergy * (often.length / (often.length + oftenBack.length)), `Présent dans les équipes classées de ${list(often)}`)
+    if (often.length) add('synergy', synergy * (often.length / (often.length + oftenBack.length)), `Présent dans les équipes de ${list(often)}${ranked || ' (combats classés)'}`)
     if (oftenBack.length)
-      add('synergy', synergy * (oftenBack.length / (often.length + oftenBack.length)), `Ses équipes classées comptent souvent ${list(oftenBack)}${reliability < 1 ? ' (peu joué : tendance moins sûre)' : ''}`)
+      add('synergy', synergy * (oftenBack.length / (often.length + oftenBack.length)), `Ses équipes comptent souvent ${list(oftenBack)}${ranked || ' (combats classés)'}${reliability < 1 ? ' : peu joué, tendance moins sûre' : ''}`)
+
+    // Tournois du règlement en vigueur (toutes les équipes publiées) : partenaires fréquents
+    if (fresh) {
+      const withMembers: string[] = []
+      let pts = 0
+      for (const { fresh: mf, form } of memberKits) {
+        const there = mf && mf.n >= 5 ? (mf.teammates.find(([id]) => speciesOf(id) === p.sp)?.[1] ?? 0) : 0
+        const back = fr && fr.n >= 5 ? (fr.teammates.find(([id]) => speciesOf(id) === form.sp)?.[1] ?? 0) : 0
+        const share = Math.max(there, back)
+        if (share < 0.1) continue
+        pts += share * (lag ? 8 : 4)
+        withMembers.push(`${names.pokemon(form.id)} (${pctFr(share)})`)
+      }
+      if (withMembers.length) add('tournament', pts, `Souvent associé en tournoi ${fresh.regulation} à ${list(withMembers)}`)
+    }
 
     // Tournois : équipes qui l'associent à des membres de l'équipe
     if (members.length) {
@@ -249,7 +297,7 @@ export function partnerReport({ core, meta, members, format, moves, abilityKey, 
         const most = Math.max(...withTeam.map((x) => x.common))
         add(
           'tournament',
-          Math.min(6, withTeam.reduce((a, x) => a + x.common, 0)),
+          Math.min(fresh ? 2 : 6, withTeam.reduce((a, x) => a + x.common, 0)),
           `Associé à ${most > 1 ? `${most} de vos Pokémon` : 'un de vos Pokémon'} dans ${withTeam.length} équipe${withTeam.length > 1 ? 's' : ''} de tournoi (meilleur classement : ${placingFr(best)})`,
         )
       }
@@ -314,7 +362,14 @@ export function partnerReport({ core, meta, members, format, moves, abilityKey, 
       if (provides(kit, s.setters)) add('strategy', 3, `Met en place : ${s.label}, dont profite${abusers.length > 1 ? 'nt' : ''} ${list(abusers.map(names.pokemon))}`, `Lance : ${s.label}`)
 
     // Popularité
-    add('usage', e.usage * 4, e.usage >= 0.01 ? `Joué dans ${pctFr(e.usage)} des équipes classées` : 'Rare dans les combats classés (moins de 1 % des équipes)')
+    if (lag && fr) add('usage', fr.usage * 4, `Dans ${pctFr(fr.usage)} des équipes de tournoi ${fresh!.regulation} (${fresh!.teams} équipes analysées)`)
+    else if (ranked0)
+      add('usage', ranked0.usage * (lag ? 2 : 4), ranked0.usage >= 0.01 ? `Joué dans ${pctFr(ranked0.usage)} des équipes classées${ranked}` : `Rare dans les combats classés${lag ? ` du règlement ${meta.statsRegulation}` : ''}`)
+    if (lag && !fr && ranked0) {
+      const otherForm = fresh!.pokemon.some((x) => speciesOf(x.id) === p.sp)
+      add('warning', -0.5, otherForm ? `Cette forme n’est pas encore jouée dans les tournois ${fresh!.regulation} : set du règlement ${meta.statsRegulation}` : `Pas encore vu dans les tournois ${fresh!.regulation} : suggestion fondée sur le règlement ${meta.statsRegulation}`)
+    }
+    if (newcomers?.has(cid)) add('usage', 0.5, `Nouveau au règlement ${fresh?.regulation ?? 'en vigueur'}`)
 
     // Méga : une seule par combat
     if (p.kind === 'mega' && megaCount >= 2) add('warning', -1, `Déjà ${megaCount} Méga-Évolutions dans l’équipe : une seule par combat`)
@@ -324,7 +379,7 @@ export function partnerReport({ core, meta, members, format, moves, abilityKey, 
     const score = reasons.reduce((a, r) => a + r.points, 0)
     // Sans lien avec l'équipe, seule la popularité compte : écarté s'il reste un critère positif ailleurs
     if (members.length && reasons.every((r) => r.kind === 'usage' || r.kind === 'warning')) continue
-    partners.push({ id: e.id, score, reasons: reasons.filter((r) => r.points !== 0).sort((a, b) => Math.abs(b.points) - Math.abs(a.points)), by, cover })
+    partners.push({ id: cid, score, reasons: reasons.filter((r) => r.points !== 0).sort((a, b) => Math.abs(b.points) - Math.abs(a.points)), by, cover, set: e, source })
   }
   partners.sort((a, b) => b.score - a.score)
   // Une seule forme par espèce (Méga ou non) : la mieux notée
@@ -341,15 +396,20 @@ export function partnerReport({ core, meta, members, format, moves, abilityKey, 
     for (let j = i + 1; j < pool.length; j++) {
       const a = pool[i]
       const b = pool[j]
-      const ea = meta.pokemon.find((x) => x.id === a.id)!
-      const eb = meta.pokemon.find((x) => x.id === b.id)!
-      const ab = ea.teammates.find(([id]) => speciesOf(id) === speciesOf(b.id))?.[1] ?? 0
-      const ba = eb.teammates.find(([id]) => speciesOf(id) === speciesOf(a.id))?.[1] ?? 0
+      // Parts de partenaires : tournois du règlement en vigueur si les statistiques classées sont en retard
+      const share = (x: number, y: number) => {
+        const src = lag ? freshOf(x) : (meta.pokemon.find((m) => m.id === x) ?? freshOf(x))
+        return src?.teammates.find(([id]) => speciesOf(id) === speciesOf(y))?.[1] ?? 0
+      }
+      const ab = share(a.id, b.id)
+      const ba = share(b.id, a.id)
       const together = tournamentTeams.filter((x) => x.species.has(speciesOf(a.id)) && x.species.has(speciesOf(b.id)))
       if (Math.max(ab, ba) < 0.15 && together.length < 2) continue
       const reasons: string[] = []
       if (Math.max(ab, ba) >= 0.15)
-        reasons.push(ab >= ba ? `${pctFr(ab)} des équipes de ${names.pokemon(a.id)} jouent aussi ${names.pokemon(b.id)}` : `${pctFr(ba)} des équipes de ${names.pokemon(b.id)} jouent aussi ${names.pokemon(a.id)}`)
+        reasons.push(
+          `${ab >= ba ? `${pctFr(ab)} des équipes de ${names.pokemon(a.id)} jouent aussi ${names.pokemon(b.id)}` : `${pctFr(ba)} des équipes de ${names.pokemon(b.id)} jouent aussi ${names.pokemon(a.id)}`}${lag ? ` (tournois ${fresh!.regulation})` : ''}`,
+        )
       if (together.length) reasons.push(`Ensemble dans ${together.length} équipe${together.length > 1 ? 's' : ''} de tournoi (meilleur classement : ${placingFr(Math.min(...together.map((x) => x.team.placing)))})`)
       // Ce que le duo apporte, sans doublon
       // Faiblesses partagées couvertes par l'un ou l'autre (immunité prioritaire), puis rôles, stratégies, menaces
@@ -358,7 +418,13 @@ export function partnerReport({ core, meta, members, format, moves, abilityKey, 
       const resist = shared.filter((d) => !immune.includes(names.type(d.attack)) && Math.min(a.cover[d.attack], b.cover[d.attack]) < 1).map((d) => names.type(d.attack))
       if (immune.length) brings.add(`Immunité à ${list(immune)}`)
       if (resist.length) brings.add(`Résistance à ${list(resist)}`)
-      for (const x of [a, b]) for (const r of x.reasons) if (r.points > 0 && r.short && r.kind !== 'defense') brings.add(r.short)
+      for (const [x, other] of [
+        [a, b],
+        [b, a],
+      ] as const)
+        for (const r of x.reasons)
+          // « Touche X » n'a pas de sens quand X est l'autre moitié du duo
+          if (r.points > 0 && r.short && r.kind !== 'defense' && !(r.kind === 'offense' && r.short.includes(names.pokemon(other.id)))) brings.add(r.short)
       if (brings.size) reasons.push(`À eux deux : ${[...brings].slice(0, 5).join(' · ')}`)
       combos.push({ ids: [a.id, b.id], score: a.score + b.score + Math.max(ab, ba) * 8 + Math.min(4, together.length), reasons })
     }

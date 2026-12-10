@@ -29,6 +29,10 @@ const TOURNAMENT_DAYS = 45
 const TOURNAMENT_MIN_PLAYERS = 48
 const TOURNAMENT_MAX = 14
 const TEAMS_PER_TOURNAMENT = 16
+/** Statistiques du règlement en vigueur tirées de toutes les équipes publiées (tournois d'au moins 16 joueurs) */
+const FRESH_MIN_PLAYERS = 16
+const FRESH_MAX_TOURNAMENTS = 120
+const FRESH_MIN_TEAMS = 3
 
 export const toId = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
 
@@ -43,13 +47,37 @@ export function pokemonResolver(pokemon: CorePokemon[], species: { id: number; n
   const speciesByName = new Map(species.map((s) => [toId(s.n.en), s.id]))
   const keys = [...byKey.keys()]
   return (name: string): number | null => {
-    const full = toId(name.replace(/-F(?=-|$)/, '-Female').replace(/-M(?=-|$)/, '-Male'))
+    // « Indeedee-F », « indeedee-f », « Indeedee ♀ » → indeedee-female
+    const full = toId(
+      name
+        .replace(/\s*♀$/, '-Female')
+        .replace(/\s*♂$/, '-Male')
+        .replace(/-f(?=-|$)/i, '-Female')
+        .replace(/-m(?=-|$)/i, '-Male'),
+    )
     if (byKey.has(full)) return byKey.get(full)!
     const prefixed = keys.filter((k) => k.startsWith(full))
     if (prefixed.length === 1) return byKey.get(prefixed[0])!
     // Espèce sans forme précisée (« Lycanroc », « Basculegion ») : variété par défaut
     const sp = speciesByName.get(full)
     return sp ? (defaultOf.get(sp) ?? null) : null
+  }
+}
+
+/** « charizardite-y » tenu par Dracaufeu → Méga-Dracaufeu Y (suffixes X, Y, Z) ; null si l'objet n'est pas sa Méga-Gemme. */
+export function megaResolver(pokemon: (CorePokemon & { kind?: string })[], items: { id: number; key: string; cat?: string }[]) {
+  const itemKey = new Map(items.filter((i) => i.cat === 'mega-stones').map((i) => [i.id, i.key]))
+  return (id: number, item: number): number | null => {
+    const key = itemKey.get(item)
+    const p = pokemon.find((x) => x.id === id)
+    if (!key || !p) return null
+    const megas = pokemon.filter((x) => x.sp === p.sp && x.kind === 'mega')
+    // La gemme doit être celle de l'espèce : « garchompite » ↔ « garchomp-mega » (4 premières lettres)
+    const stem = key.replace(/-[xyz]$/, '').replace(/ite$/, '')
+    if (!megas.length || !megas.some((x) => x.key.slice(0, 4) === stem.slice(0, 4))) return null
+    const suffix = key.match(/-([xyz])$/)?.[1]
+    const pick = suffix ? megas.find((x) => x.key.endsWith(`-${suffix}`)) : megas.find((x) => !/-[xyz]$/.test(x.key))
+    return (pick ?? null)?.id ?? null
   }
 }
 
@@ -157,35 +185,53 @@ export type MetaTournament = { id: string; name: string; date: string; players: 
  * (« M-C » pour des tournois « REG M-D ») ; on interroge donc les deux codes, puis on garde les tournois joués pendant la
  * période du règlement (data/source.json), en écartant ceux dont le nom annonce un autre règlement.
  */
-async function limitless(reg: { key: string; from?: string }, previous: string | undefined, r: Resolvers): Promise<MetaTournament[]> {
+async function limitless(
+  reg: { key: string; from?: string },
+  previous: string | undefined,
+  r: Resolvers,
+): Promise<{ shown: MetaTournament[]; fresh: FreshStats }> {
   const codes = [reg.key, previous].filter((x): x is string => !!x)
-  const lists = await Promise.all(codes.map((c) => getJson<LTournament[]>(`https://play.limitlesstcg.com/api/tournaments?game=VGC&format=${c}&limit=200`, `limitless-${c}.json`)))
+  const lists = await Promise.all(codes.map((c) => getJson<LTournament[]>(`https://play.limitlesstcg.com/api/tournaments?game=VGC&format=${c}&limit=500`, `limitless-${c}.json`)))
   const since = Math.max(Date.now() - TOURNAMENT_DAYS * 86400e3, reg.from ? Date.parse(reg.from) : 0)
   const letter = reg.key.slice(-1)
   const otherReg = (name: string) => [...name.toUpperCase().matchAll(/\bM-?([A-Z])\b|REG(?:ULATION)?\s*M?-?([A-Z])\b/g)].some((m) => (m[1] ?? m[2]) !== letter)
   const seen = new Set<string>()
-  const chosen = lists
+  const inReg = lists
     .flat()
     .filter((t) => !seen.has(t.id) && seen.add(t.id))
-    .filter((t) => t.players >= TOURNAMENT_MIN_PLAYERS && Date.parse(t.date) >= since && (t.format === reg.key || !otherReg(t.name)))
+    .filter((t) => Date.parse(t.date) >= since && Date.parse(t.date) <= Date.now() && (t.format === reg.key || !otherReg(t.name)))
+  const shownIds = new Set(
+    inReg
+      .filter((t) => t.players >= TOURNAMENT_MIN_PLAYERS)
+      .sort((a, b) => b.players - a.players)
+      .slice(0, TOURNAMENT_MAX)
+      .map((t) => t.id),
+  )
+  const all = inReg
+    .filter((t) => t.players >= FRESH_MIN_PLAYERS)
     .sort((a, b) => b.players - a.players)
-    .slice(0, TOURNAMENT_MAX)
+    .slice(0, FRESH_MAX_TOURNAMENTS)
     .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
-  const out: MetaTournament[] = []
-  for (const t of chosen) {
-    const standings = await getJson<LStanding[]>(`https://play.limitlesstcg.com/api/tournaments/${t.id}/standings`, `limitless-${t.id}.json`, 24 * 365)
+
+  const shown: MetaTournament[] = []
+  const teamsAll: MetaMember[][] = []
+  let tournaments = 0
+  for (const t of all) {
+    // Résultats d'un tournoi récent (moins de 3 jours) relus chaque jour : il pouvait être en cours
+    const recent = Date.now() - Date.parse(t.date) < 3 * 86400e3
+    const standings = await getJson<LStanding[]>(`https://play.limitlesstcg.com/api/tournaments/${t.id}/standings`, `limitless-${t.id}.json`, recent ? 24 : 24 * 365)
     await sleep(300)
     const teams = standings
       .filter((s) => s.placing && s.decklist?.length)
       .sort((a, b) => a.placing! - b.placing!)
-      .slice(0, TEAMS_PER_TOURNAMENT)
       .map((s) => ({
         placing: s.placing!,
         player: s.name,
         country: s.country ?? null,
         record: [s.record.wins, s.record.losses, s.record.ties] as [number, number, number],
         members: s.decklist!.map((m) => {
-          const p = r.pokemon(m.name) ?? r.pokemon(m.id)
+          // L'identifiant de Limitless (« indeedee-f ») est plus sûr que le nom affiché (« Indeedee ♀ »)
+          const p = r.pokemon(m.id) ?? r.pokemon(m.name)
           if (!p) r.unknown.add(`Pokémon ${m.name}`)
           return {
             p: p ?? 0,
@@ -196,10 +242,61 @@ async function limitless(reg: { key: string; from?: string }, previous: string |
           }
         }),
       }))
-      .filter((team) => team.members.every((m) => m.p))
-    if (teams.length) out.push({ id: t.id, name: t.name, date: t.date.slice(0, 10), players: t.players, format: reg.key, teams })
+      .filter((team) => team.members.length >= 4 && team.members.every((m) => m.p))
+    if (!teams.length) continue
+    tournaments++
+    teamsAll.push(...teams.map((x) => x.members))
+    if (shownIds.has(t.id)) shown.push({ id: t.id, name: t.name, date: t.date.slice(0, 10), players: t.players, format: reg.key, teams: teams.slice(0, TEAMS_PER_TOURNAMENT) })
   }
-  return out
+  return { shown, fresh: { regulation: reg.key, tournaments, teams: teamsAll.length, pokemon: teamStats(teamsAll, r) } }
+}
+
+export type FreshPokemon = MetaPokemon & { n: number }
+export type FreshStats = { regulation: string; tournaments: number; teams: number; pokemon: FreshPokemon[] }
+
+/**
+ * Statistiques d'équipes de tournoi, au format de Smogon : part des équipes (usage), objets, talents, attaques et
+ * partenaires rapportés au nombre d'équipes du Pokémon (`n`). La Méga-Gemme tenue désigne la forme Méga.
+ */
+export function teamStats(teams: MetaMember[][], r: Pick<Resolvers, 'mega'>): FreshPokemon[] {
+  type Acc = { n: number; items: Map<number, number>; abilities: Map<number, number>; moves: Map<number, number>; natures: Map<number, number>; mates: Map<number, number> }
+  const acc = new Map<number, Acc>()
+  const bump = (m: Map<number, number>, k: number | null) => k !== null && m.set(k, (m.get(k) ?? 0) + 1)
+  for (const team of teams) {
+    const ids = team.map((m) => (m.item ? (r.mega(m.p, m.item) ?? m.p) : m.p))
+    team.forEach((m, i) => {
+      const a = acc.get(ids[i]) ?? { n: 0, items: new Map(), abilities: new Map(), moves: new Map(), natures: new Map(), mates: new Map() }
+      a.n++
+      bump(a.items, m.item)
+      bump(a.abilities, m.ability)
+      bump(a.natures, m.nature)
+      for (const mv of new Set(m.moves)) bump(a.moves, mv)
+      for (const o of new Set(ids)) if (o !== ids[i]) bump(a.mates, o)
+      acc.set(ids[i], a)
+    })
+  }
+  const top = (m: Map<number, number>, n: number, k: number): [number, number][] =>
+    [...m]
+      .sort((x, y) => y[1] - x[1])
+      .slice(0, k)
+      .map(([id, c]) => [id, Math.round((c / n) * 1000) / 1000])
+  return [...acc]
+    .filter(([, a]) => a.n >= FRESH_MIN_TEAMS)
+    .sort((x, y) => y[1].n - x[1].n)
+    .slice(0, TOP_POKEMON)
+    .map(([id, a]) => ({
+      id,
+      n: a.n,
+      usage: Math.round((a.n / teams.length) * 10000) / 10000,
+      items: top(a.items, a.n, TOP_ENTRIES),
+      abilities: top(a.abilities, a.n, 4),
+      moves: top(a.moves, a.n, 12),
+      // Limitless ne publie pas les points de stats : nature seule
+      spreads: [],
+      natures: top(a.natures, a.n, 3),
+      teammates: top(a.mates, a.n, 10),
+      counters: [],
+    }))
 }
 
 // ---------------------------------------------------------------- Assemblage
@@ -210,6 +307,8 @@ type Resolvers = {
   ability: (n: string) => number | null
   move: (n: string) => number | null
   nature: (n: string) => number | null
+  /** Forme Méga désignée par une Méga-Gemme tenue (sinon null) */
+  mega: (pokemon: number, item: number) => number | null
   unknown: Set<string>
 }
 
@@ -223,6 +322,7 @@ async function main() {
     ability: nameIndex(read('abilities.json')),
     move: nameIndex(read('moves.json')),
     nature: nameIndex(core.natures),
+    mega: megaResolver(core.pokemon, read('items.json')),
     unknown: new Set(),
   }
   // Règlements connus (le plus récent d'abord), d'après public/data/champions.json (Showdown)
@@ -251,16 +351,18 @@ async function main() {
   const formats = []
   for (const f of FORMATS) {
     const chaos = await getJson<Chaos>(`https://www.smogon.com/stats/${month}/chaos/${f.smogon(statsReg)}-${cutoff}.json`, `${month}-${f.smogon(statsReg)}-${cutoff}.json`, 24 * 365)
-    const tournaments = f.limitless && current ? await limitless(current, regs[1]?.key, r) : []
+    const lim = f.limitless && current ? await limitless(current, regs[1]?.key, r) : null
+    const tournaments = lim?.shown ?? []
     formats.push({
       key: f.key,
       label: f.label,
       detail: f.detail,
       battles: chaos.info['number of battles'],
       pokemon: smogonFormat(chaos, r),
+      ...(lim ? { fresh: lim.fresh } : {}),
       tournaments,
     })
-    console.log(`  ${f.label} : ${formats.at(-1)!.pokemon.length} Pokémon, ${tournaments.length} tournois`)
+    console.log(`  ${f.label} : ${formats.at(-1)!.pokemon.length} Pokémon, ${tournaments.length} tournois affichés${lim ? ` ; ${lim.fresh.regulation} : ${lim.fresh.teams} équipes de ${lim.fresh.tournaments} tournois, ${lim.fresh.pokemon.length} Pokémon` : ''}`)
   }
   const data = {
     updatedAt: new Date().toISOString(),

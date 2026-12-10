@@ -18,7 +18,10 @@ export function ChampionsPanel({ core, team, moves, items }: { core: Core; team:
   const meta = useMeta()
   const navigate = useNavigate()
   const format = team.format ?? 'doubles'
-  const f = meta?.formats.find((x) => x.key === format)
+  const f0 = meta?.formats.find((x) => x.key === format)
+  // Règlement des statistiques classées : s'il est antérieur, les tournois du règlement en vigueur servent de référence
+  const f = f0 && meta ? { ...f0, statsRegulation: meta.sources.smogon.regulation } : undefined
+  const lag = !!f?.fresh?.teams && !!f.statsRegulation && f.statsRegulation !== f.fresh.regulation
   const moveMap = useMemo(() => new Map((moves ?? []).map((m) => [m.id, m])), [moves])
   const isMegaStone = (id: number) => items?.find((x) => x.id === id)?.cat === 'mega-stones'
 
@@ -26,7 +29,7 @@ export function ChampionsPanel({ core, team, moves, items }: { core: Core; team:
     core,
     members: team.members,
     format,
-    meta: f,
+    meta: f && lag ? { ...f, pokemon: f.fresh!.pokemon } : f,
     moves: moveMap,
     itemName: (id) => items?.find((x) => x.id === id)?.n.fr ?? '?',
     pokemonName: (id) => pokemonName(core, id),
@@ -36,9 +39,16 @@ export function ChampionsPanel({ core, team, moves, items }: { core: Core; team:
   // Vitesses : membres de l'équipe et menaces du top 15 (répartition la plus jouée)
   const speeds = [
     ...team.members.map((m) => ({ id: battleForm(core, m).id, speed: speedOf(core, battleForm(core, m), m.evs, m.nature), mine: true })),
-    ...(f?.pokemon.slice(0, 15).map((t) => {
+    // Top 15 du règlement en vigueur (tournois) si les statistiques classées sont en retard ; répartition classée si connue
+    ...((lag ? f!.fresh!.pokemon : f?.pokemon)?.slice(0, 15).map((t) => {
       const p = core.pokemon.find((x) => x.id === t.id)!
-      return { id: t.id, speed: speedOf(core, p, t.spreads[0]?.[1] ?? [0, 0, 0, 0, 0, 0], t.spreads[0]?.[0] ?? null), mine: false }
+      const spread = f?.pokemon.find((x) => x.id === t.id)?.spreads[0]
+      return {
+        id: t.id,
+        speed: speedOf(core, p, spread?.[1] ?? [0, 0, 0, 0, 0, 0], spread?.[0] ?? t.natures?.[0]?.[0] ?? null),
+        mine: false,
+        guess: !spread,
+      }
     }) ?? []),
   ].sort((a, b) => b.speed - a.speed)
 
@@ -92,12 +102,16 @@ export function ChampionsPanel({ core, team, moves, items }: { core: Core; team:
                 <span>
                   {pokemonName(core, s.id)}
                   {s.mine ? ' (mon équipe)' : ''}
+                  {'guess' in s && s.guess ? ' *' : ''}
                 </span>
                 <span className={ch.speedVal}>{s.speed}</span>
               </div>
             ))}
           </div>
-          <p className={ch.source}>Adversaires : répartition la plus jouée de chaque Pokémon, sans modificateur (Vent Arrière, Mouchoir Choix…).</p>
+          <p className={ch.source}>
+            Adversaires{lag ? ` : top 15 des tournois ${f!.fresh!.regulation}` : ''}, répartition la plus jouée de chaque Pokémon, sans modificateur (Vent Arrière, Mouchoir Choix…).
+            {speeds.some((x) => 'guess' in x && x.guess) && ' * Répartition encore inconnue : vitesse sans points de stats, nature la plus jouée.'}
+          </p>
         </>
       )}
 

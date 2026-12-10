@@ -29,6 +29,8 @@ export function metaSet(core: Core, entry: MetaPokemon, takenItems: Set<number> 
     item: entry.items.find(([id]) => !takenItems.has(id))?.[0] ?? null,
     ...(ability ? { ability } : {}),
     ...(spread ? { nature: spread[0], evs: spread[1].map((v) => Math.min(32, v)) } : {}),
+    // Statistiques de tournoi : nature seule (points de stats non publiés)
+    ...(!spread && entry.natures?.length ? { nature: entry.natures[0][0] } : {}),
     moves: [...entry.moves.slice(0, 4).map(([id]) => id), null, null, null, null].slice(0, 4),
     level: 50,
     ivs: [31, 31, 31, 31, 31, 31],

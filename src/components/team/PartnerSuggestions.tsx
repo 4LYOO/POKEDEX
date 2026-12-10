@@ -9,7 +9,7 @@ import { updateTeam } from '../../team/store'
 import type { MetaFormat } from '../../champions/meta'
 import { KIND_LABEL, partnerReport, type Partner, type ReasonKind } from '../../champions/partners'
 import { memberFromMeta, metaSet } from '../../champions/sets'
-import { pct, pokemonName } from '../../champions/ui'
+import { pokemonName } from '../../champions/ui'
 import { PokemonImage } from '../pokedex/PokemonImage'
 import { TypeChip } from '../ui/TypeChip'
 import styles from '../../pages/pages.module.css'
@@ -54,6 +54,7 @@ export function PartnerSuggestions({ core, team, meta, moves, items }: { core: C
       moves: moveMap,
       abilityKey: (id) => ability.get(id)?.key,
       allowed: new Set(champions.regulations[0]?.pokemon ?? []),
+      newcomers: new Set((champions.regulations[0]?.pokemon ?? []).filter((id) => champions.regulations[1] && !champions.regulations[1].pokemon.includes(id))),
       names: {
         pokemon: (id) => pokemonName(core, id),
         type: (t) => TYPE_NAMES[typeKey(t)]?.fr ?? '?',
@@ -71,14 +72,14 @@ export function PartnerSuggestions({ core, team, meta, moves, items }: { core: C
   const max = Math.max(...list.map(points), 1)
 
   const taken = () => new Set(team.members.map((m) => m.item).filter((x): x is number => x !== null))
-  const entry = (id: number) => meta.pokemon.find((x) => x.id === id)
+  const setOf = (id: number) => report.partners.find((x) => x.id === id)?.set
   const add = async (ids: number[]) => {
     if (busy || ids.length > slots) return
     setBusy(true)
     const items = taken()
     const members = [...team.members]
     for (const id of ids) {
-      const e = entry(id)
+      const e = setOf(id)
       if (!e) continue
       const m = memberFromMeta(core, e, items)
       if (m.item) items.add(m.item)
@@ -161,8 +162,7 @@ export function PartnerSuggestions({ core, team, meta, moves, items }: { core: C
       <div className={s.list}>
         {shown.map((p, i) => {
           const isOpen = open === p.id
-          const e = entry(p.id)
-          const set = e ? metaSet(core, e, taken()) : null
+          const set = metaSet(core, p.set, taken())
           const reasons = p.reasons.filter((r) => r.kind !== 'usage' || isOpen)
           return (
             <div key={p.id} className={`glass ${s.card}`} data-open={isOpen || undefined}>
@@ -198,7 +198,7 @@ export function PartnerSuggestions({ core, team, meta, moves, items }: { core: C
               </ul>
               {isOpen && set && (
                 <div className={s.set}>
-                  <span className="readout">Set le plus joué{e ? ` · ${pct(e.usage)} d’utilisation` : ''}</span>
+                  <span className="readout">Set le plus joué · {p.source}</span>
                   <p>
                     {[itemName(set.item), abilityName(set.ability)].filter(Boolean).join(' · ')}
                     <br />
@@ -297,7 +297,7 @@ export function PartnerSuggestions({ core, team, meta, moves, items }: { core: C
       )}
 
       <p className={s.source}>
-        Chaque suggestion additionne des critères indépendants : partenaires fréquents dans les combats classés (Smogon) et en tournoi (Limitless),
+        Chaque suggestion additionne des critères indépendants : partenaires fréquents dans les combats classés (Smogon) et dans toutes les équipes de tournoi publiées du règlement en vigueur (Limitless ; elles priment tant que les statistiques classées datent du règlement précédent),
         résistance aux faiblesses partagées (talent habituel compris), attaques habituelles contre les menaces du top 12 non couvertes, rôles absents,
         stratégies (climat, champ, Distorsion) et popularité. Une attaque ou un talent compte s’il figure dans au moins 25 % (attaque) ou 40 % (talent)
         des sets joués. Toucher « Ajouter » reprend le set le plus joué, avec un objet encore libre.

@@ -72,11 +72,21 @@ export function ShareRow({ label, share, onClick, extra }: { label: ReactNode; s
 export const pct = (x: number) => `${(x * 100).toLocaleString('fr-FR', { maximumFractionDigits: x < 0.1 ? 1 : 0 })} %`
 
 /** Nom français d'un Pokémon (variété), forme comprise. */
+/** Noms par variété, calculés une fois par jeu de données (appelé des milliers de fois par les suggestions). */
+const nameCache = new WeakMap<Core, Map<number, string>>()
 export function pokemonName(core: Core, id: number): string {
-  const p = core.pokemon.find((x) => x.id === id)
-  if (!p) return '?'
-  const s = core.species.find((x) => x.id === p.sp)
-  return p.def ? (s?.n.fr ?? '?') : (p.n?.fr ?? s?.n.fr ?? '?')
+  let names = nameCache.get(core)
+  if (!names) {
+    const species = new Map(core.species.map((x) => [x.id, x]))
+    names = new Map(
+      core.pokemon.map((p) => {
+        const s = species.get(p.sp)
+        return [p.id, p.def ? (s?.n.fr ?? '?') : (p.n?.fr ?? s?.n.fr ?? '?')]
+      }),
+    )
+    nameCache.set(core, names)
+  }
+  return names.get(id) ?? '?'
 }
 
 export const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })

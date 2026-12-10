@@ -16,11 +16,26 @@ export type MetaPokemon = {
   spreads: [number, number[], number][]
   teammates: [number, number][]
   counters: [number, number][]
+  /** Natures les plus jouées (statistiques de tournoi, sans points de stats) */
+  natures?: [number, number][]
 }
 export type MetaMember = { p: number; item: number | null; ability: number | null; moves: number[]; nature: number | null }
 export type MetaTeam = { placing: number; player: string; country: string | null; record: [number, number, number]; members: MetaMember[] }
 export type MetaTournament = { id: string; name: string; date: string; players: number; format: string; teams: MetaTeam[] }
-export type MetaFormat = { key: ChampionsFormat; label: string; detail: string; battles: number; pokemon: MetaPokemon[]; tournaments: MetaTournament[] }
+/** Statistiques d'équipes de tournoi du règlement en vigueur (toutes les équipes publiées sur Limitless) ; `n` : équipes du Pokémon. */
+export type FreshPokemon = MetaPokemon & { n: number }
+export type FreshStats = { regulation: string; tournaments: number; teams: number; pokemon: FreshPokemon[] }
+export type MetaFormat = {
+  key: ChampionsFormat
+  label: string
+  detail: string
+  battles: number
+  pokemon: MetaPokemon[]
+  tournaments: MetaTournament[]
+  fresh?: FreshStats
+  /** Règlement des statistiques classées (ajouté côté appli d'après `sources.smogon.regulation`) */
+  statsRegulation?: string
+}
 export type Meta = {
   updatedAt: string
   sources: {
