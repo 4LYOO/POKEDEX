@@ -33,6 +33,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - [x] Champions : statistiques du règlement en vigueur tirées de toutes les équipes de tournoi (priment sur Smogon en retard), noms ♀ de Limitless (0.26.1)
 - [x] Champions : données de Coup Critique — équipes publiées, sets stratégiques, points de stats, équipes proches (0.27.0)
 - [x] Champions : tier list, Méta, fiche méta, accueil et Mes stats sur les tournois du règlement en vigueur (0.28.0)
+- [x] Correctif : écran noir à la création d’une équipe Champions (hook appelé après un retour anticipé) (0.28.1)
 
 ## Règles du projet
 - Interface 100 % en français ; nom anglais en secondaire (classe `.en`). **Aucun émoji** dans l'UI.

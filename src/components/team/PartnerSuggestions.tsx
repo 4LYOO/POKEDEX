@@ -38,6 +38,7 @@ export function PartnerSuggestions({ core, team, meta, moves, items }: { core: C
   const navigate = useNavigate()
   const abilities = useDataFile<Named[]>('abilities.json')
   const community = useCoupCritique()
+  const importCC = useImportCC(core)
   const champions = useDataFile<{ regulations: { key: string; pokemon: number[] }[] }>('champions.json')
   const [view, setView] = useState('all')
   const [open, setOpen] = useState<number | null>(null)
@@ -105,7 +106,6 @@ export function PartnerSuggestions({ core, team, meta, moves, items }: { core: C
     setBusy(false)
     setOpen(null)
   }
-  const importCC = useImportCC(core)
   const itemName = (id: number | null | undefined) => (id ? (items?.find((x) => x.id === id)?.n.fr ?? '?') : null)
   const abilityName = (id: number | null | undefined) => (id ? (abilities?.find((x) => x.id === id)?.n.fr ?? '?') : null)
   const d = report.diagnosis
