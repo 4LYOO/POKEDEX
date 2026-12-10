@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { abilitiesInGen, type MoveData } from '../../data/fiche'
 import type { Core } from '../../data/schema'
 import type { ChampionsFormat, Member } from '../../team/model'
-import { CHAMPIONS_GEN, useMeta } from '../../champions/meta'
+import { CHAMPIONS_GEN, metaView, useMeta } from '../../champions/meta'
 import { baseOf, metaSet, spreadLabel } from '../../champions/sets'
 import { pct, pokemonName } from '../../champions/ui'
-import { ccPokemonUrl, setFromCC, useCoupCritique } from '../../champions/coupcritique'
+import { ccPokemonUrl, setFromCC, useCoupCritique, withCCSpreads } from '../../champions/coupcritique'
 import styles from '../../pages/pages.module.css'
 import px from '../pokedex/pokedex.module.css'
 import ch from '../../pages/champions.module.css'
@@ -35,12 +35,15 @@ export function MetaSets({
 }) {
   const meta = useMeta()
   const community = useCoupCritique()
-  const f = meta?.formats.find((x) => x.key === format)
+  const mv = metaView(meta, format)
+  const f = mv?.f
   const sp = core.pokemon.find((p) => p.id === member.pokemonId)?.sp
   const entries = (f?.pokemon ?? []).filter((e) => core.pokemon.find((p) => p.id === e.id)?.sp === sp)
   const preferred = entries.find((e) => e.id === (member.mega ?? member.pokemonId)) ?? entries[0]
   const [chosen, setChosen] = useState<number | null>(null)
-  const entry = entries.find((e) => e.id === chosen) ?? preferred
+  const picked = entries.find((e) => e.id === chosen) ?? preferred
+  // Statistiques de tournoi sans points de stats : répartitions des équipes Coup Critique
+  const entry = picked ? withCCSpreads(picked, community, format) : undefined
   const name = (list: { id: number; n: { fr: string } }[] | null | undefined, id: number) => list?.find((x) => x.id === id)?.n.fr ?? '…'
   // Sets stratégiques de Coup Critique de l'espèce (formes Méga comprises), règlement le plus récent d'abord
   const ccSets = (community?.sets ?? [])
@@ -86,7 +89,9 @@ export function MetaSets({
 
   return (
     <>
-      <h2 className={styles.sectionTitle}>Sets de la méta ({f.label.toLowerCase()})</h2>
+      <h2 className={styles.sectionTitle}>
+        Sets de la méta ({f.label.toLowerCase()}{mv?.fromTournaments ? `, tournois ${mv.regulation}` : ''})
+      </h2>
       <div className={`glass hud ${ch.block}`}>
         {entries.length > 1 && (
           <div className={px.segment} role="radiogroup" aria-label="Forme">
@@ -104,7 +109,7 @@ export function MetaSets({
           Appliquer le set le plus joué
         </button>
 
-        <span className="readout">Répartitions</span>
+        {entry.spreads.length > 0 && <span className="readout">Répartitions{entry.spreadSource === 'cc' ? ' (équipes Coup Critique)' : ''}</span>}
         {entry.spreads.slice(0, 4).map(([n, sp, share], i) => (
           <button key={i} className={ch.shareRow} onClick={() => save({ nature: n, evs: sp.map((v) => Math.min(32, v)) })}>
             <span className={ch.shareLabel}>

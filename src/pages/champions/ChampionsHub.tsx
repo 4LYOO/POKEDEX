@@ -4,7 +4,7 @@ import { db } from '../../db/db'
 import { useDataFile } from '../../data/hooks'
 import { useData } from '../../data/store'
 import { useTeams } from '../../team/store'
-import { useMeta } from '../../champions/meta'
+import { metaView, useMeta } from '../../champions/meta'
 import { FormatSwitch, fmtMonth, pct, pokemonName, useChampionsFormat } from '../../champions/ui'
 import { BallLoader } from '../../components/BallLoader'
 import { PokemonImage } from '../../components/pokedex/PokemonImage'
@@ -26,7 +26,8 @@ export function ChampionsHub() {
   const matches = useLiveQuery(() => db.matches.toArray(), [])
 
   if (!core || meta === null) return <BallLoader label="Chargement…" />
-  const f = meta?.formats.find((x) => x.key === format)
+  const mv = metaView(meta, format)
+  const f = mv?.f
   const myTeams = (teams ?? []).filter((t) => t.gameKey === 'champions')
   const myMatches = (matches ?? []).filter((m) => m.format === format)
   const wins = myMatches.filter((m) => m.result === 'win').length
@@ -66,11 +67,23 @@ export function ChampionsHub() {
           {champions?.regulations[0]?.to && ` · jusqu’au ${new Date(`${champions.regulations[0].to}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`}
         </span>
         <h2 className={ch.reg}>
-          Méta {meta ? fmtMonth(meta.sources.smogon.month) : ''}
-          {meta?.sources.smogon.regulation && meta.sources.smogon.regulation !== champions?.regulations[0]?.key && ` (règlement ${meta.sources.smogon.regulation})`}
+          {mv?.fromTournaments ? (
+            <>
+              Méta du règlement <span style={{ whiteSpace: 'nowrap' }}>{mv.regulation}</span>
+            </>
+          ) : (
+            <>
+              Méta {meta ? fmtMonth(meta.sources.smogon.month) : ''}
+              {meta?.sources.smogon.regulation && meta.sources.smogon.regulation !== champions?.regulations[0]?.key && ` (règlement ${meta.sources.smogon.regulation})`}
+            </>
+          )}
         </h2>
         <p className={ch.format}>
-          {f ? `${f.battles.toLocaleString('fr-FR')} combats classés analysés (joueurs ≥ ${meta!.sources.smogon.cutoff})` : 'Données de méta indisponibles'}
+          {!f
+            ? 'Données de méta indisponibles'
+            : mv?.fromTournaments
+              ? `${f.fresh!.teams.toLocaleString('fr-FR')} équipes de ${f.fresh!.tournaments} tournois analysées`
+              : `${f.battles.toLocaleString('fr-FR')} combats classés analysés (joueurs ≥ ${meta!.sources.smogon.cutoff})`}
         </p>
         <FormatSwitch value={format} onChange={setFormat} />
         {f && (

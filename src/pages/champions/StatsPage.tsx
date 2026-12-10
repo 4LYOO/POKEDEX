@@ -7,7 +7,7 @@ import { normalize } from '../../lib/search'
 import { uid } from '../../team/model'
 import { useTeams } from '../../team/store'
 import { useUndo } from '../../state/undo'
-import { useMeta } from '../../champions/meta'
+import { metaView, useMeta } from '../../champions/meta'
 import { BackTo, FormatSwitch, pct, pokemonName, useChampionsFormat } from '../../champions/ui'
 import { matchStats } from '../../champions/stats'
 import { BallLoader } from '../../components/BallLoader'
@@ -57,7 +57,7 @@ export function StatsPage() {
         <MatchForm
           format={format}
           teams={myTeams}
-          roster={meta?.formats.find((f) => f.key === format)?.pokemon.map((p) => p.id) ?? []}
+          roster={metaView(meta, format)?.f.pokemon.map((p) => p.id) ?? []}
           onDone={() => setAdding(false)}
         />
       ) : (

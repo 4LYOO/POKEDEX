@@ -32,6 +32,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - [x] Champions : partenaires suggérés approfondis — diagnostic, critères expliqués, tris, duos, équipes de tournoi proches (0.26.0)
 - [x] Champions : statistiques du règlement en vigueur tirées de toutes les équipes de tournoi (priment sur Smogon en retard), noms ♀ de Limitless (0.26.1)
 - [x] Champions : données de Coup Critique — équipes publiées, sets stratégiques, points de stats, équipes proches (0.27.0)
+- [x] Champions : tier list, Méta, fiche méta, accueil et Mes stats sur les tournois du règlement en vigueur (0.28.0)
 
 ## Règles du projet
 - Interface 100 % en français ; nom anglais en secondaire (classe `.en`). **Aucun émoji** dans l'UI.
@@ -212,7 +213,12 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
   dans `TeamPage`, partenaires suggérés `PartnerSuggestions` + `src/champions/partners.ts` (testé : diagnostic de l'équipe,
   critères notés et expliqués — synergie Smogon, tournois, défense talent compris, menaces du top 12, rôles absents,
   stratégies climat/champ/Distorsion `STRATEGIES`, popularité ; règlement en vigueur seulement ; duos ; équipes de tournoi
-  proches ; « Ajouter » prend un objet encore libre), `MetaSets` (sets de la méta applicables) dans `MemberPage`. L'onglet Champions reste actif.
+  proches ; « Ajouter » prend un objet encore libre), `MetaSets` (sets de la méta applicables) dans `MemberPage`.
+- Chiffres de référence : `metaView(meta, format)` (`src/champions/meta.ts`, testé) — tant que Smogon est en retard, `f.pokemon` =
+  statistiques des tournois du règlement en vigueur (`fromTournaments`), combats classés dans `ladder` (counters, répartitions,
+  cœurs, signalés « règlement précédent ») ; texte d'origine `viewSource`. À utiliser partout (hub, tier list, Méta, fiche méta,
+  Mes stats, `MetaSets`) plutôt que `meta.formats.find`. Répartitions manquantes (tournois) : `withCCSpreads` (Coup Critique).
+  Attaques de la page Méta : part des Pokémon qui la portent (somme des usages ÷ 6). L'onglet Champions reste actif.
 - Réseau de l'environnement de dev « POKEDEX » : GitHub, Poképédia, Coup Critique, Smogon, Limitless, Pikalytics,
   PokeTools, MunchStats, Bulbapedia, Serebii.
 

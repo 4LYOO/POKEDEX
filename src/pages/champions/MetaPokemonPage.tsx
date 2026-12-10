@@ -2,7 +2,8 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useDataFile, useMovesIndex } from '../../data/hooks'
 import { useData } from '../../data/store'
 import { typeKey } from '../../data/types'
-import { CHAMPIONS_RULES, tierOf, useMeta } from '../../champions/meta'
+import { CHAMPIONS_RULES, metaView, tierOf, useMeta } from '../../champions/meta'
+import { useCoupCritique, withCCSpreads } from '../../champions/coupcritique'
 import { memberFromMeta, spreadLabel } from '../../champions/sets'
 import { BackTo, FormatSwitch, pct, pokemonName, ShareRow, useChampionsFormat } from '../../champions/ui'
 import { createTeam, setMember, useTeams } from '../../team/store'
@@ -29,13 +30,20 @@ export function MetaPokemonPage() {
   const ballTransition = useBallTransition()
   const [format, setFormat] = useChampionsFormat()
   const teams = useTeams()
+  const community = useCoupCritique()
 
   if (!core || meta === null) return <BallLoader label="Chargement…" />
   const pid = Number(id)
   const p = core.pokemon.find((x) => x.id === pid)
-  const f = meta?.formats.find((x) => x.key === format)
+  const mv = metaView(meta, format)
+  const f = mv?.f
   const rank = f ? f.pokemon.findIndex((x) => x.id === pid) : -1
-  const entry = rank >= 0 ? f!.pokemon[rank] : undefined
+  const raw = rank >= 0 ? f!.pokemon[rank] : undefined
+  // Statistiques de tournoi sans points de stats : répartitions des équipes Coup Critique
+  const entry = raw ? withCCSpreads(raw, community, format) : undefined
+  const n = raw && 'n' in raw ? (raw.n as number) : null
+  // Combats classés du règlement précédent (counters, répartitions) quand les tournois sont la référence
+  const ladder = mv?.ladder?.pokemon.find((x) => x.id === pid)
   const name = (list: Named[] | null | undefined, i: number) => list?.find((x) => x.id === i)?.n.fr ?? '…'
   const nature = (i: number) => core.natures.find((n) => n.id === i)
 
@@ -59,14 +67,20 @@ export function MetaPokemonPage() {
           <PokemonImage id={pid} kind="art" />
         </span>
         <div className={ch.metaInfo}>
-          <span className="readout">{entry ? `N° ${rank + 1} · Tier ${tierOf(entry.usage)}` : 'Hors du top 150'}</span>
+          <span className="readout">
+            {entry ? `N° ${rank + 1} · Tier ${tierOf(entry.usage)}${mv?.fromTournaments ? ` · ${mv.regulation}` : ''}` : mv?.fromTournaments ? `Absent des tournois ${mv.regulation}` : 'Hors du top 150'}
+          </span>
           <h1>{pokemonName(core, pid)}</h1>
           <span className={ch.monTypes}>
             {p.t.map((t) => (
               <TypeChip key={t} type={typeKey(t)} size="sm" />
             ))}
           </span>
-          {entry && <span className={ch.metaUsage}>{pct(entry.usage)} des équipes</span>}
+          {entry && (
+            <span className={ch.metaUsage}>
+              {pct(entry.usage)} des équipes{n !== null ? ` de tournoi (${n} sur ${f!.fresh!.teams})` : ''}
+            </span>
+          )}
         </div>
       </section>
       <FormatSwitch value={format} onChange={setFormat} />
@@ -82,28 +96,39 @@ export function MetaPokemonPage() {
       {!entry ? (
         <div className={`glass hud ${styles.empty}`}>
           <h2>Peu joué dans ce format</h2>
-          <p>Ce Pokémon n’apparaît pas parmi les 150 plus utilisés.</p>
+          <p>
+            {mv?.fromTournaments
+              ? `Ce Pokémon n’apparaît dans aucune des ${f!.fresh!.teams} équipes publiées des tournois du règlement ${mv.regulation}.`
+              : 'Ce Pokémon n’apparaît pas parmi les 150 plus utilisés.'}
+          </p>
         </div>
       ) : (
         <>
-          <h2 className={styles.sectionTitle}>Répartitions (nature et points de stats)</h2>
-          <div className={`glass hud ${ch.block}`}>
-            {entry.spreads.map(([n, sp, share], i) => {
-              const stats = finalStats({ base: p.s, level: 50, evs: sp, ivs: [31, 31, 31, 31, 31, 31], nature: nature(n), rules: CHAMPIONS_RULES })
-              return (
-                <ShareRow
-                  key={i}
-                  label={
-                    <>
-                      <strong>{nature(n)?.n.fr}</strong> {spreadLabel(sp)}
-                      {stats && <small className={ch.statsLine}>{stats.join(' / ')}</small>}
-                    </>
-                  }
-                  share={share}
-                />
-              )
-            })}
-          </div>
+          {entry.natures && entry.natures.length > 0 && (
+            <>
+              <h2 className={styles.sectionTitle}>Natures (tournois {mv?.regulation})</h2>
+              <div className={`glass hud ${ch.block}`}>
+                {entry.natures.map(([nid, share]) => (
+                  <ShareRow key={nid} label={nature(nid)?.n.fr ?? '…'} share={share} />
+                ))}
+              </div>
+            </>
+          )}
+          {entry.spreads.length > 0 && (
+            <>
+              <h2 className={styles.sectionTitle}>
+                Répartitions (nature et points de stats){entry.spreadSource === 'cc' ? ' · Coup Critique' : ''}
+              </h2>
+              <Spreads spreads={entry.spreads} />
+              {entry.spreadSource === 'cc' && <p className={ch.source}>Les tournois ne publient pas les points de stats : répartitions des équipes publiées sur Coup Critique.</p>}
+            </>
+          )}
+          {mv?.fromTournaments && ladder && ladder.spreads.length > 0 && (
+            <>
+              <h2 className={styles.sectionTitle}>Répartitions en combats classés (règlement {mv.ladder!.statsRegulation})</h2>
+              <Spreads spreads={ladder.spreads.slice(0, 4)} />
+            </>
+          )}
 
           <h2 className={styles.sectionTitle}>Attaques</h2>
           <div className={`glass hud ${ch.block}`}>
@@ -126,7 +151,7 @@ export function MetaPokemonPage() {
             ))}
           </div>
 
-          <h2 className={styles.sectionTitle}>Partenaires fréquents</h2>
+          <h2 className={styles.sectionTitle}>Partenaires fréquents{mv?.fromTournaments ? ` (tournois ${mv.regulation})` : ''}</h2>
           <div className={ch.grid}>
             {entry.teammates.map(([t, share]) => (
               <button key={t} className={`glass ${ch.mon}`} onClick={() => navigate(`/champions/pokemon/${t}`)}>
@@ -139,11 +164,11 @@ export function MetaPokemonPage() {
             ))}
           </div>
 
-          {entry.counters.length > 0 && (
+          {(entry.counters.length ? entry.counters : (ladder?.counters ?? [])).length > 0 && (
             <>
-              <h2 className={styles.sectionTitle}>Ses counters</h2>
+              <h2 className={styles.sectionTitle}>Ses counters{!entry.counters.length ? ` (combats classés, règlement ${mv?.ladder?.statsRegulation})` : ''}</h2>
               <div className={`glass hud ${ch.block}`}>
-                {entry.counters.map(([c, score]) => (
+                {(entry.counters.length ? entry.counters : ladder!.counters).map(([c, score]) => (
                   <ShareRow key={c} label={pokemonName(core, c)} share={score} onClick={() => navigate(`/champions/pokemon/${c}`)} />
                 ))}
               </div>
@@ -152,5 +177,32 @@ export function MetaPokemonPage() {
         </>
       )}
     </>
+  )
+}
+
+function Spreads({ spreads }: { spreads: [number, number[], number][] }) {
+  const { core } = useData()
+  const { id } = useParams()
+  const p = core?.pokemon.find((x) => x.id === Number(id))
+  if (!core || !p) return null
+  return (
+    <div className={`glass hud ${ch.block}`}>
+      {spreads.map(([n, sp, share], i) => {
+        const nat = core.natures.find((x) => x.id === n)
+        const stats = finalStats({ base: p.s, level: 50, evs: sp, ivs: [31, 31, 31, 31, 31, 31], nature: nat, rules: CHAMPIONS_RULES })
+        return (
+          <ShareRow
+            key={i}
+            label={
+              <>
+                <strong>{nat?.n.fr}</strong> {spreadLabel(sp)}
+                {stats && <small className={ch.statsLine}>{stats.join(' / ')}</small>}
+              </>
+            }
+            share={share}
+          />
+        )
+      })}
+    </div>
   )
 }

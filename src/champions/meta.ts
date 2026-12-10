@@ -47,6 +47,32 @@ export type Meta = {
 
 export const useMeta = () => useDataFile<Meta>('meta/champions.json')
 
+/**
+ * Chiffres de référence d'un format. Tant que Smogon n'a publié que le règlement précédent, la méta est celle des
+ * équipes de tournoi du règlement en vigueur (`fresh`) ; les combats classés restent disponibles dans `ladder`.
+ */
+export type MetaView = {
+  /** Format dont `pokemon` est la référence (tournois du règlement en vigueur ou combats classés) */
+  f: MetaFormat
+  /** Vrai si `f.pokemon` vient des équipes de tournoi du règlement en vigueur */
+  fromTournaments: boolean
+  /** Règlement des chiffres de `f.pokemon` */
+  regulation?: string
+  /** Combats classés du règlement précédent, quand ils ne sont plus la référence */
+  ladder?: MetaFormat
+}
+export function metaView(meta: Meta | null | undefined, key: ChampionsFormat): MetaView | undefined {
+  const f0 = meta?.formats.find((x) => x.key === key)
+  if (!f0 || !meta) return undefined
+  const ladderReg = meta.sources.smogon.regulation
+  const fresh = f0.fresh
+  if (fresh?.teams && ladderReg && ladderReg !== fresh.regulation) {
+    const pokemon = [...fresh.pokemon].sort((a, b) => b.usage - a.usage)
+    return { f: { ...f0, pokemon, statsRegulation: fresh.regulation }, fromTournaments: true, regulation: fresh.regulation, ladder: { ...f0, statsRegulation: ladderReg } }
+  }
+  return { f: { ...f0, statsRegulation: ladderReg }, fromTournaments: false, regulation: ladderReg }
+}
+
 export const CHAMPIONS_GEN = 9
 export const CHAMPIONS_RULES = gameRules('champions', CHAMPIONS_GEN)
 

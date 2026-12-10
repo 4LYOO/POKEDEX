@@ -105,8 +105,9 @@ export function setFromCC(core: Core, s: CCSet): Partial<Member> {
  * Répartition (nature, points de stats) la plus fréquente d'un Pokémon dans les équipes publiées, sinon celle du set
  * stratégique le plus récent du format : complète les statistiques de tournoi, qui n'ont pas les points.
  */
-export function ccSpread(cc: CoupCritique | null | undefined, id: number, format: ChampionsFormat): [number, number[], number] | null {
-  if (!cc) return null
+/** Répartitions (nature, points de stats, part) d'un Pokémon dans les équipes Coup Critique du format, de la plus fréquente à la moins fréquente. */
+export function ccSpreads(cc: CoupCritique | null | undefined, id: number, format: ChampionsFormat): [number, number[], number][] {
+  if (!cc) return []
   const counts = new Map<string, { nature: number; sp: number[]; n: number }>()
   let total = 0
   for (const t of cc.teams)
@@ -119,8 +120,30 @@ export function ccSpread(cc: CoupCritique | null | undefined, id: number, format
           c.n++
           counts.set(key, c)
         }
-  const best = [...counts.values()].sort((a, b) => b.n - a.n)[0]
-  if (best) return [best.nature, best.sp, best.n / total]
+  return [...counts.values()].sort((a, b) => b.n - a.n).map((c) => [c.nature, c.sp, c.n / total])
+}
+
+/** Répartition la plus fréquente dans les équipes Coup Critique, sinon celle du set stratégique le plus récent. */
+export function ccSpread(cc: CoupCritique | null | undefined, id: number, format: ChampionsFormat): [number, number[], number] | null {
+  if (!cc) return null
+  const best = ccSpreads(cc, id, format)[0]
+  if (best) return best
   const set = cc.sets.filter((s) => s.pokemon === id && s.format === format && s.natures[0] && s.sp.some((v) => v > 0)).sort((a, b) => b.regulation.localeCompare(a.regulation) || b.date.localeCompare(a.date))[0]
   return set ? [set.natures[0], set.sp, 1] : null
+}
+
+/**
+ * Entrée de méta complétée des répartitions de Coup Critique quand elle n'en a pas (statistiques de tournoi :
+ * points de stats non publiés). `spreadSource` indique d'où viennent les répartitions.
+ */
+export function withCCSpreads<T extends { id: number; spreads: [number, number[], number][] }>(
+  entry: T,
+  cc: CoupCritique | null | undefined,
+  format: ChampionsFormat,
+): T & { spreadSource: 'meta' | 'cc' | null } {
+  if (entry.spreads.length) return { ...entry, spreadSource: 'meta' }
+  const list = ccSpreads(cc, entry.id, format)
+  if (list.length) return { ...entry, spreads: list, spreadSource: 'cc' }
+  const one = ccSpread(cc, entry.id, format)
+  return one ? { ...entry, spreads: [one], spreadSource: 'cc' } : { ...entry, spreadSource: null }
 }

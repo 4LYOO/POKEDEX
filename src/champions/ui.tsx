@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Core } from '../data/schema'
+import type { Meta, MetaView } from './meta'
 import { IconBack } from '../components/icons'
 import type { ChampionsFormat } from '../team/model'
 import styles from '../pages/pages.module.css'
@@ -99,6 +100,16 @@ export function statsLag(meta: { sources: { smogon: { regulation?: string }; lim
   return stats && current && stats !== current
     ? `Statistiques du règlement ${stats} : celles du règlement ${current}, en vigueur, seront publiées le mois prochain. Les tournois sont ceux du règlement ${current}.`
     : null
+}
+/**
+ * Origine des chiffres de la méta, en une phrase : équipes de tournoi du règlement en vigueur (quand Smogon est en
+ * retard) ou combats classés Smogon.
+ */
+export function viewSource(meta: Meta, view: MetaView): string {
+  const fr = view.f.fresh
+  if (view.fromTournaments && fr)
+    return `Chiffres tirés des ${fr.teams.toLocaleString('fr-FR')} équipes publiées de ${fr.tournaments} tournois du règlement ${fr.regulation} (Limitless, tournois d’au moins 16 joueurs). Smogon publiera les combats classés du règlement ${fr.regulation} le mois prochain.`
+  return `Combats classés des joueurs ≥ ${meta.sources.smogon.cutoff} (${fmtMonth(meta.sources.smogon.month)}${view.regulation ? `, règlement ${view.regulation}` : ''}).`
 }
 /** « tournois du règlement M-D (depuis le 2 décembre) » ou « tournois des 45 derniers jours » */
 export function tournamentsScope(meta: { sources: { limitless: { days: number; regulation?: string | null; since?: string | null } } }) {

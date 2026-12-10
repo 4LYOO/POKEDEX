@@ -1,8 +1,10 @@
 import { useNavigate, useParams } from 'react-router-dom'
 import { useDataFile, useMovesIndex } from '../../data/hooks'
 import { useData } from '../../data/store'
-import { aggregate, CHAMPIONS_RULES, teamTags, useMeta, type MetaTeam } from '../../champions/meta'
-import { BackTo, FormatSwitch, fmtDate, fmtMonth, pokemonName, ShareRow, statsLag, tournamentsScope, useChampionsFormat } from '../../champions/ui'
+import { aggregate, CHAMPIONS_RULES, metaView, teamTags, useMeta, type MetaTeam } from '../../champions/meta'
+import { BackTo, FormatSwitch, fmtDate, fmtMonth, pokemonName, ShareRow, statsLag, tournamentsScope, useChampionsFormat, viewSource } from '../../champions/ui'
+import { useCoupCritique } from '../../champions/coupcritique'
+import { CCTeamRow, useImportCC } from '../../components/team/CCTeamRow'
 import { baseOf, megaForItem } from '../../champions/sets'
 import { createTeam, updateTeam } from '../../team/store'
 import { newMember } from '../../team/newMember'
@@ -24,16 +26,27 @@ export function MetaPage() {
   const moves = useMovesIndex(true)
   const navigate = useNavigate()
   const [format, setFormat] = useChampionsFormat()
+  const community = useCoupCritique()
+  const importCC = useImportCC(core!)
 
   if (!core || meta === null) return <BallLoader label="Chargement…" />
-  const f = meta?.formats.find((x) => x.key === format)
+  const mv = metaView(meta, format)
+  const f = mv?.f
+  // Équipes publiées sur Coup Critique pour le règlement en vigueur, les plus récentes d'abord
+  const ccTeams = (community?.teams ?? []).filter((t) => t.format === format).sort((a, b) => Number(b.certified) - Number(a.certified) || b.date.localeCompare(a.date))
 
   return (
     <>
       <BackTo to="/champions" />
       <PageTitle code="04.3">Méta et tournois</PageTitle>
-      <p className={styles.subtitle}>{meta ? `Combats classés de ${fmtMonth(meta.sources.smogon.month)} et ${tournamentsScope(meta)}.` : ''}</p>
-      {statsLag(meta) && <p className={styles.subtitle}>{statsLag(meta)}</p>}
+      <p className={styles.subtitle}>
+        {meta && mv
+          ? mv.fromTournaments
+            ? viewSource(meta, mv)
+            : `Combats classés de ${fmtMonth(meta.sources.smogon.month)} et ${tournamentsScope(meta)}.`
+          : ''}
+      </p>
+      {!mv?.fromTournaments && statsLag(meta) && <p className={styles.subtitle}>{statsLag(meta)}</p>}
       <FormatSwitch value={format} onChange={setFormat} />
       {!f ? (
         <div className={`glass hud ${styles.empty}`}>
@@ -67,7 +80,22 @@ export function MetaPage() {
             </div>
           )}
 
-          <h2 className={styles.sectionTitle}>Pokémon les plus joués</h2>
+          {ccTeams.length > 0 && (
+            <>
+              <h2 className={styles.sectionTitle}>Équipes publiées sur Coup Critique</h2>
+              <div className={`glass hud ${ch.block}`}>
+                {ccTeams.slice(0, 8).map((t) => (
+                  <CCTeamRow key={t.id} team={t} onImport={importCC} />
+                ))}
+              </div>
+              <p className={ch.source}>
+                {ccTeams.length} équipe{ccTeams.length > 1 ? 's' : ''} du règlement {community!.regulation} publiée{ccTeams.length > 1 ? 's' : ''} par la communauté Coup Critique
+                {ccTeams.length > 8 ? ' (les 8 plus récentes)' : ''}. « Importer » reprend leurs sets complets, points de stats compris ; descriptions et conseils des auteurs sur le site.
+              </p>
+            </>
+          )}
+
+          <h2 className={styles.sectionTitle}>Pokémon les plus joués{mv?.fromTournaments ? ` (règlement ${mv.regulation})` : ''}</h2>
           <div className={`glass hud ${ch.block}`}>
             {f.pokemon.slice(0, 30).map((p, i) => (
               <ShareRow
@@ -97,10 +125,15 @@ export function MetaPage() {
           <h2 className={styles.sectionTitle}>Attaques les plus jouées</h2>
           <div className={`glass hud ${ch.block}`}>
             {aggregate(f, 'moves').map(([id, share]) => (
-              <ShareRow key={id} label={moves?.find((x) => x.id === id)?.n.fr ?? '…'} share={share} onClick={() => navigate(`/index/attaques/${id}`)} />
+              // Six Pokémon par équipe : part des Pokémon qui portent l'attaque
+              <ShareRow key={id} label={moves?.find((x) => x.id === id)?.n.fr ?? '…'} share={share / 6} onClick={() => navigate(`/index/attaques/${id}`)} />
             ))}
           </div>
-          <p className={ch.source}>Part des équipes où l’objet ou l’attaque apparaît (estimation : somme des usages).</p>
+          <p className={ch.source}>
+            {mv?.fromTournaments
+              ? `Objets : part des ${f.fresh!.teams} équipes de tournoi du règlement ${mv.regulation} qui en tiennent un. Attaques : part des Pokémon qui la portent.`
+              : 'Objets : part des équipes qui en tiennent un. Attaques : part des Pokémon qui la portent (estimations d’après les usages).'}
+          </p>
         </>
       )}
     </>

@@ -1,3 +1,4 @@
+import { ccSpreads, useCoupCritique } from '../../champions/coupcritique'
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { MoveData } from '../../data/fiche'
@@ -16,6 +17,7 @@ type Named = { id: number; n: { fr: string }; cat?: string }
 /** Aide à la construction pour Pokémon Champions : règles, menaces de la méta, vitesse, partenaires. */
 export function ChampionsPanel({ core, team, moves, items }: { core: Core; team: Team; moves: MoveData[] | null | undefined; items: Named[] | null | undefined }) {
   const meta = useMeta()
+  const community = useCoupCritique()
   const navigate = useNavigate()
   const format = team.format ?? 'doubles'
   const f0 = meta?.formats.find((x) => x.key === format)
@@ -42,7 +44,8 @@ export function ChampionsPanel({ core, team, moves, items }: { core: Core; team:
     // Top 15 du règlement en vigueur (tournois) si les statistiques classées sont en retard ; répartition classée si connue
     ...((lag ? f!.fresh!.pokemon : f?.pokemon)?.slice(0, 15).map((t) => {
       const p = core.pokemon.find((x) => x.id === t.id)!
-      const spread = f?.pokemon.find((x) => x.id === t.id)?.spreads[0]
+      // Règlement en vigueur : répartition des équipes Coup Critique d'abord, sinon celle des combats classés
+      const spread = (lag ? ccSpreads(community, t.id, format)[0] : undefined) ?? f?.pokemon.find((x) => x.id === t.id)?.spreads[0]
       return {
         id: t.id,
         speed: speedOf(core, p, spread?.[1] ?? [0, 0, 0, 0, 0, 0], spread?.[0] ?? t.natures?.[0]?.[0] ?? null),

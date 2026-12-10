@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useData } from '../../data/store'
 import { typeKey } from '../../data/types'
-import { cores, tierOf, TIERS, tournamentCores, useMeta } from '../../champions/meta'
-import { BackTo, FormatSwitch, fmtMonth, pct, pokemonName, statsLag, useChampionsFormat } from '../../champions/ui'
+import { cores, metaView, tierOf, TIERS, tournamentCores, useMeta } from '../../champions/meta'
+import { BackTo, FormatSwitch, pct, pokemonName, statsLag, useChampionsFormat, viewSource } from '../../champions/ui'
 import { BallLoader } from '../../components/BallLoader'
 import { PokemonImage } from '../../components/pokedex/PokemonImage'
 import { PageTitle } from '../../components/ui/PageTitle'
@@ -23,17 +23,18 @@ export function TierListPage() {
   const [view, setView] = useState<View>('pokemon')
 
   if (!core || meta === null) return <BallLoader label="Chargement…" />
-  const f = meta?.formats.find((x) => x.key === format)
+  const mv = metaView(meta, format)
+  const f = mv?.f
 
   return (
     <>
       <BackTo to="/champions" />
       <PageTitle code="04.2">Tier list</PageTitle>
       <p className={styles.subtitle}>
-        Classement par taux d’utilisation chez les joueurs les mieux classés
-        {meta ? ` (≥ ${meta.sources.smogon.cutoff}, ${fmtMonth(meta.sources.smogon.month)})` : ''}.
+        {mv?.fromTournaments ? 'Classement par part des équipes de tournoi.' : 'Classement par taux d’utilisation chez les joueurs les mieux classés.'}
+        {meta && mv ? ` ${viewSource(meta, mv)}` : ''}
       </p>
-      {statsLag(meta) && <p className={styles.subtitle}>{statsLag(meta)}</p>}
+      {!mv?.fromTournaments && statsLag(meta) && <p className={styles.subtitle}>{statsLag(meta)}</p>}
       <FormatSwitch value={format} onChange={setFormat} />
       <div className={px.segment} role="radiogroup" aria-label="Classement">
         <button role="radio" aria-checked={view === 'pokemon'} onClick={() => setView('pokemon')}>
@@ -73,7 +74,10 @@ export function TierListPage() {
                           <TypeChip key={ty} type={typeKey(ty)} size="sm" />
                         ))}
                       </span>
-                      <span className={ch.usage}>{pct(p.usage)}</span>
+                      <span className={ch.usage}>
+                        {pct(p.usage)}
+                        {'n' in p && <small> · {String(p.n)} éq.</small>}
+                      </span>
                     </button>
                   )
                 })}
@@ -83,9 +87,17 @@ export function TierListPage() {
         })
       ) : (
         <>
+          {mv?.fromTournaments && (
+            <>
+              <h2 className={styles.sectionTitle}>
+                En tournoi, règlement {mv.regulation} ({f.fresh!.teams} équipes)
+              </h2>
+              <CoreList list={cores(f)} />
+            </>
+          )}
           {f.tournaments.length > 0 && (
             <>
-              <h2 className={styles.sectionTitle}>En tournoi (top 16 de {f.tournaments.length} tournois)</h2>
+              <h2 className={styles.sectionTitle}>Dans le top 16 de {f.tournaments.length} grands tournois</h2>
               <div className={`glass hud ${ch.coreList}`}>
                 {tournamentCores(f.tournaments).map((c, i) => (
                   <div key={`${c.a}-${c.b}`} className={ch.coreRow}>
@@ -100,22 +112,28 @@ export function TierListPage() {
               </div>
             </>
           )}
-          <h2 className={styles.sectionTitle}>En combats classés</h2>
-          <div className={`glass hud ${ch.coreList}`}>
-            {cores(f).map((c, i) => (
-              <div key={`${c.a}-${c.b}`} className={ch.coreRow}>
-                <span className={ch.coreRank}>{i + 1}</span>
-                <CorePair a={c.a} b={c.b} />
-                <span className={ch.coreStat}>
-                  {pct(c.share)}
-                  <small>des équipes</small>
-                </span>
-              </div>
-            ))}
-          </div>
+          <h2 className={styles.sectionTitle}>En combats classés{mv?.ladder ? ` (règlement ${mv.ladder.statsRegulation}, précédent)` : ''}</h2>
+          <CoreList list={cores(mv?.ladder ?? f)} />
         </>
       )}
     </>
+  )
+}
+
+function CoreList({ list }: { list: { a: number; b: number; share: number }[] }) {
+  return (
+    <div className={`glass hud ${ch.coreList}`}>
+      {list.map((c, i) => (
+        <div key={`${c.a}-${c.b}`} className={ch.coreRow}>
+          <span className={ch.coreRank}>{i + 1}</span>
+          <CorePair a={c.a} b={c.b} />
+          <span className={ch.coreStat}>
+            {pct(c.share)}
+            <small>des équipes</small>
+          </span>
+        </div>
+      ))}
+    </div>
   )
 }
 
