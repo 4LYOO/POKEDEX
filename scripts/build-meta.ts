@@ -41,12 +41,20 @@ export const toId = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
 type Named = { id: number; n: { en: string } }
 type CorePokemon = { id: number; key: string; sp: number; def?: boolean }
 
+/** Noms propres à un site → clé PokéAPI (formes sans variété distincte : forme de base). */
+const ALIAS: Record<string, string> = {
+  greninjabond: 'greninja-battle-bond',
+  sinistchamasterpiece: 'sinistcha',
+  poltchageistartisan: 'poltchageist',
+}
+
 export function pokemonResolver(pokemon: CorePokemon[], species: { id: number; n: { en: string } }[]) {
   const byKey = new Map(pokemon.map((p) => [toId(p.key), p.id]))
   const defaultOf = new Map(pokemon.filter((p) => p.def).map((p) => [p.sp, p.id]))
   const speciesByName = new Map(species.map((s) => [toId(s.n.en), s.id]))
   const keys = [...byKey.keys()]
-  return (name: string): number | null => {
+  return (raw: string): number | null => {
+    const name = ALIAS[toId(raw)] ?? raw
     // « Indeedee-F », « indeedee-f », « Indeedee ♀ » → indeedee-female
     const full = toId(
       name
@@ -81,7 +89,7 @@ export function megaResolver(pokemon: (CorePokemon & { kind?: string })[], items
   }
 }
 
-const nameIndex = (list: Named[]) => {
+export const nameIndex = (list: Named[]) => {
   const m = new Map(list.map((x) => [toId(x.n.en), x.id]))
   return (name: string) => m.get(toId(name)) ?? null
 }

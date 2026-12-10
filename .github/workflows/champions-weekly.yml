@@ -39,20 +39,22 @@ jobs:
       - run: npm run data:json
       # 2. Méta : dernières statistiques Smogon publiées, tournois Limitless du règlement en vigueur
       - run: npm run meta -- --auto
+      # 3. Coup Critique : équipes publiées du règlement en vigueur et sets stratégiques
+      - run: npm run coupcritique
       - run: npm test
 
-      # 3. Enregistrement dans main puis redéploiement du site
+      # 4. Enregistrement dans main puis redéploiement du site
       - name: Enregistrer et redéployer
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet -- data/source.json data/meta/champions.json; then
+          if git diff --quiet -- data/source.json data/meta/champions.json data/meta/coupcritique.json; then
             echo "Rien de nouveau cette semaine."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/source.json data/meta/champions.json
+          git add data/source.json data/meta/champions.json data/meta/coupcritique.json
           git commit -m "Champions : mise à jour hebdomadaire ($(date -u +%Y-%m-%d))"
           git push origin HEAD:main
           gh workflow run deploy.yml --ref main

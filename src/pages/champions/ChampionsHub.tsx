@@ -111,7 +111,7 @@ export function ChampionsHub() {
         </a>
       </div>
       <p className={ch.source}>
-        Sources enregistrées dans l’appli (aucune connexion à ces sites) : statistiques Smogon / Pokémon Showdown, tournois Limitless
+        Sources enregistrées dans l’appli (aucune connexion à ces sites) : statistiques Smogon / Pokémon Showdown, tournois Limitless, équipes et sets de Coup Critique
         {meta ? ` · relevé du ${new Date(meta.updatedAt).toLocaleDateString('fr-FR')}` : ''}.
       </p>
     </>

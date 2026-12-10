@@ -31,6 +31,7 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
 - [x] Champions : règlement M-D (mise à jour de décembre 2026), changements décrits, mise à jour hebdomadaire automatique (0.25.0)
 - [x] Champions : partenaires suggérés approfondis — diagnostic, critères expliqués, tris, duos, équipes de tournoi proches (0.26.0)
 - [x] Champions : statistiques du règlement en vigueur tirées de toutes les équipes de tournoi (priment sur Smogon en retard), noms ♀ de Limitless (0.26.1)
+- [x] Champions : données de Coup Critique — équipes publiées, sets stratégiques, points de stats, équipes proches (0.27.0)
 
 ## Règles du projet
 - Interface 100 % en français ; nom anglais en secondaire (classe `.en`). **Aucun émoji** dans l'UI.
@@ -193,8 +194,15 @@ On avance étape par étape (section 8), en faisant valider chaque étape par l'
   nom affiché (« Indeedee ♀ »).
 - Méta compétitive : `scripts/build-meta.ts` (`npm run meta`, après `npm run data:json`) → `data/meta/champions.json`
   (versionné, copié dans `public/data/meta/` par build-data). Sources : statistiques Smogon (mois et seuil figés dans
-  `data/source.json` → `smogonStats`), tournois Limitless (API publique documentée). Ne pas lire l'API interne de
-  Coup Critique (refusé) : l'appli propose seulement un lien vers le site.
+  `data/source.json` → `smogonStats`), tournois Limitless (API publique documentée).
+- Coup Critique (à la demande de l'utilisateur) : `scripts/build-coupcritique.ts` (`npm run coupcritique`, après `npm run meta`)
+  lit seulement les **pages publiques** (`/entity/teams`, `/entity/pokemons/<id>` autorisées par robots.txt ; données Next.js
+  `self.__next_f`, cache `.cache/cc`, 1 requête/s) → `data/meta/coupcritique.json` : équipes du règlement en vigueur
+  (sets complets, points de stats, archétypes, certifiées, favoris) et sets stratégiques des Pokémon (`tier.champions`).
+  On ne garde que des données de jeu, jamais les textes des auteurs (descriptions, analyses) : l'appli renvoie vers le site
+  (`ccTeamUrl`, `ccPokemonUrl`). Côté appli `src/champions/coupcritique.ts` : critère « Coup Critique » des partenaires,
+  points de stats quand les tournois n'en publient pas (`ccSpread`), sets stratégiques (cartes de partenaires, `MetaSets`),
+  « Équipes Coup Critique proches de la vôtre » (import). Inclus dans la mise à jour hebdomadaire.
 - Onglet Champions = hub (`src/pages/champions/`) : Team Builder (`/champions/equipes`), Tier list (Pokémon par
   usage, cœurs d'équipe), Méta et tournois (`/champions/tournois/:id`, import d'équipe), fiche méta
   (`/champions/pokemon/:id`), Mes stats (journal `matches`, Dexie v4), Règlement (`ChampionsRulesPage`), Pokémon

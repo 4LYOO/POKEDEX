@@ -8,6 +8,7 @@ import { chartForGen, effectiveness, typesInGen } from '../data/logic'
 import type { Core, Pokemon } from '../data/schema'
 import { defenseTable, memberMultiplier } from '../team/analysis'
 import type { Member } from '../team/model'
+import { ccSpread, tagLabel, type CCSet, type CCTeam, type CoupCritique } from './coupcritique'
 import { CHAMPIONS_GEN, CHAMPIONS_RULES, metaFor, type FreshPokemon, type MetaFormat, type MetaPokemon } from './meta'
 
 // ---------------------------------------------------------------- Rôles et stratégies
@@ -99,7 +100,7 @@ export const STRATEGIES: Strategy[] = [
 
 // ---------------------------------------------------------------- Résultats
 
-export type ReasonKind = 'synergy' | 'tournament' | 'defense' | 'offense' | 'role' | 'strategy' | 'usage' | 'warning'
+export type ReasonKind = 'synergy' | 'tournament' | 'community' | 'defense' | 'offense' | 'role' | 'strategy' | 'usage' | 'warning'
 /** `short` : version courte pour les duos (« Résiste à Électrik », « Intimidation »). */
 export type Reason = { kind: ReasonKind; text: string; points: number; short?: string }
 /** `cover` : multiplicateur reçu pour chaque faiblesse partagée de l'équipe. */
@@ -116,6 +117,8 @@ export type Partner = {
   cover: Record<number, number>
   set: MetaPokemon
   source: string
+  /** Sets stratégiques de Coup Critique pour ce Pokémon (format de l'équipe, règlement le plus récent d'abord) */
+  ccSets: CCSet[]
 }
 export type Combo = { ids: [number, number]; score: number; reasons: string[] }
 export type SimilarTeam = { tournament: string; tournamentName: string; placing: number; player: string; players: number; shared: number[]; others: number[] }
@@ -125,11 +128,14 @@ export type Diagnosis = {
   missingRoles: string[]
   strategies: { label: string; setters: number[] }[]
 }
-export type PartnerReport = { diagnosis: Diagnosis; partners: Partner[]; combos: Combo[]; similar: SimilarTeam[] }
+/** Équipe publiée sur Coup Critique qui partage des Pokémon avec l'équipe */
+export type SimilarCC = { team: CCTeam; shared: number[]; others: number[] }
+export type PartnerReport = { diagnosis: Diagnosis; partners: Partner[]; combos: Combo[]; similar: SimilarTeam[]; similarCC: SimilarCC[] }
 
 export const KIND_LABEL: Record<ReasonKind, string> = {
   synergy: 'Synergie',
   tournament: 'Tournois',
+  community: 'Coup Critique',
   defense: 'Défense',
   offense: 'Attaque',
   role: 'Rôle',
@@ -150,6 +156,8 @@ type Input = {
   /** Variétés apparues avec le règlement en vigueur */
   newcomers?: Set<number>
   names: { pokemon: (id: number) => string; type: (id: number) => string; move: (id: number) => string; ability: (id: number) => string }
+  /** Équipes publiées et sets stratégiques de Coup Critique */
+  community?: CoupCritique | null
 }
 
 const pctFr = (x: number) => `${Math.round(x * 100)} %`
@@ -200,7 +208,10 @@ function abuses(s: Strategy, p: Pokemon, kit: Kit): boolean {
 
 // ---------------------------------------------------------------- Calcul
 
-export function partnerReport({ core, meta, members, format, moves, abilityKey, allowed, newcomers, names }: Input, limit = 24): PartnerReport {
+export function partnerReport({ core, meta, members, format, moves, abilityKey, allowed, newcomers, names, community }: Input, limit = 24): PartnerReport {
+  const ccTeams = (community?.teams ?? []).filter((t) => t.format === format)
+  const ccSetsOf = (id: number) =>
+    (community?.sets ?? []).filter((x) => x.pokemon === id && x.format === format).sort((a, b) => b.regulation.localeCompare(a.regulation) || b.date.localeCompare(a.date))
   // Statistiques classées (Smogon) d'un règlement antérieur : les tournois du règlement en vigueur prennent le relais
   const fresh = meta.fresh && meta.fresh.teams > 0 ? meta.fresh : null
   const lag = !!fresh && !!meta.statsRegulation && meta.statsRegulation !== fresh.regulation
@@ -250,8 +261,12 @@ export function partnerReport({ core, meta, members, format, moves, abilityKey, 
     const fr = freshOf(cid)
     // Set retenu : tournois du règlement en vigueur (assez d'équipes) si les statistiques classées sont en retard
     const useFresh = !!fr && (lag ? fr.n >= 8 || !ranked0 : !ranked0)
-    const e: MetaPokemon = useFresh ? { ...fr!, spreads: ranked0?.spreads ?? [] } : ranked0!
-    const source = useFresh ? `${fr!.n} équipes de tournoi ${fresh!.regulation}` : `combats classés${lag ? ` du règlement ${meta.statsRegulation}` : ''}`
+    // Statistiques de tournoi sans points de stats : répartition des équipes ou sets de Coup Critique si connue
+    const cs = useFresh && !ranked0?.spreads.length ? ccSpread(community, cid, format) : null
+    const e: MetaPokemon = useFresh ? { ...fr!, spreads: ranked0?.spreads.length ? ranked0.spreads : cs ? [cs] : [] } : ranked0!
+    const source =
+      (useFresh ? `${fr!.n} équipes de tournoi ${fresh!.regulation}` : `combats classés${lag ? ` du règlement ${meta.statsRegulation}` : ''}`) +
+      (cs ? ' · points de stats : Coup Critique' : '')
     const kit = kitOfMeta(e, moves, abilityKey)
     const reasons: Reason[] = []
     const add = (kind: ReasonKind, points: number, text: string, short?: string) => reasons.push({ kind, points, text, short })
@@ -361,6 +376,27 @@ export function partnerReport({ core, meta, members, format, moves, abilityKey, 
     for (const { s, abusers } of wantedSetters)
       if (provides(kit, s.setters)) add('strategy', 3, `Met en place : ${s.label}, dont profite${abusers.length > 1 ? 'nt' : ''} ${list(abusers.map(names.pokemon))}`, `Lance : ${s.label}`)
 
+    // Coup Critique : équipes publiées du règlement en vigueur qui l'associent à des membres de l'équipe
+    if (members.length && ccTeams.length) {
+      const withTeam = ccTeams
+        .map((t) => ({ t, species: new Set(t.members.map((x) => speciesOf(x.p))) }))
+        .filter((x) => x.species.has(p.sp))
+        .map((x) => ({ ...x, common: memberKits.filter(({ form }) => x.species.has(form.sp)).map(({ form }) => form.id) }))
+        .filter((x) => x.common.length > 0)
+      if (withTeam.length) {
+        const mates = [...new Set(withTeam.flatMap((x) => x.common))]
+        const tags = new Map<string, number>()
+        for (const x of withTeam) for (const tag of x.t.tags) if (tag !== 'gimmick') tags.set(tag, (tags.get(tag) ?? 0) + 1)
+        const archetypes = [...tags].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([tag]) => tagLabel(tag))
+        const certified = withTeam.filter((x) => x.t.certified).length
+        add(
+          'community',
+          Math.min(4, withTeam.reduce((a, x) => a + x.common.length * (x.t.certified ? 1.5 : 0.8), 0)),
+          `Avec ${list(mates.map(names.pokemon))} dans ${withTeam.length} équipe${withTeam.length > 1 ? 's' : ''} publiée${withTeam.length > 1 ? 's' : ''} sur Coup Critique${certified ? ` (dont ${certified} certifiée${certified > 1 ? 's' : ''})` : ''}${archetypes.length ? ` · ${archetypes.join(', ')}` : ''}`,
+        )
+      }
+    }
+
     // Popularité
     if (lag && fr) add('usage', fr.usage * 4, `Dans ${pctFr(fr.usage)} des équipes de tournoi ${fresh!.regulation} (${fresh!.teams} équipes analysées)`)
     else if (ranked0)
@@ -379,7 +415,7 @@ export function partnerReport({ core, meta, members, format, moves, abilityKey, 
     const score = reasons.reduce((a, r) => a + r.points, 0)
     // Sans lien avec l'équipe, seule la popularité compte : écarté s'il reste un critère positif ailleurs
     if (members.length && reasons.every((r) => r.kind === 'usage' || r.kind === 'warning')) continue
-    partners.push({ id: cid, score, reasons: reasons.filter((r) => r.points !== 0).sort((a, b) => Math.abs(b.points) - Math.abs(a.points)), by, cover, set: e, source })
+    partners.push({ id: cid, score, reasons: reasons.filter((r) => r.points !== 0).sort((a, b) => Math.abs(b.points) - Math.abs(a.points)), by, cover, set: e, source, ccSets: ccSetsOf(cid) })
   }
   partners.sort((a, b) => b.score - a.score)
   // Une seule forme par espèce (Méga ou non) : la mieux notée
@@ -458,5 +494,14 @@ export function partnerReport({ core, meta, members, format, moves, abilityKey, 
     partners: unique.slice(0, limit),
     combos: combos.slice(0, 4),
     similar,
+    // Équipes Coup Critique : au moins 2 Pokémon en commun (1 si l'équipe n'en a qu'un), certifiées et favorites d'abord
+    similarCC: members.length
+      ? ccTeams
+          .map((team) => ({ team, shared: team.members.filter((x) => present.has(speciesOf(x.p))).map((x) => x.p) }))
+          .filter((x) => x.shared.length >= Math.min(2, members.length))
+          .sort((a, b) => b.shared.length - a.shared.length || Number(b.team.certified) - Number(a.team.certified) || b.team.favorites - a.team.favorites || b.team.date.localeCompare(a.team.date))
+          .slice(0, 4)
+          .map((x) => ({ ...x, others: x.team.members.filter((m) => !present.has(speciesOf(m.p))).map((m) => m.p) }))
+      : [],
   }
 }

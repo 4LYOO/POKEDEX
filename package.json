@@ -1,7 +1,7 @@
 {
   "name": "pokedex",
   "private": true,
-  "version": "0.26.1",
+  "version": "0.27.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -16,7 +16,8 @@
     "meta": "NODE_USE_ENV_PROXY=1 node scripts/build-meta.ts",
     "pokepedia": "NODE_USE_ENV_PROXY=1 node scripts/build-pokepedia.ts",
     "world": "NODE_USE_ENV_PROXY=1 node scripts/build-world.ts",
-    "maps": "NODE_USE_ENV_PROXY=1 node scripts/build-maps.ts"
+    "maps": "NODE_USE_ENV_PROXY=1 node scripts/build-maps.ts",
+    "coupcritique": "NODE_USE_ENV_PROXY=1 node scripts/build-coupcritique.ts"
   },
   "dependencies": {
     "@tanstack/react-virtual": "^3.14.29",

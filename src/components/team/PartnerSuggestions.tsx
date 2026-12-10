@@ -5,7 +5,9 @@ import { useDataFile } from '../../data/hooks'
 import type { Core } from '../../data/schema'
 import { TYPE_NAMES, typeKey } from '../../data/types'
 import type { Team } from '../../team/model'
-import { updateTeam } from '../../team/store'
+import { createTeam, updateTeam } from '../../team/store'
+import { useBallTransition } from '../BallTransition'
+import { ccPokemonUrl, ccTeamUrl, memberFromCC, setFromCC, tagLabel, useCoupCritique, type CCSet, type CCTeam } from '../../champions/coupcritique'
 import type { MetaFormat } from '../../champions/meta'
 import { KIND_LABEL, partnerReport, type Partner, type ReasonKind } from '../../champions/partners'
 import { memberFromMeta, metaSet } from '../../champions/sets'
@@ -21,7 +23,7 @@ type Named = { id: number; key?: string; n: { fr: string }; cat?: string }
 /** Tris proposés : critère(s) dont les points classent la liste. */
 const VIEWS: { key: string; label: string; kinds: ReasonKind[] | null }[] = [
   { key: 'all', label: 'Tous', kinds: null },
-  { key: 'synergy', label: 'Synergie', kinds: ['synergy', 'tournament'] },
+  { key: 'synergy', label: 'Synergie', kinds: ['synergy', 'tournament', 'community'] },
   { key: 'defense', label: 'Défense', kinds: ['defense'] },
   { key: 'offense', label: 'Attaque', kinds: ['offense'] },
   { key: 'role', label: 'Rôles', kinds: ['role', 'strategy'] },
@@ -35,6 +37,8 @@ const SHOWN = 8
 export function PartnerSuggestions({ core, team, meta, moves, items }: { core: Core; team: Team; meta: MetaFormat; moves: MoveData[]; items: Named[] | null | undefined }) {
   const navigate = useNavigate()
   const abilities = useDataFile<Named[]>('abilities.json')
+  const community = useCoupCritique()
+  const ballTransition = useBallTransition()
   const champions = useDataFile<{ regulations: { key: string; pokemon: number[] }[] }>('champions.json')
   const [view, setView] = useState('all')
   const [open, setOpen] = useState<number | null>(null)
@@ -61,8 +65,9 @@ export function PartnerSuggestions({ core, team, meta, moves, items }: { core: C
         move: (id) => moveMap.get(id)?.n.fr ?? '?',
         ability: (id) => ability.get(id)?.n.fr ?? '?',
       },
+      community,
     })
-  }, [core, meta, team.members, team.format, moveMap, abilities, champions])
+  }, [core, meta, team.members, team.format, moveMap, abilities, champions, community])
   if (!report) return null
 
   const v = VIEWS.find((x) => x.key === view)!
@@ -88,6 +93,24 @@ export function PartnerSuggestions({ core, team, meta, moves, items }: { core: C
     await updateTeam(team.id, { members })
     setBusy(false)
     setOpen(null)
+  }
+  // Ajout d'un Pokémon avec un set stratégique de Coup Critique (objet déjà tenu : objet suivant de l'auteur)
+  const addCC = async (set: CCSet) => {
+    if (busy || slots < 1) return
+    setBusy(true)
+    const held = taken()
+    const patch = setFromCC(core, set)
+    const item = set.items.find((x) => !held.has(x)) ?? null
+    const m = { ...memberFromCC(core, { p: set.pokemon, item, ability: null, nature: null, moves: [], sp: [0, 0, 0, 0, 0, 0] }), ...patch, item }
+    await updateTeam(team.id, { members: [...team.members, m] })
+    setBusy(false)
+    setOpen(null)
+  }
+  // Import d'une équipe Coup Critique complète (points de stats compris) dans une nouvelle équipe
+  const importCC = async (t: CCTeam) => {
+    const created = await createTeam('champions', `${t.name.slice(0, 32)} · Coup Critique`, t.format)
+    await updateTeam(created.id, { members: t.members.map((m) => memberFromCC(core, m)) })
+    ballTransition(() => navigate(`/equipes/${created.id}`))
   }
   const itemName = (id: number | null | undefined) => (id ? (items?.find((x) => x.id === id)?.n.fr ?? '?') : null)
   const abilityName = (id: number | null | undefined) => (id ? (abilities?.find((x) => x.id === id)?.n.fr ?? '?') : null)
@@ -219,6 +242,37 @@ export function PartnerSuggestions({ core, team, meta, moves, items }: { core: C
                   </div>
                 </div>
               )}
+              {isOpen && p.ccSets.length > 0 && (
+                <div className={s.set}>
+                  <span className="readout">Sets stratégiques Coup Critique</span>
+                  {p.ccSets.slice(0, 4).map((cs) => (
+                    <div key={cs.id} className={s.ccSet}>
+                      <p>
+                        <strong>{cs.name}</strong> · règlement {cs.regulation}
+                        {cs.regulation !== (champions?.regulations[0]?.key ?? cs.regulation) && <span className={s.old}> (avant la mise à jour)</span>}
+                        <br />
+                        {[itemName(cs.items[0]), abilityName(cs.abilities[0])].filter(Boolean).join(' · ')}
+                        <br />
+                        {cs.moves
+                          .map((opts) => opts[0])
+                          .filter((x): x is number => !!x)
+                          .map((id) => moveMap.get(id)?.n.fr ?? '?')
+                          .join(' · ')}
+                      </p>
+                      <div className={s.actions}>
+                        {slots > 0 && (
+                          <button className={`glass ${s.secondary}`} disabled={busy} onClick={() => addCC(cs)}>
+                            Ajouter avec ce set
+                          </button>
+                        )}
+                        <a className={`glass ${s.secondary} ${s.link}`} href={ccPokemonUrl(cs.cc)} target="_blank" rel="noopener noreferrer">
+                          Analyse sur Coup Critique
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )
         })}
@@ -296,10 +350,60 @@ export function PartnerSuggestions({ core, team, meta, moves, items }: { core: C
         </>
       )}
 
+      {report.similarCC.length > 0 && (
+        <>
+          <h2 className={styles.sectionTitle}>Équipes Coup Critique proches de la vôtre</h2>
+          <div className={`glass hud ${s.similar}`}>
+            {report.similarCC.map(({ team: t, shared, others }) => (
+              <div key={t.id} className={s.simRow}>
+                <span className={s.simHead}>
+                  <strong>« {t.name} »</strong>
+                  {t.certified && <span className={s.certified}>Certifiée</span>}
+                  <small>
+                    par {t.author} · {new Date(`${t.date}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}
+                    {t.favorites > 0 && ` · ${t.favorites} favori${t.favorites > 1 ? 's' : ''}`}
+                  </small>
+                </span>
+                {t.tags.length > 0 && (
+                  <span className={s.tags}>
+                    {t.tags.map((tag) => (
+                      <span key={tag} className={s.tag} data-kind="community">
+                        {tagLabel(tag)}
+                      </span>
+                    ))}
+                  </span>
+                )}
+                <span className={s.simMons}>
+                  {shared.map((id, i) => (
+                    <span key={`s${i}`} className={s.mini} data-shared>
+                      <PokemonImage id={id} kind="thumb" />
+                    </span>
+                  ))}
+                  {others.map((id, i) => (
+                    <span key={`o${i}`} className={s.mini}>
+                      <PokemonImage id={id} kind="thumb" />
+                    </span>
+                  ))}
+                </span>
+                <span className={s.actions} style={{ padding: 0 }}>
+                  <button className={`glass ${s.secondary}`} onClick={() => importCC(t)}>
+                    Importer
+                  </button>
+                  <a className={`glass ${s.secondary} ${s.link}`} href={ccTeamUrl(t.id)} target="_blank" rel="noopener noreferrer">
+                    Voir sur Coup Critique
+                  </a>
+                </span>
+              </div>
+            ))}
+          </div>
+          <p className={s.source}>Équipes publiées par la communauté Coup Critique pour le règlement en vigueur. « Importer » crée une nouvelle équipe avec leurs sets complets (points de stats compris) ; descriptions et conseils des auteurs sur le site.</p>
+        </>
+      )}
+
       <p className={s.source}>
         Chaque suggestion additionne des critères indépendants : partenaires fréquents dans les combats classés (Smogon) et dans toutes les équipes de tournoi publiées du règlement en vigueur (Limitless ; elles priment tant que les statistiques classées datent du règlement précédent),
         résistance aux faiblesses partagées (talent habituel compris), attaques habituelles contre les menaces du top 12 non couvertes, rôles absents,
-        stratégies (climat, champ, Distorsion) et popularité. Une attaque ou un talent compte s’il figure dans au moins 25 % (attaque) ou 40 % (talent)
+        stratégies (climat, champ, Distorsion), équipes publiées sur Coup Critique et popularité. Une attaque ou un talent compte s’il figure dans au moins 25 % (attaque) ou 40 % (talent)
         des sets joués. Toucher « Ajouter » reprend le set le plus joué, avec un objet encore libre.
       </p>
     </>

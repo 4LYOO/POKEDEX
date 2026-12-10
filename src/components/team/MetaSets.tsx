@@ -5,6 +5,7 @@ import type { ChampionsFormat, Member } from '../../team/model'
 import { CHAMPIONS_GEN, useMeta } from '../../champions/meta'
 import { baseOf, metaSet, spreadLabel } from '../../champions/sets'
 import { pct, pokemonName } from '../../champions/ui'
+import { ccPokemonUrl, setFromCC, useCoupCritique } from '../../champions/coupcritique'
 import styles from '../../pages/pages.module.css'
 import px from '../pokedex/pokedex.module.css'
 import ch from '../../pages/champions.module.css'
@@ -33,17 +34,48 @@ export function MetaSets({
   save: (patch: Partial<Member>) => void
 }) {
   const meta = useMeta()
+  const community = useCoupCritique()
   const f = meta?.formats.find((x) => x.key === format)
   const sp = core.pokemon.find((p) => p.id === member.pokemonId)?.sp
   const entries = (f?.pokemon ?? []).filter((e) => core.pokemon.find((p) => p.id === e.id)?.sp === sp)
   const preferred = entries.find((e) => e.id === (member.mega ?? member.pokemonId)) ?? entries[0]
   const [chosen, setChosen] = useState<number | null>(null)
   const entry = entries.find((e) => e.id === chosen) ?? preferred
-  if (!f || !entry) return null
+  const name = (list: { id: number; n: { fr: string } }[] | null | undefined, id: number) => list?.find((x) => x.id === id)?.n.fr ?? '…'
+  // Sets stratégiques de Coup Critique de l'espèce (formes Méga comprises), règlement le plus récent d'abord
+  const ccSets = (community?.sets ?? [])
+    .filter((x) => x.format === format && core.pokemon.find((p) => p.id === x.pokemon)?.sp === sp)
+    .sort((a, b) => b.regulation.localeCompare(a.regulation) || b.date.localeCompare(a.date))
+  const ccBlock = ccSets.length > 0 && (
+    <>
+      <h2 className={styles.sectionTitle}>Sets stratégiques Coup Critique</h2>
+      <div className={`glass hud ${ch.block}`}>
+        <p className={ch.muted}>Sets rédigés par la communauté Coup Critique. Toucher un set l’applique (premières options de l’auteur).</p>
+        {ccSets.slice(0, 6).map((cs) => (
+          <button key={cs.id} className={ch.shareRow} onClick={() => save(setFromCC(core, cs))}>
+            <span className={ch.shareLabel}>
+              <strong>{cs.name}</strong> · {pokemonName(core, cs.pokemon)} · règlement {cs.regulation}
+              <small className={ch.desc}>
+                {[name(items, cs.items[0]), name(abilities, cs.abilities[0])].join(' · ')} ·{' '}
+                {cs.moves
+                  .map((o) => o[0])
+                  .filter(Boolean)
+                  .map((id) => name(moves, id))
+                  .join(', ')}
+              </small>
+            </span>
+          </button>
+        ))}
+        <a className={ch.ccLink} href={ccPokemonUrl(ccSets[0].cc)} target="_blank" rel="noopener noreferrer">
+          Analyses complètes sur Coup Critique
+        </a>
+      </div>
+    </>
+  )
+  if (!f || !entry) return ccBlock || null
 
   const base = core.pokemon.find((p) => p.id === baseOf(core, entry.id).base)!
   const allowedAbilities = new Set(abilitiesInGen(base, CHAMPIONS_GEN).map(([id]) => id))
-  const name = (list: { id: number; n: { fr: string } }[] | null | undefined, id: number) => list?.find((x) => x.id === id)?.n.fr ?? '…'
   const setMove = (id: number) => {
     if (member.moves.includes(id)) return
     const next = [...member.moves]
@@ -120,6 +152,7 @@ export function MetaSets({
           </button>
         ))}
       </div>
+      {ccBlock}
     </>
   )
 }

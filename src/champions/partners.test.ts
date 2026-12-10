@@ -14,6 +14,7 @@ const moves = read<MoveData[]>('public/data/moves.json')
 const abilities = read<{ id: number; key: string; n: { fr: string } }[]>('public/data/abilities.json')
 const meta = read<Meta>('data/meta/champions.json')
 const champions = read<{ regulations: { pokemon: number[] }[] }>('public/data/champions.json')
+const cc = read<import('./coupcritique').CoupCritique>('data/meta/coupcritique.json')
 
 ;(core && moves && abilities && meta && champions ? describe : describe.skip)('Partenaires suggérés', () => {
   const c = core!
@@ -61,6 +62,15 @@ const champions = read<{ regulations: { pokemon: number[] }[] }>('public/data/ch
     for (const p of r.partners.filter((x) => !ranked.has(x.id))) expect(p.source).toContain('tournoi')
     // Les phrases tirées des combats classés nomment leur règlement
     for (const p of r.partners) for (const x of p.reasons) if (x.kind === 'synergy') expect(x.text).toContain('règlement')
+  })
+  it('Coup Critique : équipes publiées associées à l’équipe, équipes proches complètes', () => {
+    if (!cc?.teams.length) return
+    const t = cc.teams.find((x) => x.format === 'doubles')!
+    const r = partnerReport({ ...input(team(t.members.slice(0, 2).map((m) => m.p))), community: cc })
+    expect(r.similarCC[0]?.team.id).toBeDefined()
+    expect(r.similarCC[0].shared.length + r.similarCC[0].others.length).toBe(r.similarCC[0].team.members.length)
+    const withCC = r.partners.filter((p) => p.by.community > 0)
+    for (const p of withCC) expect(p.reasons.find((x) => x.kind === 'community')!.text).toContain('Coup Critique')
   })
   it('équipe vide : suggestions d’après la popularité et les rôles', () => {
     const r = partnerReport(input([]))

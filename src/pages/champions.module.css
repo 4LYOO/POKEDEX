@@ -791,3 +791,14 @@
   color: var(--text-2);
   text-align: left;
 }
+
+.ccLink {
+  display: block;
+  margin-top: var(--s-2);
+  padding: var(--s-2) 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-1);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
