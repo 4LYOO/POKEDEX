@@ -14,7 +14,7 @@
   },
   "showdown": {
     "repo": "https://github.com/smogon/pokemon-showdown.git",
-    "commit": "bbd68c4f94134dda37434b8be0590e90b29db18a",
+    "commit": "af1366e0d2b2c7aee5d2cdab1fb90133866c4861",
     "comment": "Pokémon Champions : règlements, objets, attaques modifiées, attaques apprises manquantes (fichiers lus comme du texte)"
   },
   "pkhex": {
